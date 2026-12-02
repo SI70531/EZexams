@@ -15,7 +15,7 @@
     "operating-systems/final":"TBA",
     "data-structures/final":"TBA",
     "economics/final":"TBA",
-    "statistics/final":"TBA",
+    "statistics/final":"2026-12-16",
   };
   /* "TBA" = the date is not set yet: shown as TBA, sorted after every dated exam, never counted as over */
   const TBA=k=>DATES[k]==="TBA";

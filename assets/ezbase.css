@@ -14,8 +14,8 @@
   --bad:#c4472a; --bad-soft:rgba(196,71,42,.06); --warn:#a26300; --warn-soft:rgba(196,128,20,.09); --warn-line:rgba(196,128,20,.32);
   --fig-ink:#16233b; --fig-cap:#5d6782; --glass-fill:rgba(255,255,255,.38); --bad-red:#c62828; --ok-green:#2e7d32; --ok-row:rgba(45,122,62,.14); --off:rgba(6,20,27,.08);
   --code:#e3e7e7; --fig:#f3f5f5; --hard:#06141b; --shadow:0 6px 18px rgba(6,20,27,.12);
-  --f-display:"Source Serif 4","LXGW WenKai TC","Noto Sans TC","DFKai-SB","BiauKai","Kaiti TC",serif;
-  --f-body:"EZapos","Source Serif 4","LXGW WenKai TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-display:"Source Serif 4","TW-Kai Web","LXGW WenKai TC","Noto Sans TC","DFKai-SB","BiauKai","Kaiti TC",serif;
+  --f-body:"EZapos","Source Serif 4","TW-Kai Web","LXGW WenKai TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
   --f-en:"Source Serif 4","Georgia","Noto Serif TC",serif;
   --f-mono:"JetBrains Mono","Menlo","Consolas","Noto Sans TC",monospace;
 }

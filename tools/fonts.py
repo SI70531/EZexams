@@ -36,10 +36,11 @@ def main():
         if i % 50 == 0:
             print(" ", i)
     for f in os.listdir(OUT):          # drop files Google no longer lists
-        if f not in keep and f != "fonts.css":
+        if f not in keep and f != "fonts.css" and not os.path.isdir(os.path.join(OUT, f)):
             os.remove(os.path.join(OUT, f))
     with open(os.path.join(OUT, "fonts.css"), "w") as f:
-        f.write("/* Self-hosted copy of Google Fonts (tools/fonts.py). Each @font-face keeps its unicode-range,\n"
+        f.write("@import url(twkai/twkai.css);  /* 全字庫正楷體 slices, made once from the CNS11643 TTF (kept by the clean-up above) */\n"
+                "/* Self-hosted copy of Google Fonts (tools/fonts.py). Each @font-face keeps its unicode-range,\n"
                 "   so the browser downloads only the slices of the Chinese fonts a page uses. */\n" + css)
     pat = re.compile(r'<link rel="preconnect" href="https://fonts\.googleapis\.com">\n?'
                      r'|<link rel="preconnect" href="https://fonts\.gstatic\.com" crossorigin>\n?')

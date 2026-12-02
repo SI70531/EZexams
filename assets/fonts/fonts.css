@@ -1,3 +1,4 @@
+@import url(twkai/twkai.css);
 /* Self-hosted copy of Google Fonts (tools/fonts.py). Each @font-face keeps its unicode-range,
    so the browser downloads only the slices of the Chinese fonts a page uses. */
 /* cyrillic-ext */

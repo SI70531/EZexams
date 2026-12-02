@@ -9,7 +9,7 @@ MID = REPO + "/statistics/midterm"
 OUT = REPO + "/statistics/final"
 os.makedirs(OUT, exist_ok=True)
 lines = open(MID + "/index.html", encoding="utf-8").read().split("\n")
-CHAPTERS = ["ch5", "ch6"]
+CHAPTERS = ["ch5", "ch6", "ch7"]
 
 
 def zh(en, z): return '%s<span class="zhn">%s</span>' % (en, z)
@@ -210,8 +210,83 @@ def fig_pe():
     return fig("".join(s), "One process, two questions. Each dot is a car arriving. The Poisson counts the dots in a fixed hour; the exponential measures each gap from one dot to the next. 20 cars per hour on average ↔ 3 minutes between cars on average.",
                "同一個過程、兩種問題。每個點是一輛車抵達。卜瓦松數一小時內有幾個點；指數量相鄰兩點之間的間隔。平均每小時 20 輛 ↔ 平均每 3 分鐘一輛。")
 
+# ---------- Ch7 figures ----------
+def ov(h):
+    """x̄ / p̄ inside SVG text (monospace): an overlined x / p, since the combining macron drifts in mono fonts. Captions stay as they are."""
+    i, j = h.index("<svg"), h.index("</svg>")
+    return h[:i] + re.sub(r"([xp])\u0304", r'<tspan text-decoration="overline">\1</tspan>', h[i:j]) + h[j:]
+
+def fig_infer():
+    """Process of statistical inference, in flow order: each box, then the arrow out of it, then the next box."""
+    s = ['<svg viewBox="0 0 640 260" role="img">' + marker("ah_inf")]
+    def box(x, y, w, h, lines, step, oval=False):
+        shape = ('<ellipse data-step="%d" cx="%d" cy="%d" rx="%d" ry="%d" fill="var(--paper2)" stroke="var(--ink)" stroke-width="1.4"/>' % (step, x + w / 2, y + h / 2, w / 2, h / 2) if oval else
+                 '<rect data-step="%d" x="%d" y="%d" width="%d" height="%d" rx="6" fill="var(--paper2)" stroke="var(--ink)" stroke-width="1.4"/>' % (step, x, y, w, h))
+        t = "".join('<text data-step="%d" x="%d" y="%d" text-anchor="middle" class="t-ink">%s</text>' % (step, x + w / 2, y + h / 2 + 5 + (i - (len(lines) - 1) / 2) * 17, l) for i, l in enumerate(lines))
+        return shape + t
+    def arr(x1, y1, x2, y2, step):
+        return '<line data-step="%d" x1="%d" y1="%d" x2="%d" y2="%d" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#ah_inf)"/>' % (step, x1, y1, x2, y2)
+    s.append(box(40, 20, 200, 76, ["Population", "mean μ = ?"], 0, True))
+    s.append(arr(240, 58, 386, 58, 1))
+    s.append(box(390, 20, 220, 76, ["A simple random sample", "of n elements is selected"], 2))
+    s.append(arr(500, 96, 500, 156, 3))
+    s.append(box(390, 160, 220, 76, ["The sample data give", "a value for x̄"], 4))
+    s.append(arr(390, 198, 244, 198, 5))
+    s.append(box(40, 160, 200, 76, ["x̄ is used to make", "inferences about μ"], 6))
+    s.append(arr(140, 160, 140, 100, 7))
+    s.append("</svg>")
+    return fig("".join(s), "The process of statistical inference: μ is unknown, a simple random sample is drawn, its data give x̄, and x̄ is used to make inferences about μ. A different sample would give a different x̄, so x̄ has a probability distribution of its own.",
+               "統計推論的流程：μ 未知 → 抽出簡單隨機樣本 → 樣本資料算出 x̄ → 用 x̄ 推論 μ。換一組樣本 x̄ 就不同，所以 x̄ 自己也有機率分配。")
+
+def fig_sat30():
+    se = 15.96
+    f = npdf(1697, se)
+    c = Curve(1697 - 3.6 * se, 1697 + 3.6 * se, f(1697) * 1.18)
+    c.area(f, 1687, 1707, "warnf")
+    c.line(f)
+    c.axis()
+    c.vline(1687, f(1687), "mk-mean"); c.vline(1707, f(1707), "mk-mean")
+    c.tick(1687, "1687", "z = −.63"); c.tick(1697, "1697"); c.tick(1707, "1707", "z = .63")
+    c.text(1697, f(1697) * .45, ".4714", "t-seal")
+    c.text(1697 + 3.5 * se, f(1697) * .95, "σx̄ = 87.4/√30 = 15.96", "t-ink", "end")
+    c.text(1697 - 2.6 * se, f(1697) * .2, ".2643", "t-ink")
+    c.raw('<text class="axl" x="%d" y="%d" text-anchor="end">x̄ = sample mean SAT score</text>' % (c.w - c.R, 14))
+    return fig(c.out(), "Sampling distribution of x̄ for n = 30: normal, centred at E(x̄) = 1697 with standard error 15.96. The shaded area between 1687 and 1707 is .7357 − .2643 = .4714.",
+               "n = 30 時 x̄ 的抽樣分配：常態，中心 E(x̄) = 1697，標準誤 15.96。1687 到 1707 之間的面積 = .7357 − .2643 = .4714。")
+
+def fig_n100():
+    f30, f100 = npdf(1697, 15.96), npdf(1697, 8.2)
+    c = Curve(1645, 1749, f100(1697) * 1.15)
+    c.area(f100, 1687, 1707, "warnf")
+    c.raw('<polyline class="line2" points="%s"/>' % " ".join("%.1f,%.1f" % (c.X(1645 + 104 * i / 240), c.Y(f30(1645 + 104 * i / 240))) for i in range(241)))
+    c.line(f100)
+    c.axis()
+    c.tick(1687, "1687"); c.tick(1697, "1697", "E(x̄)"); c.tick(1707, "1707")
+    c.text(1748, f100(1697) * .92, "n = 100 (solid): σx̄ = 8.2", "t-seal", "end")
+    c.text(1748, f100(1697) * .82, "area .7776", "t-seal", "end")
+    c.text(1646, f100(1697) * .92, "n = 30 (dashed): σx̄ = 15.96", "t-ink", "start")
+    c.text(1646, f100(1697) * .82, "area .4714", "t-ink", "start")
+    return fig(c.out(), "Both sampling distributions are centred at 1697. With n = 100 the standard error is 8.2 instead of 15.96, so the curve is narrower and more of its area (.7776, shaded) lies within ±10 of μ.",
+               "兩個抽樣分配中心都在 1697。n = 100 時標準誤 8.2（n = 30 是 15.96），曲線更窄，±10 以內的面積（標色）從 .4714 變成 .7776。")
+
+def fig_pbar():
+    se = .082
+    f = npdf(.72, se)
+    c = Curve(.72 - 3.6 * se, .72 + 3.6 * se, f(.72) * 1.18)
+    c.area(f, .67, .77, "warnf")
+    c.line(f)
+    c.axis()
+    c.vline(.67, f(.67), "mk-mean"); c.vline(.77, f(.77), "mk-mean")
+    c.tick(.67, ".67", "z = −.61"); c.tick(.72, ".72"); c.tick(.77, ".77", "z = .61")
+    c.text(.72, f(.72) * .45, ".4582", "t-seal")
+    c.text(.72 + 3.5 * se, f(.72) * .95, "σp̄ = √(.72 × .28/30) = .082", "t-ink", "end")
+    c.raw('<text class="axl" x="%d" y="%d" text-anchor="end">p̄ = sample proportion wanting housing</text>' % (c.w - c.R, 14))
+    return fig(c.out(), "Sampling distribution of p̄ for n = 30: approximately normal (np = 21.6, n(1 − p) = 8.4), centred at p = .72 with standard error .082. The area between .67 and .77 is .7291 − .2709 = .4582.",
+               "n = 30 時 p̄ 的抽樣分配：近似常態（np = 21.6、n(1 − p) = 8.4），中心 p = .72，標準誤 .082。.67 到 .77 的面積 = .7291 − .2709 = .4582。")
+
 FIGS = {"FIG_JSL": fig_jsl, "FIG_TREE": fig_tree, "FIG_POIS": fig_pois, "FIG_UNIF": fig_unif, "FIG_ER": fig_er,
-        "FIG_PEP": fig_pep, "FIG_REORDER": fig_reorder, "FIG_EXP": fig_exp, "FIG_PE": fig_pe}
+        "FIG_PEP": fig_pep, "FIG_REORDER": fig_reorder, "FIG_EXP": fig_exp, "FIG_PE": fig_pe,
+        "FIG_INFER": lambda: ov(fig_infer()), "FIG_SAT30": lambda: ov(fig_sat30()), "FIG_N100": lambda: ov(fig_n100()), "FIG_PBAR": lambda: ov(fig_pbar())}
 
 # ---------- written Problems: (title, data html, [(pts, question, english answer, chinese answer, [(weight, regex, label)])]) ----------
 N = r"(?<![\d.])"
@@ -265,6 +340,28 @@ W = {
   (3, "Find the z value that cuts off an area of 0.025 in the upper tail.", "Look up 1 − 0.025 = 0.975 inside the table: z = 1.96.", "表內找 0.975：z = 1.96。", [(1, r"0?\.975", "look up 0.975"), (2, N + r"1\.96", "z = 1.96")]),
  ]),
 ],
+"ch7": [
+ ("Point Estimation (10 pts)", "<p>A simple random sample of 5 accounts has these balances (in $100s): 94, 100, 85, 94, 92. In a separate sample of 40 customers, 14 said they would buy a new product.</p>", [
+  (3, "Compute the point estimate of the population mean balance.", "x̄ = Σx/n = (94 + 100 + 85 + 94 + 92)/5 = 465/5 = 93.", "x̄ = 465/5 = 93。", [(3, r"(?<![\d.])93(?!\d)", "x̄ = 93")]),
+  (4, "Compute the point estimate of the population standard deviation.", "s = √[Σ(x − x̄)²/(n − 1)]: deviations 1, 7, −8, 1, −1; squares sum to 1 + 49 + 64 + 1 + 1 = 116; s² = 116/4 = 29; s = √29 = 5.385.", "Σ(x − x̄)² = 116，s² = 116/4 = 29，s = 5.385（除以 n − 1）。", [(1, r"\b116\b|\b29\b", "s² = 116/4 = 29"), (3, N + r"5\.38", "s = 5.385")]),
+  (3, "Give the point estimate of the proportion of all customers who would buy, and name the parameter it estimates.", "p̄ = x/n = 14/40 = 0.35, the point estimate of the population proportion p.", "p̄ = 14/40 = 0.35，估計母體比例 p。", [(2, N + r"0?\.35(?!\d)", "p̄ = 0.35"), (1, r"proportion|\bp\b|比例", "population proportion p")]),
+ ]),
+ ("Standard Error and the Correction Factor (10 pts)", "<p>A population of N = 2000 has standard deviation σ = 10.</p>", [
+  (5, "Compute the standard error of the mean for n = 50. Is the finite population correction factor needed?", "n/N = 50/2000 = .025 ≤ .05, so no correction is needed: σx̄ = σ/√n = 10/√50 = 1.414.", "n/N = .025 ≤ .05，不用校正：σx̄ = 10/√50 = 1.414。", [(1.5, N + r"0?\.025|≤ ?0?\.05|<= ?0?\.05|not needed|不需|不用", "n/N = .025 ≤ .05"), (3.5, N + r"1\.41", "σx̄ = 1.414")]),
+  (5, "Compute the standard error of the mean for n = 500.", "n/N = 500/2000 = .25 &gt; .05, so use the correction: σx̄ = √[(2000 − 500)/(2000 − 1)] × 10/√500 = .8663 × .4472 = .3874.", "n/N = .25 &gt; .05，要校正：√(1500/1999) × 10/√500 = .8663 × .4472 = .3874。", [(1.5, N + r"0?\.866|1500 ?/ ?1999|0?\.25(?!\d)", "correction factor .8663"), (3.5, N + r"0?\.387", "σx̄ = .3874")]),
+ ]),
+ ("Sampling Distribution of x̄ (16 pts)", "<p>A population has mean μ = 200 and standard deviation σ = 50. A simple random sample of n = 100 is taken (treat the population as infinite).</p>", [
+  (4, "Give E(x̄) and σx̄, and explain why x̄ is approximately normal.", "E(x̄) = μ = 200; σx̄ = σ/√n = 50/√100 = 5. By the central limit theorem, with n = 100 ≥ 30 the sampling distribution of x̄ is approximately normal.", "E(x̄) = 200，σx̄ = 50/10 = 5；n = 100 ≥ 30，依中央極限定理近似常態。", [(1, r"\b200\b", "E(x̄) = 200"), (1.5, r"σx̄ ?= ?5\b|= ?5(?![\d.])|\b5\b", "σx̄ = 5"), (1.5, r"central limit|中央極限|CLT|≥ ?30|>= ?30", "central limit theorem")]),
+  (4, "What is the probability that x̄ is within ±5 of μ?", "z = 5/5 = 1: P(195 ≤ x̄ ≤ 205) = .8413 − .1587 = .6826.", "z = ±1：.8413 − .1587 = .6826。", [(1, r"z ?= ?1\b|±1|0?\.8413", "z = ±1"), (3, N + r"0?\.682", ".6826")]),
+  (4, "What is the probability that x̄ is 210 or more?", "z = (210 − 200)/5 = 2: P(x̄ ≥ 210) = 1 − .9772 = .0228.", "z = 2：1 − .9772 = .0228。", [(1, r"z ?= ?2\b|0?\.9772", "z = 2"), (3, N + r"0?\.0228", ".0228")]),
+  (4, "If the sample size is increased to 400, what is the probability that x̄ is within ±5 of μ? Explain the change.", "σx̄ = 50/√400 = 2.5, z = 5/2.5 = 2: P = .9772 − .0228 = .9544. A larger n gives a smaller standard error, so x̄ is more likely to be close to μ.", "σx̄ = 2.5，z = ±2：.9772 − .0228 = .9544。n 變大，標準誤變小，x̄ 更可能接近 μ。", [(1, N + r"2\.5(?!\d)", "σx̄ = 2.5"), (2, N + r"0?\.954", ".9544"), (1, r"smaller|decreas|變小|減少", "smaller standard error")]),
+ ]),
+ ("Sampling Distribution of p̄ (14 pts)", "<p>40% of a large population of voters support a proposal (p = .40). A simple random sample of n = 200 voters is taken.</p>", [
+  (4, "Give E(p̄) and σp̄, and check that the normal approximation can be used.", "E(p̄) = p = .40; σp̄ = √[p(1 − p)/n] = √(.40 × .60/200) = √.0012 = .0346. np = 80 ≥ 5 and n(1 − p) = 120 ≥ 5, so p̄ is approximately normal.", "E(p̄) = .40；σp̄ = √(.4 × .6/200) = .0346；np = 80、n(1 − p) = 120 都 ≥ 5，可用常態近似。", [(1, N + r"0?\.40?(?!\d)", "E(p̄) = .40"), (2, N + r"0?\.034[56]|0?\.035", "σp̄ = .0346"), (1, r"\b80\b|\b120\b", "np = 80, n(1 − p) = 120")]),
+  (5, "What is the probability that p̄ is within ±.03 of p?", "z = .03/.0346 = .87: P(.37 ≤ p̄ ≤ .43) = .8078 − .1922 = .6156.", "z = ±.87：.8078 − .1922 = .6156。", [(1.5, N + r"0?\.87(?!\d)|0?\.8078", "z = .87"), (3.5, N + r"0?\.615|0?\.616", ".6156")]),
+  (5, "What is the probability that p̄ is .45 or more?", "z = (.45 − .40)/.0346 = 1.44: P(p̄ ≥ .45) = 1 − .9251 = .0749.", "z = 1.44：1 − .9251 = .0749。", [(1.5, N + r"1\.44|0?\.9251", "z = 1.44"), (3.5, N + r"0?\.07[45]", ".0749")]),
+ ]),
+],
 }
 
 KEYS_MORE = {}
@@ -297,7 +394,7 @@ for c in CHAPTERS:
 # ---------- head ----------
 mi = lines.index("<main>")
 head = "\n".join(lines[:mi + 1])
-desc = "統計學期末考衝刺：Anderson 14e Ch5 離散機率分配、Ch6 連續機率分配 講義（含圖形解析）、互動圖、選擇題與計算題。日期未定，之後會再加章節。"
+desc = "統計學期末考衝刺（12/16）：Anderson 14e Ch5 離散機率分配、Ch6 連續機率分配、Ch7 抽樣與抽樣分配 講義（含圖形解析）、互動圖、選擇題與計算題。"
 head = head.replace("<title>Statistics midterm prep｜EZexams</title>", "<title>Statistics final prep｜EZexams</title>")
 head = head.replace('content="Statistics midterm prep｜EZexams"', 'content="Statistics final prep｜EZexams"')
 head = re.sub(r'(<meta (?:name|property)="(?:og:)?description" content=")[^"]*"', lambda m: m.group(1) + desc + '"', head)
@@ -317,6 +414,9 @@ extra_css = """<style>
 .fg svg .soft{fill:var(--indigo-mid)}
 .fg svg .warnf{fill:var(--warn);fill-opacity:.4}
 .fg svg .line{fill:none;stroke:var(--ink);stroke-width:1.8}
+.fg svg .line2{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-dasharray:6 4}
+.ilab svg .line2{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-dasharray:6 4}
+.ilab .cl-svg svg,.ilab .xb-svg svg,.ilab .pb-svg svg{display:block;width:100%;height:auto}
 .fg svg .gl{stroke:var(--line-strong);stroke-width:1;stroke-dasharray:4 3}
 .fg svg .gl2{stroke:var(--ink);stroke-width:1.2}
 .fg svg .mk-mean{stroke:var(--seal);stroke-width:2}
@@ -333,12 +433,13 @@ head = head.replace("</head>", extra_css + "\n</head>", 1)
 
 home = """<section role="tabpanel" class="view" id="home">
   <div class="vhead"><div class="pcb" data-pcb="home" role="img"></div><p class="vmeta">Final: <span data-examdate>TBA</span></p><h1>Statistics final prep</h1>
-  <p>Anderson, Statistics for Business and Economics, 14e. For now the page covers Ch5 and Ch6; the exam date is not set yet, and more chapters will be added when they are available. Each chapter follows the teacher's slides (every example worked through, every figure explained, interactive figures for the distributions), then has 20 multiple-choice questions and a Problems section of calculations like the exam.</p></div>
+  <p>Anderson, Statistics for Business and Economics, 14e. For now the page covers Ch5 to Ch7; the exam is on 12/16, and more chapters will be added when they are available. Each chapter follows the teacher's slides (every example worked through, every figure explained, interactive figures for the distributions), then has 20 multiple-choice questions and a Problems section of calculations like the exam.</p></div>
   <div class="next" id="nextStep"></div>
   <h3>Chapters so far</h3>
   <div class="scope">
   <div class="c"><b>Ch5 Discrete Probability Distributions</b>Random variables, f(x), expected value and variance, bivariate distributions, covariance and correlation, binomial, Poisson, hypergeometric.<br><button class="btn" data-go="ch5">Ch5</button></div>
   <div class="c"><b>Ch6 Continuous Probability Distributions</b>Area as probability, uniform, normal and standard normal (z, table look-ups both ways, reorder point), exponential, Poisson vs exponential.<br><button class="btn" data-go="ch6">Ch6</button></div>
+  <div class="c"><b>Ch7 Sampling and Sampling Distributions</b>Population, sample and frame, simple random samples, point estimators, sampling distribution of x̄ (standard error, correction factor, central limit theorem) and of p̄.<br><button class="btn" data-go="ch7">Ch7</button></div>
   </div>
   <h3>Progress</h3>
   <table class="prog" id="progTable"></table>
@@ -349,7 +450,8 @@ home = """<section role="tabpanel" class="view" id="home">
   <li>Show your work: name the distribution, write the formula, plug in the numbers, then give the answer.</li>
   <li>Poisson: rescale μ to the interval in the question first. Hypergeometric: sampling without replacement from a small population.</li>
   <li>The z-table gives the area to the left. Right tail = 1 − table value; to find z from an area, look the area up inside the table.</li>
-  <li>Round a reorder point (or any “at most 5%” cut-off) up, not down.</li></ul></div>
+  <li>Round a reorder point (or any “at most 5%” cut-off) up, not down.</li>
+  <li>Sampling distributions: check n/N (≤ .05 → σ/√n, otherwise use the correction factor), then z = e / standard error.</li></ul></div>
   <p><button class="btn zhbtn" type="button"></button></p>
 </section>"""
 
@@ -382,22 +484,22 @@ def rep(old, new):
     assert old in a, old[:80]
     a = a.replace(old, new, 1)
 rep("/* statistics midterm page logic", "/* statistics final page logic (built by tools/src/stats_final_build.py from statistics/midterm/app.js)")
-a = re.sub(r"const VIEWS=\[.*?\];", 'const VIEWS=[["home","Home"],["ch5","Ch5 Discrete distributions"],["ch6","Ch6 Continuous distributions"],["traps","Summary & traps"]];', a, count=1)
+a = re.sub(r"const VIEWS=\[.*?\];", 'const VIEWS=[["home","Home"],["ch5","Ch5 Discrete distributions"],["ch6","Ch6 Continuous distributions"],["ch7","Ch7 Sampling distributions"],["traps","Summary & traps"]];', a, count=1)
 rep('const KEY="stats-midterm-v1";', 'const KEY="stats-final-v1";')
-a = re.sub(r'window\.EZLAST=\{[^}]*\};', 'window.EZLAST={ch:"ch6",label:"Summary & traps",go:"traps"};', a, count=1)
-rep("const PID={home:0,ch1:1,ch2:2,ch3:3,ch4:4,confuse:5,hw:6,review:7};", "const PID={home:0,ch5:1,ch6:2,traps:3};")
+a = re.sub(r'window\.EZLAST=\{[^}]*\};', 'window.EZLAST={ch:"ch7",label:"Summary & traps",go:"traps"};', a, count=1)
+rep("const PID={home:0,ch1:1,ch2:2,ch3:3,ch4:4,confuse:5,hw:6,review:7};", "const PID={home:0,ch5:1,ch6:2,ch7:3,traps:4};")
 rep('const c=["ch1","ch2","ch3","ch4"].filter(c=>procState(c).state==="terminated").length;return {state:"running",done:c,n:4};',
-    'const c=["ch5","ch6"].filter(c=>procState(c).state==="terminated").length;return {state:"running",done:c,n:2};')
-rep('EZGEN.attach({course:"Statistics",s:"stats",ai:["ch1","ch2","ch3","ch4"]', 'EZGEN.attach({course:"Statistics",s:"statsf",ai:["ch5","ch6"]')
+    'const c=["ch5","ch6","ch7"].filter(c=>procState(c).state==="terminated").length;return {state:"running",done:c,n:3};')
+rep('EZGEN.attach({course:"Statistics",s:"stats",ai:["ch1","ch2","ch3","ch4"]', 'EZGEN.attach({course:"Statistics",s:"statsf",ai:["ch5","ch6","ch7"]')
 a, n = re.subn(r"const KEYS=\{\n.*?\n\};", "const KEYS={};", a, count=1, flags=re.S)
 assert n == 1
-rep("Business Statistics midterm assignment (Anderson et al., Statistics for Business and Economics 14e, Chapters 1-4)", "Business Statistics final exam practice problems (Anderson et al., Statistics for Business and Economics 14e, Chapters 5-6)")
-rep('[["ch1","Ch1 chapter exercises"],["ch2","Ch2 chapter exercises"],["ch3","Ch3 chapter exercises"],["ch4","Ch4 chapter exercises"]]', '[["ch5","Ch5 chapter exercises"],["ch6","Ch6 chapter exercises"]]')
+rep("Business Statistics midterm assignment (Anderson et al., Statistics for Business and Economics 14e, Chapters 1-4)", "Business Statistics final exam practice problems (Anderson et al., Statistics for Business and Economics 14e, Chapters 5-7)")
+rep('[["ch1","Ch1 chapter exercises"],["ch2","Ch2 chapter exercises"],["ch3","Ch3 chapter exercises"],["ch4","Ch4 chapter exercises"]]', '[["ch5","Ch5 chapter exercises"],["ch6","Ch6 chapter exercises"],["ch7","Ch7 chapter exercises"]]')
 a, n = re.subn(r'  \[\["hw","Midterm assignment"\]\]\.forEach\(.*?\n  \}\);\n', "", a, count=1, flags=re.S)
 assert n == 1
 rep('p.textContent="All done. Review the 32 confusable-concept groups once more before the exam, then get some sleep.";', 'p.textContent="All done. Before the exam, read Summary & traps and redo the questions you got wrong.";')
 a, n = re.subn(r'EZgenw\.attach\(\{course:"Statistics",subject:"statistics",s:"stats",get:\(\)=>S,save:\(\)=>save\(\),blocks:\[.*?\]\.filter',
-              'EZgenw.attach({course:"Statistics",subject:"statistics",s:"statsf",get:()=>S,save:()=>save(),blocks:[\n    blk("ch5w","ch5",["ch5"],document.querySelector(\'[data-exam="ch5w"]\')),\n    blk("ch6w","ch6",["ch6"],document.querySelector(\'[data-exam="ch6w"]\'))\n  ].filter', a, count=1, flags=re.S)
+              'EZgenw.attach({course:"Statistics",subject:"statistics",s:"statsf",get:()=>S,save:()=>save(),blocks:[\n    blk("ch5w","ch5",["ch5"],document.querySelector(\'[data-exam="ch5w"]\')),\n    blk("ch6w","ch6",["ch6"],document.querySelector(\'[data-exam="ch6w"]\')),\n    blk("ch7w","ch7",["ch7"],document.querySelector(\'[data-exam="ch7w"]\'))\n  ].filter', a, count=1, flags=re.S)
 assert n == 1
 i = a.index("/* ---------- interactive labs ---------- */")
 a = a[:i] + open(os.path.join(HERE, "stats_final_widgets.js"), encoding="utf-8").read()

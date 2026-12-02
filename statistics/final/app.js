@@ -6,14 +6,14 @@
   tt.addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));
 })();
 
-const VIEWS=[["home","Home"],["ch5","Ch5 Discrete distributions"],["ch6","Ch6 Continuous distributions"],["ch7","Ch7 Sampling distributions"],["traps","Summary & traps"]];
+const VIEWS=[["home","Home"],["ch5","Ch5 Discrete distributions"],["ch6","Ch6 Continuous distributions"],["ch7","Ch7 Sampling distributions"],["traps","Summary & traps"],["|"],["hw","Last year's final"]];
 const KEY="stats-final-v1";
-window.EZLAST={ch:"ch7",label:"Summary & traps",go:"traps"};   /* last chapter and its "next" button (assets/ezsubject.js) */
+window.EZLAST={ch:"ch7",label:"Start last year's final assignment",go:"hw"};   /* last chapter and its "next" button (assets/ezsubject.js) */
 let S={quiz:{},exam:{}};
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
 
 const tabs=document.getElementById("tabs");
-const PID={home:0,ch5:1,ch6:2,ch7:3,traps:4};
+const PID={home:0,ch5:1,ch6:2,ch7:3,traps:4,hw:5};
  /* a chapter is done only when its written part is done too */
 function procState(id){
   if(QUIZ[id]){const w=chwStat(id),n=QUIZ[id].length+w.n,k=Object.keys(S.quiz[id]||{}).length+w.k;return {state:k===0?"new":k<n?"running":"terminated",done:k,n};}
@@ -205,6 +205,11 @@ function renderHome(){
   [["ch5","Ch5 chapter exercises"],["ch6","Ch6 chapter exercises"],["ch7","Ch7 chapter exercises"]].forEach(([c,n])=>{
     html+=chRow(c,n);
     if(!next&&!chScore(c).done)next=[c,n.replace(" chapter exercises","")];
+  });
+  [["hw","Last year's final assignment"]].forEach(([id,n])=>{
+    const e=EX[id]||{graded:0,total:100,got:0};
+    html+='<tr><td class="l"><button class="btn" data-go="'+id+'">'+n+'</button></td><td>'+(e.graded?("Score "+(Math.round(e.got*10)/10)+" / "+e.total):"Not started")+'</td></tr>';
+    if(!next&&!e.graded)next=[id,n];
   });
   t.innerHTML=html;
   const ns=document.getElementById("nextStep");

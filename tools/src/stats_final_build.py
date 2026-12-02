@@ -461,21 +461,104 @@ HW = [
  ]),
 ]
 
-def hw_view():
-    n_sub = sum(len(qs) for t, c, d, qs in HW)
-    out = ['<section role="tabpanel" class="view exam" id="hw" data-exam="hw" hidden><div class="vhead"><div class="pcb" data-pcb="hw" role="img"></div><h1>Last year’s final assignment<span class="zhn">去年的期末作業</span></h1><p>%d questions, %d parts, %g points each (%g in total), covering Ch5 to Ch7. Answer in the boxes first, then press "Grade this question" or "Grade all" above, and finally expand the reference answers to compare.<span class="zhn">共 %d 大題、%d 小題，每小題 %g 分。先在框內作答，再按批改，最後展開參考答案對照。</span></p></div>' % (len(HW), n_sub, HW_PTS, n_sub * HW_PTS, len(HW), n_sub, HW_PTS),
-           '<div class="examtools"><span class="score"></span><span class="timer"></span><button class="btn tbtn" type="button">Start timer</button><button class="btn primary gradeall" type="button">Grade all</button><button class="btn reset" type="button">Clear answer</button><span class="gmsg"></span></div><p class="box tip nogradenote">This uses keyword matching for automatic grading: you get credit for including the required terms (English or Chinese) or numbers. The score is only a reference; always open the reference answer to compare.</p>',
-           '<div class="box warn"><span class="lbl">About Question 9</span>Question 9 uses the normal approximation of a binomial distribution. The textbook adds a <b>continuity correction</b> (±0.5), which the slides do not cover; the reference answers give both results, and either is accepted here.<span class="zhn">第 9 題用常態近似二項分配。課本會加<b>連續性校正</b>（±0.5），投影片沒教；參考答案兩種結果都列出，自動批改兩種都給分。</span></div>']
-    for qi, (title, ch, data, qs) in enumerate(HW, 1):
+# ---------- this year's (2026) final assignment: parts are (points, question, english answer, chinese answer, keys) ----------
+HW26 = [
+ ("Service Calls", "Ch5", "<p>A technician provides maintenance for mailing machines at companies in the Phoenix area. Depending on the type of malfunction, the service call can take 1, 2, 3, or 4 hours. The different types of malfunctions occur at about the same frequency.</p>", [
+  (4, "Show that your probability distribution satisfies the conditions required for a discrete probability function.", "x = 1, 2, 3, 4 hours, each with f(x) = 1/4 = .25. (1) f(x) ≥ 0 for every x; (2) Σf(x) = .25 + .25 + .25 + .25 = 1. Both required conditions hold, so it is a valid discrete probability function.", "x = 1、2、3、4 小時，機率各 .25。f(x) ≥ 0 且總和 = 1，兩個條件都成立。", [(1.5, r"0?\.25|1/4", "f(x) = .25"), (1.25, r"≥ ?0|>= ?0|non-?negative|nonnegative|不為負|非負|大於等於 ?0", "f(x) ≥ 0"), (1.25, r"sum|total|= ?1\b|總和|加起來", "Σf(x) = 1")]),
+  (2, "What is the probability a service call will take three hours?", "P(x = 3) = f(3) = .25.", "P(x = 3) = .25。", [(1, r"0?\.25|1/4|25 ?%", ".25")]),
+  (2, "A service call has just come in, but the type of malfunction is unknown. It is 3:00 p.m. and service technicians usually get off at 5:00 p.m. What is the probability the service technician will have to work overtime to fix the machine today?", "From 3:00 to 5:00 p.m. there are 2 hours, so overtime happens if the call takes more than 2 hours: P(x &gt; 2) = f(3) + f(4) = .25 + .25 = .50.", "3 點到 5 點只有 2 小時，超過 2 小時就要加班：P(x &gt; 2) = .25 + .25 = .50。", [(0.5, r"x ?(&gt;|>) ?2|more than 2|超過 ?2|x ?= ?3", "x > 2"), (1.5, r"(?<![\d.])0?\.50?(?!\d)|50 ?%|1/2", ".50")]),
+ ]),
+ ("Cups of Coffee", "Ch5", "<p>In Gallup’s Annual Consumption Habits Poll, telephone interviews were conducted for a random sample of 1014 adults aged 18 and over. One of the questions was, “How many cups of coffee, if any, do you drink on an average day?” Define a random variable x = number of cups of coffee consumed on an average day. Let x = 4 represent four or more cups.</p><table><tr><th>Number of cups per day</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4 or more</td></tr><tr><th>Number of responses</th><td>365</td><td>264</td><td>193</td><td>91</td><td>101</td></tr></table>", [
+  (2, "Compute the expected value of x.", "Probability distribution (relative frequencies out of 1014): f(0) = .3600, f(1) = .2604, f(2) = .1903, f(3) = .0897, f(4) = .0996. E(x) = Σx f(x) = [0(365) + 1(264) + 2(193) + 3(91) + 4(101)]/1014 = 1327/1014 = 1.3087 cups.", "先算相對次數：f(0) = .3600、f(1) = .2604、f(2) = .1903、f(3) = .0897、f(4) = .0996。E(x) = 1327/1014 = 1.3087 杯。", [(0.5, r"1014|0?\.3600?|0?\.260", "f(x) = responses/1014"), (1.5, r"1\.30[89]|1\.31(?!\d)", "E(x) = 1.3087")]),
+  (2, "Compute the variance of x.", "E(x²) = [1(264) + 4(193) + 9(91) + 16(101)]/1014 = 3471/1014 = 3.4231. Var(x) = E(x²) − μ² = 3.4231 − 1.3087² = 3.4231 − 1.7127 = 1.7104 (Σ(x − μ)² f(x) gives the same).", "E(x²) = 3471/1014 = 3.4231；Var(x) = 3.4231 − 1.3087² = 1.7104。", [(2, r"1\.710|1\.71(?!\d)", "Var(x) = 1.7104")]),
+  (2, "Suppose we are only interested in adults who drink at least one cup of coffee on an average day. For this group, let y = the number of cups of coffee consumed on an average day. Compute the expected value of y.", "Drop the 365 who drink none: 1014 − 365 = 649 adults. f(1) = 264/649 = .4068, f(2) = 193/649 = .2974, f(3) = 91/649 = .1402, f(4) = 101/649 = .1556. E(y) = [1(264) + 2(193) + 3(91) + 4(101)]/649 = 1327/649 = 2.0447 cups.", "只看至少喝一杯的 649 人：f(1) = .4068、f(2) = .2974、f(3) = .1402、f(4) = .1556；E(y) = 1327/649 = 2.0447 杯。", [(0.5, r"\b649\b", "649 adults"), (1.5, r"2\.04[45]|2\.05(?!\d)", "E(y) = 2.0447")]),
+ ]),
+ ("Two-Stock Portfolio", "Ch5", "<p>A person is interested in constructing a portfolio. Two stocks are being considered. Let x = percent return for an investment in stock 1, and y = percent return for an investment in stock 2. The expected return and variance for stock 1 are E(x) = 8.45% and Var(x) = 25. The expected return and variance for stock 2 are E(y) = 3.20% and Var(y) = 1. The covariance between the returns is σ<sub>xy</sub> = −3.</p>", [
+  (2, "Using the standard deviation as a measure of risk, which of these stocks is the riskier investment?", "σx = √25 = 5% and σy = √1 = 1%. Stock 1 has the larger standard deviation, so stock 1 is the riskier investment (it also has the higher expected return).", "σx = 5%、σy = 1%，股票 1 標準差較大，風險較高。", [(0.5, r"(?<![\d.])5(?![\d.])", "σx = 5"), (1.5, r"stock ?1|股票 ?1|第一|x is riskier", "stock 1")]),
+  (4, "Compute the correlation coefficient for x and y and comment on the relationship between the returns for the two stocks.", "ρxy = σxy/(σxσy) = −3/(5 × 1) = −.6. The returns have a moderately strong negative linear relationship: when one stock's return is above its mean, the other's tends to be below its mean. Combining the two stocks in a portfolio therefore reduces risk (diversification).", "ρ = −3/(5 × 1) = −.6，中度偏強的負相關：一支報酬高時另一支傾向較低，組合起來可以分散風險。", [(2.5, r"[-−] ?0?\.6(?!\d)|[-−] ?0?\.60(?!\d)", "ρ = −.6"), (1.5, r"negative|inverse|負", "negative relationship")]),
+ ]),
+ ("Two-Year College Degrees", "Ch5", "<p>PBS News Hour reported in 2014 that 39.4% of Americans between the ages of 25 and 64 have at least a two-year college degree. Assume that 50 Americans between the ages of 25 and 64 are selected randomly.</p>", [
+  (2, "What is the expected number of people with at least a two-year college degree?", "Binomial with n = 50, p = .394: E(x) = np = 50(.394) = 19.7 people.", "二項分配：E(x) = 50 × .394 = 19.7 人。", [(0.5, r"np|binomial|二項", "binomial, np"), (1.5, r"19\.7", "19.7")]),
+  (4, "What are the variance and standard deviation for the number of people with at least a two-year college degree?", "Var(x) = np(1 − p) = 50(.394)(.606) = 11.9382; σ = √11.9382 = 3.4552.", "Var(x) = 50 × .394 × .606 = 11.9382；σ = 3.4552。", [(2, r"11\.938|11\.94(?!\d)", "Var = 11.9382"), (2, r"3\.455|3\.46(?!\d)", "σ = 3.4552")]),
+ ]),
+ ("Bank Arrivals", "Ch5", "<p>Customer arrivals at a bank are random and independent; the probability of an arrival in any one-minute period is the same as the probability of an arrival in any other one-minute period. Answer the following questions, assuming a mean arrival rate of three customers per minute.</p>", [
+  (2, "What is the probability of exactly three arrivals in a one-minute period?", "Poisson with μ = 3: f(3) = 3³e⁻³/3! = 27(.049787)/6 = .2240.", "卜瓦松 μ = 3：f(3) = 27 × .049787 / 6 = .2240。", [(0.5, r"poisson|卜瓦松|e\^?\(?[-−]3|e⁻³|μ ?= ?3", "Poisson, μ = 3"), (1.5, r"0?\.224", ".2240")]),
+  (2, "What is the probability of at least three arrivals in a one-minute period?", "P(x ≥ 3) = 1 − [f(0) + f(1) + f(2)] = 1 − (.0498 + .1494 + .2240) = 1 − .4232 = .5768.", "P(x ≥ 3) = 1 − (.0498 + .1494 + .2240) = .5768。", [(0.5, r"1 ?[-−]|complement|補", "1 − P(x ≤ 2)"), (1.5, r"0?\.576[78]", ".5768")]),
+ ]),
+ ("Aces in a Poker Hand", "Ch5", "<p>A deck of playing cards contains 52 cards, four of which are aces. What is the probability that the deal of a five-card poker hand provides:</p>", [
+  (2, "A pair of aces?", "Hypergeometric with N = 52, r = 4, n = 5; C(52, 5) = 2,598,960. A pair = exactly 2 aces: f(2) = C(4, 2)C(48, 3)/C(52, 5) = 6(17,296)/2,598,960 = .0399.", "超幾何 N = 52、r = 4、n = 5。恰 2 張 A：6 × 17,296 / 2,598,960 = .0399。", [(0.5, r"2,?598,?960|hypergeometric|超幾何", "hypergeometric, C(52, 5)"), (1.5, r"0?\.0399", ".0399")]),
+  (2, "Exactly one ace?", "f(1) = C(4, 1)C(48, 4)/C(52, 5) = 4(194,580)/2,598,960 = .2995.", "f(1) = 4 × 194,580 / 2,598,960 = .2995。", [(2, r"0?\.299[45]", ".2995")]),
+  (2, "No aces?", "f(0) = C(48, 5)/C(52, 5) = 1,712,304/2,598,960 = .6588.", "f(0) = 1,712,304 / 2,598,960 = .6588。", [(2, r"0?\.6588", ".6588")]),
+  (2, "At least one ace?", "P(x ≥ 1) = 1 − f(0) = 1 − .6588 = .3412.", "1 − f(0) = .3412。", [(0.5, r"1 ?[-−]|complement|補", "1 − f(0)"), (1.5, r"0?\.341[12]", ".3412")]),
+ ]),
+ ("Delta Flight Time", "Ch6", "<p>Delta Airlines quotes a flight time of 2 hours, 5 minutes for its flights from Cincinnati to Tampa. Suppose we believe that actual flight times are uniformly distributed between 2 hours and 2 hours, 20 minutes.</p>", [
+  (2, "What is the probability that the flight will be no more than 5 minutes late?", "In minutes, x is uniform from 120 to 140: f(x) = 1/20 = .05. No more than 5 minutes late means x ≤ 125 + 5 = 130: P(120 ≤ x ≤ 130) = 10(.05) = .50.", "以分鐘計 x 在 120 到 140 均勻，f(x) = 1/20。晚不超過 5 分鐘 → x ≤ 130：10 × .05 = .50。", [(0.5, r"\b130\b|1/20|0?\.05(?!\d)", "x ≤ 130, f(x) = 1/20"), (1.5, r"(?<![\d.])0?\.50?(?!\d)|50 ?%", ".50")]),
+  (2, "What is the probability that the flight will be more than 10 minutes late?", "More than 10 minutes late means x &gt; 135: P(135 &lt; x ≤ 140) = 5(.05) = .25.", "晚超過 10 分鐘 → x &gt; 135：5 × .05 = .25。", [(0.5, r"\b135\b", "x > 135"), (1.5, r"0?\.25|25 ?%", ".25")]),
+  (2, "What is the expected flight time?", "E(x) = (120 + 140)/2 = 130 minutes = 2 hours 10 minutes.", "E(x) = (120 + 140)/2 = 130 分鐘 = 2 小時 10 分。", [(2, r"\b130\b|2 ?h(ou)?r?s?,? ?10|2 小時 ?10", "130 minutes")]),
+ ]),
+ ("Maryland Household Income", "Ch6", "<p>According to Money magazine, Maryland had the highest median annual household income of any state in 2018 at $75,847. Assume that annual household income in Maryland follows a normal distribution with a median of $75,847 and standard deviation of $33,800.</p>", [
+  (2, "What is the probability that a household in Maryland has an annual income of $100,000 or more?", "For a normal distribution the median equals the mean: μ = 75,847, σ = 33,800. z = (100,000 − 75,847)/33,800 = .71; P(x ≥ 100,000) = 1 − .7611 = .2389.", "常態分配中位數＝平均數。z = 24,153/33,800 = .71；1 − .7611 = .2389。", [(0.5, r"(?<![\d.])0?\.71(?!\d)|0?\.7611", "z = .71"), (1.5, r"0?\.2389", ".2389")]),
+  (2, "What is the probability that a household in Maryland has an annual income between $50,000 and $70,000?", "z = (50,000 − 75,847)/33,800 = −.76 and z = (70,000 − 75,847)/33,800 = −.17: P = .4325 − .2236 = .2089.", "z = −.76 與 −.17：.4325 − .2236 = .2089。", [(0.5, r"0?\.4325|0?\.2236", "table values .4325 and .2236"), (1.5, r"0?\.2089", ".2089")]),
+  (2, "What is the annual income of a household in the 90th percentile of annual household income in Maryland?", "Look up .90 inside the table: z = 1.28. x = μ + zσ = 75,847 + 1.28(33,800) = $119,111.", "表內找 .90：z = 1.28；x = 75,847 + 1.28 × 33,800 = 119,111。", [(0.5, r"1\.28", "z = 1.28"), (1.5, r"119,?1[0-9]{2}|119\.1", "$119,111")]),
+ ]),
+ ("Examination Scores", "Ch6", "<p>Consider a multiple-choice examination with 50 questions. Assume that the examination scores of students who have done their homework and attended lectures are normally distributed with a mean of 37.5 and a standard deviation of 3.06.</p>", [
+  (2, "A student must obtain a score of 43 or higher to receive a grade of A. What percentage of these students will receive a grade of A?", "z = (43 − 37.5)/3.06 = 1.80; P(x ≥ 43) = 1 − .9641 = .0359, about 3.59%.", "z = 5.5/3.06 = 1.80；1 − .9641 = .0359，約 3.59%。", [(0.5, r"1\.8(0|0?\b)|0?\.9641", "z = 1.80"), (1.5, r"0?\.0359|3\.59", "3.59%")]),
+  (2, "A student who obtains a score between 35 and 39 will receive a grade of C. What percentage of these students will receive a grade of C?", "z = (35 − 37.5)/3.06 = −.82 and z = (39 − 37.5)/3.06 = .49: P = .6879 − .2061 = .4818, about 48.18%.", "z = −.82 與 .49：.6879 − .2061 = .4818，約 48.18%。", [(0.5, r"0?\.6879|0?\.2061", "table values"), (1.5, r"0?\.4818|48\.18", "48.18%")]),
+  (2, "Assume that the examination scores of students who have neither attended lectures nor completed their homework are normally distributed with a mean of 12.5 and a standard deviation of 3.06. What is the probability that such a student will obtain a score of 30 or higher and pass the examination?", "z = (30 − 12.5)/3.06 = 5.72, far beyond the table (which ends near 3.5), so P(x ≥ 30) ≈ 0 (.0000). Such a student essentially cannot pass.", "z = 17.5/3.06 = 5.72，遠超出表格，機率約 0。", [(0.5, r"5\.7[12]", "z = 5.72"), (1.5, r"(?<![\d.])0(\.0+)?(?![\d.])|(?<![\d.])\.0000|≈ ?0|約 ?0|almost (zero|0)|essentially|virtually|接近 ?0|幾乎", "≈ 0")]),
+ ]),
+ ("Kroger Waiting Times", "Ch6", "<p>The supermarket chain Kroger has implemented computer simulation and information technology to minimize the average wait time for customers across its 2300 stores. Through a system named Que-Vision, the company reduced the average customer waiting time to a mere 26 seconds.</p>", [
+  (2, "Assume that Kroger waiting times are exponentially distributed. Show the probability density function of waiting time at Kroger.", "f(x) = (1/μ)e^(−x/μ) = (1/26)e^(−x/26) for x ≥ 0 (x in seconds).", "f(x) = (1/26)e^(−x/26)，x ≥ 0（秒）。", [(1, r"1/26", "1/26"), (1, r"x ?/ ?26", "e^(−x/26)")]),
+  (2, "What is the probability that a customer will have to wait between 15 and 30 seconds?", "P(15 ≤ x ≤ 30) = e^(−15/26) − e^(−30/26) = .5616 − .3154 = .2462.", "e^(−15/26) − e^(−30/26) = .5616 − .3154 = .2462。", [(2, r"0?\.246", ".2462")]),
+  (2, "What is the probability that a customer will have to wait more than 2 minutes?", "2 minutes = 120 seconds: P(x &gt; 120) = e^(−120/26) = e^(−4.615) = .0099.", "2 分鐘 = 120 秒：e^(−120/26) = .0099。", [(0.5, r"\b120\b", "120 seconds"), (1.5, r"0?\.0099|0?\.010(?!\d)", ".0099")]),
+ ]),
+ ("Pinot Noir Ratings", "Ch7", "<p>Wine scores range from 0 to 100 (95–100 great, 90–94 outstanding, 85–89 very good, 80–84 good, 75–79 mediocre, below 75 not recommended). Random ratings of a pinot noir recently produced by a newly established vineyard in 2018 follow:</p><table><tr><td>87</td><td>91</td><td>86</td><td>82</td><td>72</td><td>91</td></tr><tr><td>60</td><td>77</td><td>80</td><td>79</td><td>83</td><td>96</td></tr></table>", [
+  (2, "Develop a point estimate of mean wine score for this pinot noir.", "x̄ = Σx/n = 984/12 = 82.", "x̄ = 984/12 = 82。", [(2, r"(?<![\d.])82(\.0+)?(?!\.?\d)", "x̄ = 82")]),
+  (2, "Develop a point estimate of the standard deviation for wine scores received by this pinot noir.", "s = √[Σ(x − x̄)²/(n − 1)] = √(1022/11) = √92.909 = 9.639.", "Σ(x − x̄)² = 1022；s² = 1022/11 = 92.909；s = 9.639（除以 n − 1）。", [(0.5, r"1,?022|92\.9", "Σ(x − x̄)² = 1022"), (1.5, r"9\.63[89]|9\.64(?!\d)", "s = 9.639")]),
+ ]),
+ ("Employee Ages", "Ch7", "<p>To estimate the mean age for a population of 4000 employees, a simple random sample of 40 employees is selected.</p>", [
+  (4, "If the population standard deviation is 8.2 years, compute the standard error both with and without the finite population correction factor.", "Without: σx̄ = σ/√n = 8.2/√40 = 1.2965. With: σx̄ = √[(N − n)/(N − 1)] (σ/√n) = √(3960/3999)(1.2965) = .9951(1.2965) = 1.2902.", "不校正：8.2/√40 = 1.2965；校正：√(3960/3999) × 1.2965 = 1.2902。", [(2, r"1\.296|1\.30(?!\d)", "1.2965"), (2, r"1\.290|1\.29(?!\d)", "1.2902")]),
+  (4, "Would you use the finite population correction factor in calculating the standard error of the mean? Explain.", "No. n/N = 40/4000 = .01 ≤ .05, so the population can be treated as infinite; the correction factor (.9951) is so close to 1 that it barely changes the standard error (1.2902 vs 1.2965).", "不用。n/N = .01 ≤ .05，可視為無限母體，校正因子 .9951 接近 1。", [(1.5, r"\bno\b|not (necessary|needed)|wouldn.?t|不(需|用)|不必", "no"), (2.5, r"0?\.01(?!\d)|≤ ?0?\.05|<= ?0?\.05|5 ?%", "n/N = .01 ≤ .05")]),
+  (2, "What is the probability that the sample mean age of the employees will be within ±2 years of the population mean age?", "z = 2/1.2965 = 1.54: P = .9382 − .0618 = .8764.", "z = ±1.54：.9382 − .0618 = .8764。", [(0.5, r"1\.54|0?\.9382", "z = 1.54"), (1.5, r"0?\.876", ".8764")]),
+ ]),
+ ("Smokers in Australia", "Ch7", "<p>Reuters reports that 15 percent of Australians smoke. By introducing tough laws banning brand labels on cigarette packages, Australia hopes to ultimately reduce the percentage of people smoking to 10%. Answer the following questions based on a sample of 240 Australians.</p>", [
+  (6, "Show the sampling distribution of p̄, the proportion of Australians who are smokers. (Show the expected value and standard deviation.)", "E(p̄) = p = .15; σp̄ = √[p(1 − p)/n] = √(.15 × .85/240) = .0230. np = 36 ≥ 5 and n(1 − p) = 204 ≥ 5, so the sampling distribution of p̄ is approximately normal with mean .15 and standard deviation .0230.", "E(p̄) = .15；σ = √(.15 × .85/240) = .0230；np = 36、n(1 − p) = 204 都 ≥ 5，近似常態。", [(1.5, r"(?<![\d.])0?\.15(?!\d)", "E = .15"), (2.5, r"0?\.023(?!\d)|0?\.0230|0?\.0231", "σ = .0230"), (1, r"\b36\b|\b204\b", "np = 36, n(1 − p) = 204"), (1, r"normal|常態", "approximately normal")]),
+  (2, "What is the probability the sample proportion will be within ±.04 of the population proportion?", "z = .04/.0230 = 1.74: P = .9591 − .0409 = .9182.", "z = ±1.74：.9591 − .0409 = .9182。", [(0.5, r"1\.7[34]|0?\.9591", "z = 1.74"), (1.5, r"0?\.918|0?\.917", ".9182")]),
+ ]),
+ ("Telephone Surveys", "Ch7", "<p>A market research firm conducts telephone surveys with a 40% historical response rate.</p>", [
+  (2, "What is the probability that in a new sample of 400 telephone numbers, at least 150 individuals will cooperate and respond to the questions? In other words, what is the probability that the sample proportion will be at least 150/400 = .375?", "σp̄ = √(.40 × .60/400) = .0245 (np = 160, n(1 − p) = 240, normal). z = (.375 − .40)/.0245 = −1.02; P(p̄ ≥ .375) = 1 − .1539 = .8461.", "σ = .0245；z = −1.02；1 − .1539 = .8461。", [(0.5, r"0?\.0245", "σ = .0245"), (1.5, r"0?\.846", ".8461")]),
+ ]),
+ ("Traffic Tickets", "Ch7", "<p>The proportion of individuals insured by the All-Driver Automobile Insurance Company who received at least one traffic ticket during a five-year period is .15.</p>", [
+  (2, "Show the sampling distribution of p̄ if a random sample of 150 insured individuals is used to estimate the proportion having received at least one ticket.", "E(p̄) = .15; σp̄ = √(.15 × .85/150) = .0292; np = 22.5 ≥ 5 and n(1 − p) = 127.5 ≥ 5, so p̄ is approximately normal.", "E(p̄) = .15；σ = .0292；np = 22.5、n(1 − p) = 127.5，近似常態。", [(0.5, r"(?<![\d.])0?\.15(?!\d)", "E = .15"), (1, r"0?\.029[12]", "σ = .0292"), (0.5, r"normal|常態", "approximately normal")]),
+  (2, "What is the probability that the sample proportion will be within ±.03 of the population proportion?", "z = .03/.0292 = 1.03: P = .8485 − .1515 = .6970.", "z = ±1.03：.8485 − .1515 = .6970。", [(0.5, r"1\.03|0?\.8485", "z = 1.03"), (1.5, r"0?\.697", ".6970")]),
+ ]),
+ ("Undeliverable Mail", "Ch7", "<p>Of the 155 billion mailpieces the U.S. Postal Service (USPS) processed and delivered in 2017, 4.3% were undeliverable as addressed. Suppose that a brief questionnaire about USPS service is attached to each mailpiece in a random sample of 114,250 mailpieces.</p>", [
+  (4, "What is the sampling distribution of the sample proportion of undeliverable mailpieces p̄ for this study? (Please also provide the rationale.)", "E(p̄) = .043; σp̄ = √(.043 × .957/114,250) = .000600. n/N = 114,250/155 billion is far below .05, so no correction factor is needed. The distribution is approximately normal because np = 4912.75 ≥ 5 and n(1 − p) = 109,337.25 ≥ 5.", "E(p̄) = .043；σ = .000600（母體 1550 億，不用校正）；np = 4912.75、n(1 − p) = 109,337.25 都 ≥ 5，所以近似常態。", [(1, r"0?\.043(?!\d)", "E = .043"), (1.5, r"0?\.0006", "σ = .000600"), (1.5, r"4,?912|109,?337|normal|常態", "np ≥ 5, n(1 − p) ≥ 5 → normal")]),
+  (2, "What is the probability that the sample proportion of undeliverable mailpieces p̄ will be within .1% of the population proportion of undeliverable mailpieces?", ".1% = .001: z = .001/.000600 = 1.67; P = .9525 − .0475 = .9050.", ".1% = .001：z = 1.67；.9525 − .0475 = .9050。", [(0.5, r"1\.67|0?\.9525", "z = 1.67"), (1.5, r"0?\.905", ".9050")]),
+ ]),
+]
+
+Q9_NOTE = '<div class="box warn"><span class="lbl">About Question 9</span>Question 9 uses the normal approximation of a binomial distribution. The textbook adds a <b>continuity correction</b> (±0.5), which the slides do not cover; the reference answers give both results, and either is accepted here.<span class="zhn">第 9 題用常態近似二項分配。課本會加<b>連續性校正</b>（±0.5），投影片沒教；參考答案兩種結果都列出，自動批改兩種都給分。</span></div>'
+
+def hw_view(sid, sets, title_en, title_zh, note=""):
+    """One assignment tab. A part is (question, en, zh, keys) worth HW_PTS, or (points, question, en, zh, keys)."""
+    parts = [(q if len(q) == 5 else (HW_PTS,) + tuple(q)) for t, c, d, qs in sets for q in qs]
+    total = sum(q[0] for q in parts)
+    same = len({q[0] for q in parts}) == 1
+    each = ("%g points each" % parts[0][0]) if same else "points as marked"
+    each_zh = ("每小題 %g 分" % parts[0][0]) if same else "配分照原卷"
+    out = ['<section role="tabpanel" class="view exam" id="%s" data-exam="%s" hidden><div class="vhead"><div class="pcb" data-pcb="%s" role="img"></div><h1>%s<span class="zhn">%s</span></h1><p>%d questions, %d parts, %s (%g in total), covering Ch5 to Ch7. Answer in the boxes first, then press "Grade this question" or "Grade all" above, and finally expand the reference answers to compare.<span class="zhn">共 %d 大題、%d 小題，%s，合計 %g 分。先在框內作答，再按批改，最後展開參考答案對照。</span></p></div>' % (sid, sid, sid, title_en, title_zh, len(sets), len(parts), each, total, len(sets), len(parts), each_zh, total),
+           '<div class="examtools"><span class="score"></span><span class="timer"></span><button class="btn tbtn" type="button">Start timer</button><button class="btn primary gradeall" type="button">Grade all</button><button class="btn reset" type="button">Clear answer</button><span class="gmsg"></span></div><p class="box tip nogradenote">This uses keyword matching for automatic grading: you get credit for including the required terms (English or Chinese) or numbers. The score is only a reference; always open the reference answer to compare.</p>', note]
+    for qi, (title, ch, data, qs) in enumerate(sets, 1):
         out.append('<h3>Question %d　%s<span class="zhn">%s</span></h3>' % (qi, title, ch))
         out.append(data)
-        for j, (q, en, zhs, keys) in enumerate(qs, 1):
-            qid = "hw-%d-%d" % (qi, j)
-            out.append('<div class="exq" id="%s" data-pts="%g"><div class="qtext"><p class="q"><span class="pts">%d-%d</span>%s (%g points)</p></div><label class="small" for="%s-a">Your answer</label><textarea id="%s-a" rows="4" placeholder="Write your answer here (English or Chinese is fine; use English when handing in homework)"></textarea><div class="gradebar"><button class="btn grade" type="button">Grade this question</button><span class="gstat"></span></div><div class="gres" hidden></div><details class="qa"><summary>Show reference answer</summary><div class="inner">' % (qid, HW_PTS, qi, j, q, HW_PTS, qid, qid))
+        for j, q in enumerate(qs, 1):
+            pts, q, en, zhs, keys = q if len(q) == 5 else (HW_PTS,) + tuple(q)
+            qid = "%s-%d-%d" % (sid, qi, j)
+            out.append('<div class="exq" id="%s" data-pts="%g"><div class="qtext"><p class="q"><span class="pts">%d-%d</span>%s (%g points)</p></div><label class="small" for="%s-a">Your answer</label><textarea id="%s-a" rows="4" placeholder="Write your answer here (English or Chinese is fine; use English when handing in homework)"></textarea><div class="gradebar"><button class="btn grade" type="button">Grade this question</button><span class="gstat"></span></div><div class="gres" hidden></div><details class="qa"><summary>Show reference answer</summary><div class="inner">' % (qid, pts, qi, j, q, pts, qid, qid))
             out.append('<div class="box en"><span class="lbl">ENGLISH ANSWER</span>%s<div class="zhtr"><span>中文</span>%s</div></div>' % (en, zhs))
             out.append("</div></details></div>")
             tw = sum(k[0] for k in keys)
-            KEYS_MORE[qid] = [{"w": round(k[0] * HW_PTS / tw, 4), "re": k[1], "k": plain(k[2])} for k in keys]
+            KEYS_MORE[qid] = [{"w": round(k[0] * pts / tw, 4), "re": k[1], "k": plain(k[2])} for k in keys]
     out.append("</section>")
     return "\n".join(out)
 
@@ -528,7 +611,7 @@ head = head.replace("</head>", extra_css + "\n</head>", 1)
 
 home = """<section role="tabpanel" class="view" id="home">
   <div class="vhead"><div class="pcb" data-pcb="home" role="img"></div><p class="vmeta">Final: <span data-examdate>TBA</span></p><h1>Statistics final prep</h1>
-  <p>Anderson, Statistics for Business and Economics, 14e. For now the page covers Ch5 to Ch7; the exam is on 12/16, and more chapters will be added when they are available. Each chapter follows the teacher's slides (every example worked through, every figure explained, interactive figures for the distributions), then has 15 multiple-choice questions and a Problems section of calculations like the exam. Last year's final assignment (16 questions, 100 points) is in its own tab with reference answers.</p></div>
+  <p>Anderson, Statistics for Business and Economics, 14e. For now the page covers Ch5 to Ch7; the exam is on 12/16, and more chapters will be added when they are available. Each chapter follows the teacher's slides (every example worked through, every figure explained, interactive figures for the distributions), then has 15 multiple-choice questions and a Problems section of calculations like the exam. This year's (2026) and last year's (2025) final assignments are in their own tabs with reference answers.</p></div>
   <div class="next" id="nextStep"></div>
   <h3>Chapters so far</h3>
   <div class="scope">
@@ -555,7 +638,7 @@ traps = '<section role="tabpanel" class="view" id="traps" hidden><div class="vhe
 ti = lines.index("</main>")
 tail = "\n".join(lines[ti:]).replace('data-key="stats-midterm-v1"', 'data-key="stats-final-v1"')
 assert 'data-key="stats-final-v1"' in tail
-page = head + "\n" + home + "\n" + "\n".join(chapters) + "\n" + traps + "\n" + hw_view() + "\n" + tail
+page = head + "\n" + home + "\n" + "\n".join(chapters) + "\n" + traps + "\n" + hw_view("hw26", HW26, "2026 final assignment", "今年（2026）的期末作業") + "\n" + hw_view("hw", HW, "Last year’s final assignment (2025)", "去年的期末作業", Q9_NOTE) + "\n" + tail
 open(OUT + "/index.html", "w", encoding="utf-8").write(page)
 
 # ---------- quiz.js ----------
@@ -579,10 +662,10 @@ def rep(old, new):
     assert old in a, old[:80]
     a = a.replace(old, new, 1)
 rep("/* statistics midterm page logic", "/* statistics final page logic (built by tools/src/stats_final_build.py from statistics/midterm/app.js)")
-a = re.sub(r"const VIEWS=\[.*?\];", 'const VIEWS=[["home","Home"],["ch5","Ch5 Discrete distributions"],["ch6","Ch6 Continuous distributions"],["ch7","Ch7 Sampling distributions"],["traps","Summary & traps"],["|"],["hw","Last year\'s final"]];', a, count=1)
+a = re.sub(r"const VIEWS=\[.*?\];", 'const VIEWS=[["home","Home"],["ch5","Ch5 Discrete distributions"],["ch6","Ch6 Continuous distributions"],["ch7","Ch7 Sampling distributions"],["traps","Summary & traps"],["|"],["hw26","2026 assignment"],["hw","2025 assignment"]];', a, count=1)
 rep('const KEY="stats-midterm-v1";', 'const KEY="stats-final-v1";')
-a = re.sub(r'window\.EZLAST=\{[^}]*\};', 'window.EZLAST={ch:"ch7",label:"Start last year\'s final assignment",go:"hw"};', a, count=1)
-rep("const PID={home:0,ch1:1,ch2:2,ch3:3,ch4:4,confuse:5,hw:6,review:7};", "const PID={home:0,ch5:1,ch6:2,ch7:3,traps:4,hw:5};")
+a = re.sub(r'window\.EZLAST=\{[^}]*\};', 'window.EZLAST={ch:"ch7",label:"Start the 2026 final assignment",go:"hw26"};', a, count=1)
+rep("const PID={home:0,ch1:1,ch2:2,ch3:3,ch4:4,confuse:5,hw:6,review:7};", "const PID={home:0,ch5:1,ch6:2,ch7:3,traps:4,hw26:5,hw:6};")
 rep('const c=["ch1","ch2","ch3","ch4"].filter(c=>procState(c).state==="terminated").length;return {state:"running",done:c,n:4};',
     'const c=["ch5","ch6","ch7"].filter(c=>procState(c).state==="terminated").length;return {state:"running",done:c,n:3};')
 rep('EZGEN.attach({course:"Statistics",s:"stats",ai:["ch1","ch2","ch3","ch4"]', 'EZGEN.attach({course:"Statistics",s:"statsf",ai:["ch5","ch6","ch7"]')
@@ -590,7 +673,8 @@ a, n = re.subn(r"const KEYS=\{\n.*?\n\};", "const KEYS={};", a, count=1, flags=r
 assert n == 1
 rep("Business Statistics midterm assignment (Anderson et al., Statistics for Business and Economics 14e, Chapters 1-4)", "Business Statistics final exam practice problems (Anderson et al., Statistics for Business and Economics 14e, Chapters 5-7)")
 rep('[["ch1","Ch1 chapter exercises"],["ch2","Ch2 chapter exercises"],["ch3","Ch3 chapter exercises"],["ch4","Ch4 chapter exercises"]]', '[["ch5","Ch5 chapter exercises"],["ch6","Ch6 chapter exercises"],["ch7","Ch7 chapter exercises"]]')
-rep('[["hw","Midterm assignment"]].forEach(', '[["hw","Last year\'s final assignment"]].forEach(')
+rep('[["hw","Midterm assignment"]].forEach(', '[["hw26","2026 final assignment"],["hw","2025 final assignment"]].forEach(')
+rep('if(id==="hw"){', 'if(id==="hw"||id==="hw26"){')
 rep('p.textContent="All done. Review the 32 confusable-concept groups once more before the exam, then get some sleep.";', 'p.textContent="All done. Before the exam, read Summary & traps and redo the questions you got wrong.";')
 a, n = re.subn(r'EZgenw\.attach\(\{course:"Statistics",subject:"statistics",s:"stats",get:\(\)=>S,save:\(\)=>save\(\),blocks:\[.*?\]\.filter',
               'EZgenw.attach({course:"Statistics",subject:"statistics",s:"statsf",get:()=>S,save:()=>save(),blocks:[\n    blk("ch5w","ch5",["ch5"],document.querySelector(\'[data-exam="ch5w"]\')),\n    blk("ch6w","ch6",["ch6"],document.querySelector(\'[data-exam="ch6w"]\')),\n    blk("ch7w","ch7",["ch7"],document.querySelector(\'[data-exam="ch7w"]\'))\n  ].filter', a, count=1, flags=re.S)

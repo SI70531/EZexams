@@ -6,18 +6,18 @@
   tt.addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));
 })();
 
-const VIEWS=[["home","Home"],["ch5","Ch5 Discrete distributions"],["ch6","Ch6 Continuous distributions"],["ch7","Ch7 Sampling distributions"],["traps","Summary & traps"],["|"],["hw","Last year's final"]];
+const VIEWS=[["home","Home"],["ch5","Ch5 Discrete distributions"],["ch6","Ch6 Continuous distributions"],["ch7","Ch7 Sampling distributions"],["traps","Summary & traps"],["|"],["hw26","2026 assignment"],["hw","2025 assignment"]];
 const KEY="stats-final-v1";
-window.EZLAST={ch:"ch7",label:"Start last year's final assignment",go:"hw"};   /* last chapter and its "next" button (assets/ezsubject.js) */
+window.EZLAST={ch:"ch7",label:"Start the 2026 final assignment",go:"hw26"};   /* last chapter and its "next" button (assets/ezsubject.js) */
 let S={quiz:{},exam:{}};
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
 
 const tabs=document.getElementById("tabs");
-const PID={home:0,ch5:1,ch6:2,ch7:3,traps:4,hw:5};
+const PID={home:0,ch5:1,ch6:2,ch7:3,traps:4,hw26:5,hw:6};
  /* a chapter is done only when its written part is done too */
 function procState(id){
   if(QUIZ[id]){const w=chwStat(id),n=QUIZ[id].length+w.n,k=Object.keys(S.quiz[id]||{}).length+w.k;return {state:k===0?"new":k<n?"running":"terminated",done:k,n};}
-  if(id==="hw"){const e=(typeof EX!=="undefined"&&EX[id])||{};const n=e.n||0,k=e.graded||0;return {state:k===0?"new":k<n?"running":"terminated",done:k,n};}
+  if(id==="hw"||id==="hw26"){const e=(typeof EX!=="undefined"&&EX[id])||{};const n=e.n||0,k=e.graded||0;return {state:k===0?"new":k<n?"running":"terminated",done:k,n};}
   if(id==="home"){const c=["ch5","ch6","ch7"].filter(c=>procState(c).state==="terminated").length;return {state:"running",done:c,n:3};}
   return {state:"ready",done:0,n:0};
 }
@@ -206,7 +206,7 @@ function renderHome(){
     html+=chRow(c,n);
     if(!next&&!chScore(c).done)next=[c,n.replace(" chapter exercises","")];
   });
-  [["hw","Last year's final assignment"]].forEach(([id,n])=>{
+  [["hw26","2026 final assignment"],["hw","2025 final assignment"]].forEach(([id,n])=>{
     const e=EX[id]||{graded:0,total:100,got:0};
     html+='<tr><td class="l"><button class="btn" data-go="'+id+'">'+n+'</button></td><td>'+(e.graded?("Score "+(Math.round(e.got*10)/10)+" / "+e.total):"Not started")+'</td></tr>';
     if(!next&&!e.graded)next=[id,n];

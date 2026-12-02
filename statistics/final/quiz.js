@@ -4,9 +4,9 @@
    counts must not change). Built by tools/src/stats_final_build.py. */
 const EZSTUB=n=>Array.from({length:n},()=>({}));
 const QUIZ = {
- "ch5":EZSTUB(20),
- "ch6":EZSTUB(20),
- "ch7":EZSTUB(20)
+ "ch5":EZSTUB(15),
+ "ch6":EZSTUB(15),
+ "ch7":EZSTUB(15)
 };
 
 /* Keyword rules for each chapter's Problems (merged into KEYS in app.js). */

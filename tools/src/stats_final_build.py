@@ -433,7 +433,7 @@ head = head.replace("</head>", extra_css + "\n</head>", 1)
 
 home = """<section role="tabpanel" class="view" id="home">
   <div class="vhead"><div class="pcb" data-pcb="home" role="img"></div><p class="vmeta">Final: <span data-examdate>TBA</span></p><h1>Statistics final prep</h1>
-  <p>Anderson, Statistics for Business and Economics, 14e. For now the page covers Ch5 to Ch7; the exam is on 12/16, and more chapters will be added when they are available. Each chapter follows the teacher's slides (every example worked through, every figure explained, interactive figures for the distributions), then has 20 multiple-choice questions and a Problems section of calculations like the exam.</p></div>
+  <p>Anderson, Statistics for Business and Economics, 14e. For now the page covers Ch5 to Ch7; the exam is on 12/16, and more chapters will be added when they are available. Each chapter follows the teacher's slides (every example worked through, every figure explained, interactive figures for the distributions), then has 15 multiple-choice questions and a Problems section of calculations like the exam.</p></div>
   <div class="next" id="nextStep"></div>
   <h3>Chapters so far</h3>
   <div class="scope">
@@ -475,7 +475,7 @@ const QUIZ = {
 
 /* Keyword rules for each chapter's Problems (merged into KEYS in app.js). */
 const KEYS_MORE=%s;
-""" % (",\n".join(' "%s":EZSTUB(20)' % c for c in CHAPTERS), json.dumps(KEYS_MORE, ensure_ascii=False)))
+""" % (",\n".join(' "%s":EZSTUB(15)' % c for c in CHAPTERS), json.dumps(KEYS_MORE, ensure_ascii=False)))
 
 # ---------- app.js ----------
 a = open(MID + "/app.js", encoding="utf-8").read()

@@ -25,6 +25,12 @@ jobs:
           if [ "$sb_secret" != "true" ]; then echo "::error::Worker 沒有 SUPABASE_SECRET_KEY，裝置 PIN 登入會失敗。請到 Cloudflare Worker 的 Variables and Secrets 加上。"; bad=1; fi
           if [ "$gm_ok" != "true" ]; then echo "::error::GEMINI_KEY 無法使用（HTTP $(echo "$h" | jq -r .gemini.status)），AI 批改會改用關鍵字。請到 Google AI Studio 檢查金鑰，再更新 Worker 的 GEMINI_KEY。"; bad=1; fi
           exit $bad
+      - name: Automatic sign-in works?
+        if: always()
+        run: |
+          r=$(curl -sS -X POST -H "Origin: https://si70531.github.io" -H "Content-Type: text/plain;charset=UTF-8" -d '{}' "$WORKER/auto")
+          echo "$r" | jq 'del(.token_hash)' || echo "$r"
+          if [ "$(echo "$r" | jq -r .ok)" != "true" ]; then echo "::error::自動登入失敗：$(echo "$r" | jq -r '.error // .message // .code // .')。沒有登入憑證時，進度同步和 AI 批改都會連不上。"; exit 1; fi
       - name: Errors from visitors' browsers (last 24 h)
         if: always()
         run: |

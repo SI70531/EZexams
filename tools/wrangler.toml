@@ -6,6 +6,10 @@ main = "ezexams-worker.js"
 compatibility_date = "2026-01-01"
 workers_dev = true
 
+# The site has no sign-in screen: POST /auto signs every visitor in to this account (progress sync and AI grading use it).
+[vars]
+OWNER_USER = "si"
+
 [placement]
 region = "gcp:us-central1"
 

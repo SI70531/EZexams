@@ -370,7 +370,7 @@ def chw(ch):
     key = ch + "w"
     total = sum(q[0] for t, d, qs in W[ch] for q in qs)
     out = ['<div class="exam chw noshuf" data-exam="%s">' % key, "<h2>Problems (%d pts)</h2>" % total,
-           '<div class="examtools"><span class="score"></span><span class="timer" hidden></span><button class="btn tbtn" type="button" hidden>Start timer</button><button class="btn primary gradeall" type="button">Grade all</button><button class="btn reset" type="button">Clear answer</button><span class="gmsg"></span></div><p class="box tip nogradenote">This uses keyword matching for automatic grading: you get credit for including the required terms (English or Chinese) or numbers. The score is only a reference; always open the reference answer to compare.</p>']
+           '<div class="examtools"><span class="score"></span><span class="timer" hidden></span><button class="btn tbtn" type="button" hidden>Start timer</button><button class="btn primary gradeall" type="button">Grade all</button><button class="btn reset" type="button">Clear answer</button><span class="gmsg"></span></div><p class="box tip nogradenote">Grading is done by AI against the reference answer, so it needs a connection to the grading server. The score is only a reference; always open the reference answer to compare.</p>']
     for qi, (title, data, qs) in enumerate(W[ch], 1):
         out.append("<h3>Question %d　%s</h3>" % (qi, title))
         out.append(data)
@@ -547,7 +547,7 @@ def hw_view(sid, sets, title_en, title_zh, note=""):
     each = ("%g points each" % parts[0][0]) if same else "points as marked"
     each_zh = ("每小題 %g 分" % parts[0][0]) if same else "配分照原卷"
     out = ['<section role="tabpanel" class="view exam" id="%s" data-exam="%s" hidden><div class="vhead"><div class="pcb" data-pcb="%s" role="img"></div><h1>%s<span class="zhn">%s</span></h1><p>%d questions, %d parts, %s (%g in total), covering Ch5 to Ch7. Answer in the boxes first, then press "Grade this question" or "Grade all" above, and finally expand the reference answers to compare.<span class="zhn">共 %d 大題、%d 小題，%s，合計 %g 分。先在框內作答，再按批改，最後展開參考答案對照。</span></p></div>' % (sid, sid, sid, title_en, title_zh, len(sets), len(parts), each, total, len(sets), len(parts), each_zh, total),
-           '<div class="examtools"><span class="score"></span><span class="timer"></span><button class="btn tbtn" type="button">Start timer</button><button class="btn primary gradeall" type="button">Grade all</button><button class="btn reset" type="button">Clear answer</button><span class="gmsg"></span></div><p class="box tip nogradenote">This uses keyword matching for automatic grading: you get credit for including the required terms (English or Chinese) or numbers. The score is only a reference; always open the reference answer to compare.</p>', note]
+           '<div class="examtools"><span class="score"></span><span class="timer"></span><button class="btn tbtn" type="button">Start timer</button><button class="btn primary gradeall" type="button">Grade all</button><button class="btn reset" type="button">Clear answer</button><span class="gmsg"></span></div><p class="box tip nogradenote">Grading is done by AI against the reference answer, so it needs a connection to the grading server. The score is only a reference; always open the reference answer to compare.</p>', note]
     for qi, (title, ch, data, qs) in enumerate(sets, 1):
         out.append('<h3>Question %d　%s<span class="zhn">%s</span></h3>' % (qi, title, ch))
         out.append(data)

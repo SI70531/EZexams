@@ -56,7 +56,7 @@
 @keyframes fxspark{from{transform:translate(-50%,-50%) scale(1.2) rotate(0);opacity:1}70%{opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) + 46px)) scale(.2) rotate(var(--rot,200deg));opacity:0}}
 .fx-pts{position:fixed;z-index:71;pointer-events:none;font:700 17px/1 var(--f-mono);color:var(--ok);text-shadow:0 2px 10px color-mix(in srgb,var(--ok) 50%,transparent);animation:fxpts 1.1s cubic-bezier(.2,.8,.3,1) forwards}
 @keyframes fxpts{from{transform:translate(-50%,0) scale(.4);opacity:0}20%{transform:translate(-50%,-14px) scale(1.4);opacity:1}to{transform:translate(-50%,-70px) scale(1);opacity:0}}
-.ticket{transform-style:preserve-3d;will-change:transform}
+.ticket.fx-tilt{transform-style:preserve-3d;will-change:transform}   /* only while tilting: a resting card stays a flat layer, so its text is drawn sharp */
 .ticket.fx-tilt{transition:transform .08s linear,box-shadow .2s}
 .ticket .fx-shine{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;opacity:0;transition:opacity .25s;
   background:radial-gradient(360px circle at var(--mx) var(--my),color-mix(in srgb,#fff 48%,transparent),transparent 60%);mix-blend-mode:soft-light}

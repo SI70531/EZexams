@@ -67,7 +67,7 @@ html.wow-busy .wow-bg i,html.wow-busy .wow-stars{animation-play-state:paused}
     const cv=document.createElement("canvas");cv.id="wowp";cv.setAttribute("aria-hidden","true");body.prepend(cv);
     const cx=cv.getContext("2d");if(!cx)return;
     let W=0,H=0,dpr=1,ps=[];
-    const size=()=>{dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);};
+    const size=()=>{dpr=Math.min(devicePixelRatio||1,3);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);};
     size();addEventListener("resize",size);
     const mk=(y)=>({x:Math.random()*W,y:y==null?Math.random()*H:y,r:5+Math.random()*17,vy:-(.12+Math.random()*.3),ph:Math.random()*6.28,sw:.2+Math.random()*.5,a:.045+Math.random()*.05});
     for(let i=0;i<22;i++)ps.push(mk());
@@ -93,7 +93,7 @@ html.wow-busy .wow-bg i,html.wow-busy .wow-stars{animation-play-state:paused}
   if(hover){
     const cv=document.createElement("canvas");cv.id="wowt";cv.setAttribute("aria-hidden","true");body.appendChild(cv);
     const cx=cv.getContext("2d");let W=0,H=0,dpr=1,ps=[],run=false,lx=-1,ly=-1;
-    const size=()=>{dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);};
+    const size=()=>{dpr=Math.min(devicePixelRatio||1,3);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);};
     size();addEventListener("resize",size);
     const isDark=()=>{const t=root.getAttribute("data-theme");return t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches);};
     const PAL={light:["#7f93d4","#76bfae","#d8b47a"],dark:["#a9c8ff","#ffe39a","#d9b3ff"]};

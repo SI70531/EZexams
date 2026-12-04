@@ -249,13 +249,12 @@
 </script>
 <script src="toeic/data/course.js?v=c020c484"></script>
 <script>
-/* ---------- home menu: university exams / self-study courses such as TOEIC (the choice is remembered) ---------- */
+/* ---------- home menu: university exams / self-study courses such as TOEIC (always opens on University exams; #self opens Self-study) ---------- */
 (function(){
   const btns=[...document.querySelectorAll("[data-menu]")],panels=[...document.querySelectorAll("[data-menu-panel]")];
-  function pick(m){btns.forEach(b=>b.setAttribute("aria-selected",String(b.dataset.menu===m)));panels.forEach(p=>p.hidden=p.dataset.menuPanel!==m);try{localStorage.setItem("ezhome-menu",m);}catch(e){}}
+  function pick(m){btns.forEach(b=>b.setAttribute("aria-selected",String(b.dataset.menu===m)));panels.forEach(p=>p.hidden=p.dataset.menuPanel!==m);}
   btns.forEach(b=>b.addEventListener("click",()=>pick(b.dataset.menu)));
-  let m="exams";try{m=localStorage.getItem("ezhome-menu")||"exams";}catch(e){}
-  if(m==="toeic")m="self";   /* the menu was called TOEIC before it became Self-study */
+  let m="exams";try{localStorage.removeItem("ezhome-menu");}catch(e){}
   if(location.hash==="#self"||location.hash==="#toeic")m="self";
   pick(btns.some(b=>b.dataset.menu===m)?m:"exams");
   /* today's TOEIC lesson on the ticket */

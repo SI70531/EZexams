@@ -9,8 +9,8 @@ MID = REPO + "/economics/midterm"
 OUT = REPO + "/economics/final"
 os.makedirs(OUT, exist_ok=True)
 lines = open(MID + "/index.html", encoding="utf-8").read().split("\n")
-CHAPTERS = ["ch12", "ch22", "ch28"]
-TITLES = {"ch12": "Ch12 Tax system", "ch22": "Ch22 Micro frontiers", "ch28": "Ch28 Unemployment"}
+CHAPTERS = ["ch10", "ch11", "ch12", "ch13", "ch21", "ch22", "ch28"]
+TITLES = {"ch10": "Ch10 Externalities", "ch11": "Ch11 Public goods", "ch13": "Ch13 Costs", "ch21": "Ch21 Consumer choice", "ch12": "Ch12 Tax system", "ch22": "Ch22 Micro frontiers", "ch28": "Ch28 Unemployment"}
 import sys, json
 sys.path.insert(0, HERE)
 from econ_final_hw import HW
@@ -30,7 +30,12 @@ class Fig:
         if top:
             self.s.append('<text class="lb" x="322.0" y="-6" text-anchor="end">%s</text>' % top)
     def curve(self, cls, q1, p1, q2, p2, lab):
-        self.s.append('<line class="%s" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/><text class="lb" x="%.1f" y="%.1f" text-anchor="start">%s</text>' % (cls, X(q1), Y(p1), X(q2), Y(p2), X(q2) + 2.8, Y(p2), lab))
+        w = len(re.sub(r"<[^>]+>", "", lab)) * 7.2
+        if X(q2) + 2.8 + w <= 338:
+            t = '<text class="lb" x="%.1f" y="%.1f" text-anchor="start">%s</text>' % (X(q2) + 2.8, Y(p2), lab)
+        else:   # too long for the space on the right: end it at the curve's end, above the line
+            t = '<text class="lb" x="%.1f" y="%.1f" text-anchor="end">%s</text>' % (X(q2), Y(p2) - 9, lab)
+        self.s.append('<line class="%s" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>%s' % (cls, X(q1), Y(p1), X(q2), Y(p2), t))
     def guide(self, q, p, plab=None, qlab=None, cls="gl"):
         self.s.append('<line class="%s" x1="44.0" y1="%.1f" x2="%.1f" y2="%.1f"/><line class="%s" x1="%.1f" y1="214.0" x2="%.1f" y2="%.1f"/>' % (cls, Y(p), X(q), Y(p), cls, X(q), X(q), Y(p)))
         if plab: self.s.append('<text class="tk" x="40" y="%.1f" text-anchor="end">%s</text>' % (Y(p) + 4, plab))
@@ -44,6 +49,19 @@ class Fig:
         self.s.append('<line class="gl2" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" marker-end="url(#%s)"/>' % (X(q1), Y(p1), X(q2), Y(p2), self.id))
     def text(self, q, p, t, anchor="middle"):
         self.s.append('<text class="lb2" x="%.1f" y="%.1f" text-anchor="%s">%s</text>' % (X(q), Y(p), anchor, t))
+    def poly(self, cls, pts):
+        self.s.append('<polygon class="%s" points="%s"/>' % (cls, " ".join("%.1f,%.1f" % (X(q), Y(p)) for q, p in pts)))
+    def fn(self, cls, f, q0, q1, lab=None, n=60, lq=None):
+        """a curve p = f(q) from q0 to q1, clipped to the plot; label at its end (or at lq)"""
+        pts = [(q0 + (q1 - q0) * i / n, f(q0 + (q1 - q0) * i / n)) for i in range(n + 1)]
+        pts = [(q, p) for q, p in pts if 0 <= p <= 100]
+        self.s.append('<polyline class="%s" points="%s"/>' % (cls, " ".join("%.1f,%.1f" % (X(q), Y(p)) for q, p in pts)))
+        if lab:
+            q, p = (lq, f(lq)) if lq is not None else pts[-1]
+            self.s.append('<text class="lb" x="%.1f" y="%.1f" text-anchor="start">%s</text>' % (X(q) + 3, Y(p) - 3, lab))
+    def tick(self, q=None, p=None, lab=""):
+        if q is not None: self.s.append('<text class="tk" x="%.1f" y="229" text-anchor="middle">%s</text>' % (X(q), lab))
+        if p is not None: self.s.append('<text class="tk" x="40" y="%.1f" text-anchor="end">%s</text>' % (Y(p) + 4, lab))
     def out(self, cap=None):
         c = "<figcaption>%s</figcaption>" % cap if cap else ""
         return '<figure class="fg">' + "".join(self.s) + "</svg>" + c + "</figure>"
@@ -318,9 +336,247 @@ def fig_median():
     return _wide("".join(s), "Voters' preferred government budget (an example distribution). The median voter wants $50 billion: in a vote between $40 and $70, everyone at $50 or below picks $40 (60%), so $40 wins.",
                  "選民理想的政府預算（示範分配）。中位選民要 500 億：$40 對 $70 時，偏好 $50 以下的人都選 $40（60%），所以 $40 勝。")
 
+# ---------- Ch10 / Ch11 / Ch13 / Ch21 figures ----------
+def fig_gas():
+    """gasoline (p10–12): D P = 5 − Q/10, S P = Q/10, social cost = S + $1 (Q 0–30 → 0–96, P 0–5 → 0–90)"""
+    q = lambda Q: Q * 3.2
+    pp = lambda P: P * 18
+    a = Fig("Q (gallons)", "P", "The market for gasoline")
+    a.curve("cv", q(0), pp(5), q(30), pp(2), "D")
+    a.curve("cv2", q(0), pp(0), q(30), pp(3), "S")
+    a.curve("cv4", q(0), pp(1), q(30), pp(4), "SC")
+    a.poly("dwlf", [(q(20), pp(3)), (q(25), pp(3.5)), (q(25), pp(2.5))])
+    a.guide(q(25), pp(2.5), "$2.50", "25")
+    a.guide(q(20), pp(3), "$3", "20", "gl2")
+    a.dot(q(25), pp(2.5)); a.dot(q(20), pp(3))
+    a.gap(q(27.5), q(27.5), pp(2.75), "")
+    a.text(q(4), pp(4.55), "external cost = $1", "start")
+    a.text(q(29.5), pp(0.35), "SC = social cost", "end")
+    a.text(q(23.5), pp(4.15), "DWL")
+    a.tick(p=pp(5), lab="$5")
+    return a.out(zh("Each gallon harms bystanders by $1, so social cost lies $1 above supply. The market stops at 25 gallons (D = S); the social optimum is 20 (D = social cost). The red triangle is the deadweight loss from the 5 extra gallons: each costs society more than it is worth. A $1 tax per gallon shifts S up to social cost and moves the market to 20.",
+                    "每加侖傷害旁人 $1，所以社會成本在供給上方 $1。市場停在 25（D = S），社會最適是 20（D = 社會成本）。紅色三角形是多出 5 加侖的無謂損失：每一加侖對社會的成本都高於它的價值。每加侖課 $1 稅，供給上移到社會成本，市場就回到 20。"))
+
+def fig_flu():
+    """flu shots (p17–22): D P = 40 − Q, S P = Q, social value = D + $10 (Q 0–40 → 0–96, P 0–50 → 0–90)"""
+    q = lambda Q: Q * 2.4
+    pp = lambda P: P * 1.8
+    a = Fig("Q (shots)", "P", "The market for flu shots")
+    a.curve("cv", q(0), pp(40), q(40), pp(0), "D")
+    a.curve("cv2", q(0), pp(0), q(40), pp(40), "S")
+    a.curve("cv3", q(0), pp(50), q(40), pp(10), "SV")
+    a.poly("dwlf", [(q(20), pp(20)), (q(20), pp(30)), (q(25), pp(25))])
+    a.guide(q(20), pp(20), "$20", "20")
+    a.guide(q(25), pp(25), "$25", "25", "gl2")
+    a.dot(q(20), pp(20)); a.dot(q(25), pp(25))
+    a.tick(p=pp(50), lab="$50"); a.tick(p=pp(40), lab="$40")
+    a.text(q(4), pp(54), "external benefit = $10", "start")
+    a.text(q(27), pp(17), "DWL $25", "start")
+    a.text(q(39), pp(3), "SV = social value", "end")
+    return a.out(zh("Each shot also protects others by $10, so social value lies $10 above demand. The market gives 20 shots; the optimum is 25 (social value = S). The triangle is the $25 deadweight loss from the 5 missing shots (½ × 5 × 10). A $10 subsidy per shot moves the market to 25.",
+                    "每打一劑也保護旁人 $10，所以社會價值在需求上方 $10。市場只打 20 劑，社會最適是 25（社會價值 = S）。三角形是少打 5 劑的無謂損失 $25（½ × 5 × 10）。每劑補貼 $10，市場就到 25。"))
+
+def fig_alc():
+    """alcohol (p13, the teacher's worked answer): social value = demand (p = 90 − q), supply p = 10 + 0.8q, social cost p = 30 + 0.8q"""
+    a = Fig("Q of alcohol", "P", "The market for alcohol")
+    qm, qo = 80 / 1.8, 60 / 1.8
+    a.curve("cv", 0, 90, 90, 0, "D")
+    a.curve("cv2", 0, 10, 100, 90, "S")
+    a.curve("cv4", 0, 30, 75, 90, "SC")
+    a.poly("dwlf", [(qo, 90 - qo), (qm, 30 + 0.8 * qm), (qm, 90 - qm)])
+    a.guide(qm, 90 - qm, None, "Q<tspan baseline-shift='sub' font-size='10'>mkt</tspan>")
+    a.guide(qo, 90 - qo, None, "Q*", "gl2")
+    a.dot(qm, 90 - qm); a.dot(qo, 90 - qo)
+    a.text(qm + 3, 62, "DWL", "start")
+    return a.out(zh("Drunk driving harms people who neither drink nor drive, so the social cost curve (SC) lies above supply; nobody else benefits, so social value (SV) = demand. The market (D = S) gives Q<sub>mkt</sub>, more than the efficient level Q* (D = SC); the shaded triangle between SC and D, from Q* to Q<sub>mkt</sub>, is the deadweight loss.",
+                    "酒駕傷害不喝酒也不開車的人，所以社會成本曲線（SC）在供給上方；別人沒得到好處，所以社會價值（SV）= 需求。市場（D = S）的產量 Q<sub>mkt</sub> 大於效率產量 Q*（D = SC）；從 Q* 到 Q<sub>mkt</sub>、SC 和 D 之間的三角形就是無謂損失。"))
+
+def fig_permit():
+    """corrective tax sets the price, permits set the quantity; a better abatement technology shifts the demand for pollution rights left (p48)"""
+    a = Fig("Q of pollution", "P of pollution", "(a) Corrective tax")
+    a.curve("cv", 0, 92, 92, 0, "D₁")
+    a.hline(40, "tax")
+    a.guide(52, 40, None, "Q₁")
+    a.dot(52, 40)
+    a.arrow(44, 58, 30, 52)
+    a.curve("cv dash", 0, 70, 70, 0, "D₂")
+    a.guide(30, 40, None, "Q₂", "gl2")
+    a.dot(30, 40)
+    b = Fig("Q of pollution", "P of pollution", "(b) Pollution permits")
+    b.curve("cv", 0, 92, 92, 0, "D₁")
+    b.curve("cv2", 52, 0, 52, 96, "S of permits")
+    b.guide(52, 40, "P₁", None)
+    b.dot(52, 40)
+    b.arrow(44, 58, 30, 52)
+    b.curve("cv dash", 0, 70, 70, 0, "D₂")
+    b.guide(52, 18, "P₂", None, "gl2")
+    b.dot(52, 18)
+    return '<div class="two">' + a.out(zh("A corrective tax fixes the price of polluting. When cleaner technology lowers the demand for pollution rights (D₁ → D₂), the price stays at the tax and pollution falls from Q₁ to Q₂.",
+                                       "矯正稅固定污染的價格。更乾淨的技術讓污染權需求下降（D₁ → D₂），價格仍是稅額，污染量從 Q₁ 降到 Q₂。")) + \
+        b.out(zh("Permits fix the quantity (a vertical supply). The same fall in demand leaves pollution unchanged and lowers the permit price from P₁ to P₂.",
+                 "污染許可固定數量（垂直的供給）。同樣的需求下降，污染量不變，許可價格從 P₁ 降到 P₂。")) + "</div>"
+
+def fig_bridge():
+    """bridges (Eye on the U.S. infrastructure): MSB and MSC, efficient 6,000 bridges at $3m, only 4,000 funded"""
+    q = lambda n: n * 12          # thousand bridges 0–8 → 0–96
+    pp = lambda m: m * 18         # $ million 0–5 → 0–90
+    a = Fig("Bridges repaired (thousand / year)", "$ million per bridge")
+    a.curve("cv", q(0), pp(5), q(7.5), pp(2.25), "MSB")
+    a.curve("cv2", q(0), pp(1.5), q(7.5), pp(3.375), "MSC")
+    a.poly("dwlf", [(q(4), pp(2.5)), (q(4), pp(3.5)), (q(6), pp(3))])
+    a.guide(q(6), pp(3), "3", "6", "gl2")
+    a.guide(q(4), pp(2.5), "2.5", "4")
+    a.dot(q(6), pp(3)); a.dot(q(4), pp(2.5))
+    a.text(q(4.6), pp(3.6), "DWL", "start")
+    return a.out(zh("Efficient: repair 6,000 bridges a year where MSB = MSC ($3 million each, $18 billion in all). With only $10 billion a year, 4,000 bridges are repaired at $2.5 million each; every bridge between 4,000 and 6,000 is worth more than it costs, so the shaded area is a deadweight loss. (The curves are drawn through the slide's numbers.)",
+                    "效率點：MSB = MSC，每年修 6,000 座（每座 $300 萬，共 $180 億）。每年只有 $100 億時只能修 4,000 座、每座 $250 萬；4,000 到 6,000 座之間每一座的效益都高於成本，所以陰影是無謂損失。（曲線依投影片的數字畫出。）"))
+
+def fig_prod():
+    """Farmer Jack: production function (L → Q) and total cost (Q → TC)"""
+    Lq = [(0, 0), (1, 1000), (2, 1800), (3, 2400), (4, 2800), (5, 3000)]
+    a = Fig("L (workers)", "Q (bushels)", "Production function")
+    a.s.append('<polyline class="cv" points="%s"/>' % " ".join("%.1f,%.1f" % (X(l * 18), Y(qq / 3200 * 92)) for l, qq in Lq))
+    for l, qq in Lq:
+        a.dot(l * 18, qq / 3200 * 92); a.tick(q=l * 18, lab=str(l))
+    for qq in (1000, 2000, 3000):
+        a.tick(p=qq / 3200 * 92, lab="{:,}".format(qq))
+    a.text(40, 22, "MPL: 1000, 800, 600, 400, 200", "start")
+    b = Fig("Q (bushels)", "Total cost", "Total cost curve")
+    b.s.append('<polyline class="cv2" points="%s"/>' % " ".join("%.1f,%.1f" % (X(qq / 3200 * 92), Y((1000 + 2000 * l) / 12000 * 92)) for l, qq in Lq))
+    for l, qq in Lq:
+        b.dot(qq / 3200 * 92, (1000 + 2000 * l) / 12000 * 92)
+    for qq in (1000, 2000, 3000):
+        b.tick(q=qq / 3200 * 92, lab="{:,}".format(qq))
+    for c in (1000, 5000, 9000):
+        b.tick(p=c / 12000 * 92, lab="$%d" % (c // 1000) + "k")
+    b.text(8, 80, "MC: $2, 2.5, 3.33, 5, 10", "start")
+    return '<div class="two">' + a.out(zh("Each extra worker adds less output (diminishing marginal product), so the production function gets flatter.",
+                                       "每多一個工人，增加的產量越來越少（邊際產量遞減），所以生產函數越來越平。")) + \
+        b.out(zh("Each worker costs $2,000 but adds less wheat, so each extra bushel costs more: the total cost curve gets steeper (rising MC).",
+                 "每個工人成本 $2,000，但多產的小麥越來越少，所以每多一蒲式耳的成本越來越高：總成本曲線越來越陡（MC 上升）。")) + "</div>"
+
+COST2 = [(1, 170, 70), (2, 220, 120), (3, 260, 160), (4, 310, 210), (5, 380, 280), (6, 480, 380), (7, 620, 520)]
+def fig_costs():
+    """Example 2: FC = $100; ATC, AVC, AFC and MC (Q 0–7 → 0–98, $0–200 → 0–92)"""
+    q = lambda Q: Q * 13.5
+    pp = lambda c: c / 200 * 92
+    a = Fig("Q", "Costs", "Example 2: the cost curves together")
+    def pl(cls, pts, lab):
+        a.s.append('<polyline class="%s" points="%s"/>' % (cls, " ".join("%.1f,%.1f" % (X(q(Q)), Y(pp(c))) for Q, c in pts)))
+        Q, c = pts[-1]; a.s.append('<text class="lb" x="%.1f" y="%.1f">%s</text>' % (X(q(Q)) + 4, Y(pp(c)) + 4, lab))
+    pl("cv4", [(Q, 100 / Q) for Q, tc, vc in COST2], "AFC")
+    pl("cv3", [(Q, vc / Q) for Q, tc, vc in COST2], "AVC")
+    pl("cv", [(Q, tc / Q) for Q, tc, vc in COST2], "ATC")
+    mc = [(0.5, 70), (1.5, 50), (2.5, 40), (3.5, 50), (4.5, 70), (5.5, 100), (6.5, 140)]
+    pl("cv2", mc, "MC")
+    for Q in range(1, 8): a.tick(q=q(Q), lab=str(Q))
+    for c in (50, 100, 150, 200): a.tick(p=pp(c), lab="$%d" % c)
+    a.guide(q(5), pp(76), None, None, "gl2")
+    a.dot(q(5), pp(76))
+    a.text(q(2.6), pp(185), "efficient scale: Q = 5", "start")
+    return a.out(zh("AFC keeps falling (fixed cost spread over more units). AVC and ATC are U-shaped. MC is plotted between quantities (MC from Q = 4 to 5 is $70). While MC is below ATC, ATC falls; once MC is above ATC, ATC rises, so MC crosses ATC at its minimum, Q = 5 ($76): the efficient scale.",
+                    "AFC 一直下降（固定成本攤到更多單位）。AVC 和 ATC 是 U 形。MC 畫在兩個產量中間（Q 從 4 到 5 的 MC 是 $70）。MC 低於 ATC 時 ATC 下降，高於 ATC 時 ATC 上升，所以 MC 穿過 ATC 的最低點 Q = 5（$76）：效率規模。"))
+
+def fig_lratc():
+    """three factory sizes and the long-run envelope; economies / constant returns / diseconomies of scale"""
+    a = Fig("Q", "Average total cost", "Three factory sizes")
+    u = lambda c, w, m: (lambda x: m + ((x - c) / w) ** 2 * 30)
+    S, M, L = u(20, 20, 50), u(50, 22, 34), u(80, 20, 46)
+    sub = lambda t: "ATC<tspan baseline-shift='sub' font-size='10'>%s</tspan>" % t
+    a.fn("cv4", S, 2, 46, None); a.text(4, 84, sub("S"), "start")
+    a.fn("cv3", M, 22, 78, None); a.text(50, 86, sub("M"), "middle")
+    a.fn("cv2", L, 54, 98, None); a.text(96, 84, sub("L"), "end")
+    cross = lambda f, g, lo, hi: min((abs(f(x / 10) - g(x / 10)), x / 10) for x in range(int(lo * 10), int(hi * 10)))[1]
+    qa, qb = cross(S, M, 25, 45), cross(M, L, 55, 75)
+    env = lambda x: min(S(x), M(x), L(x))
+    a.fn("cv", env, 4, 96, None, n=200)
+    a.guide(qa, S(qa), None, "Q<tspan baseline-shift='sub' font-size='10'>A</tspan>")
+    a.guide(qb, M(qb), None, "Q<tspan baseline-shift='sub' font-size='10'>B</tspan>")
+    a.text(50, 14, "LRATC = the lowest of the three (dark)", "middle")
+    b = Fig("Q", "Average total cost", "A typical LRATC")
+    lr = lambda x: 30 + 26 * ((x - 38) / 30) ** 2 if x < 38 else (30 + 26 * ((x - 62) / 30) ** 2 if x > 62 else 30)
+    b.fn("cv", lr, 6, 84, "LRATC", n=180)
+    b.s.append('<line class="gl" x1="%.1f" y1="18" x2="%.1f" y2="214"/><line class="gl" x1="%.1f" y1="18" x2="%.1f" y2="214"/>' % (X(38), X(38), X(62), X(62)))
+    b.text(20, 90, "economies", "middle"); b.text(20, 83, "of scale", "middle")
+    b.text(50, 90, "constant", "middle"); b.text(50, 83, "returns", "middle")
+    b.text(80, 90, "diseconomies", "middle"); b.text(80, 83, "of scale", "middle")
+    return '<div class="two">' + a.out(zh("Each factory size has its own short-run ATC. In the long run the firm picks the size with the lowest ATC for its output: S below Q<sub>A</sub>, M between Q<sub>A</sub> and Q<sub>B</sub>, L above Q<sub>B</sub>. The lowest parts of the three form the LRATC (dark line).",
+                                       "每種廠房大小都有自己的短期 ATC。長期廠商會依產量選 ATC 最低的規模：Q<sub>A</sub> 以下選 S，Q<sub>A</sub> 到 Q<sub>B</sub> 選 M，Q<sub>B</sub> 以上選 L。三條最低的部分連起來就是 LRATC（深色線）。")) + \
+        b.out(zh("With many factory sizes the LRATC is a smooth U: falling at low Q (economies of scale: specialization), flat in the middle (constant returns), rising at high Q (diseconomies of scale: coordination problems).",
+                 "廠房大小很多時，LRATC 是平滑的 U 形：產量低時下降（規模經濟：分工），中間持平（固定規模報酬），產量高時上升（規模不經濟：協調問題）。")) + "</div>"
+
+# Hurley: fish F 0–650 → 0–96, mangos M 0–1250 → 0–96
+_F = lambda F: F / 650 * 96
+_M = lambda M: M / 1250 * 96
+def fig_budget():
+    a = Fig("Quantity of fish", "Quantity of mangos", "Hurley's budget constraint")
+    a.curve("cv", _F(0), _M(1200), _F(300), _M(0), "")
+    a.dot(_F(300), _M(0)); a.dot(_F(0), _M(1200)); a.dot(_F(100), _M(800))
+    a.text(_F(300) + 2, _M(0) + 9, "A", "start"); a.text(_F(0) + 3, _M(1200) - 2, "B", "start"); a.text(_F(100) + 3, _M(800) + 2, "C", "start")
+    a.curve("cv2 dash", _F(0), _M(800), _F(200), _M(0), "")
+    a.text(_F(196), _M(40), "income $800", "end")
+    a.curve("cv3 dash", _F(0), _M(600), _F(300), _M(0), "")
+    a.text(_F(330), _M(260), "P<tspan baseline-shift='sub' font-size='10'>M</tspan> = $2", "start")
+    for F in (100, 200, 300): a.tick(q=_F(F), lab=str(F))
+    for M in (600, 800, 1200): a.tick(p=_M(M), lab=str(M))
+    return a.out(zh("Income $1200, P<sub>F</sub> = $4, P<sub>M</sub> = $1: all fish 300 (A), all mangos 1200 (B), or 100 fish + 800 mangos (C). Slope = −P<sub>F</sub>/P<sub>M</sub> = −4. A fall in income to $800 shifts the line in parallel (red); a rise in P<sub>M</sub> to $2 pivots it down around A (green).",
+                    "所得 $1200、魚 $4、芒果 $1：全買魚 300（A）、全買芒果 1200（B），或 100 魚＋800 芒果（C）。斜率 = −P<sub>F</sub>/P<sub>M</sub> = −4。所得降到 $800，預算線平行內移（紅）；芒果漲到 $2，預算線以 A 為軸心向下轉（綠）。"))
+
+def fig_optimum():
+    a = Fig("Quantity of fish", "Quantity of mangos", "The optimum")
+    for k, cls, lab, lq in ((45000, "cv3 dash", "I₀", _F(560)), (90000, "cv2", "I₁", _F(420)), (160000, "cv3 dash", "I₂", _F(300))):
+        a.fn(cls, lambda x, k=k: _M(k / (x / 96 * 650)), _F(40), _F(640), lab, n=90, lq=lq)
+    a.curve("cv", _F(0), _M(1200), _F(300), _M(0), "")
+    a.dot(_F(150), _M(600))
+    a.guide(_F(150), _M(600), "600", "150", "gl2")
+    a.text(_F(150) + 2, _M(600) + 4, "A", "start")
+    a.tick(p=_M(1200), lab="1200"); a.tick(q=_F(300), lab="300")
+    a.text(_F(330), _M(1000), "MRS = P<tspan baseline-shift='sub' font-size='10'>F</tspan>/P<tspan baseline-shift='sub' font-size='10'>M</tspan> = 4 at A", "start")
+    return a.out(zh("Higher indifference curves are better. Hurley picks A (150 fish, 600 mangos), where the budget line just touches the highest curve it can reach, I₁: there the slope of the indifference curve (MRS) equals the slope of the budget line (P<sub>F</sub>/P<sub>M</sub> = 4). I₂ is out of reach; points on I₀ are affordable but worse.",
+                    "越高的無異曲線越好。Hurley 選 A（150 魚、600 芒果）：預算線剛好碰到能達到的最高曲線 I₁，這裡無異曲線的斜率（MRS）等於預算線斜率（P<sub>F</sub>/P<sub>M</sub> = 4）。I₂ 買不起；I₀ 上的點買得起但比較差。"))
+
+def fig_price():
+    a = Fig("Quantity of fish", "Quantity of mangos", "P<tspan baseline-shift='sub' font-size='10'>F</tspan> falls from $4 to $2")
+    a.curve("cv", _F(0), _M(1200), _F(300), _M(0), "")
+    a.fn("cv2", lambda x: _M(90000 / (x / 96 * 650)), _F(60), _F(600), "I₁", n=90, lq=_F(260))
+    a.dot(_F(150), _M(600)); a.text(_F(150) + 3, _M(600) + 3, "A", "start")
+    a.curve("cv", _F(0), _M(1200), _F(600), _M(0), "")
+    a.fn("cv3", lambda x: _M(-300 + 320000 / (x / 96 * 650 + 50)), _F(150), _F(640), "I₂", n=90)
+    a.curve("gl2", _F(0), _M(424 + 2 * 212), _F(424), _M(0), "")
+    a.dot(_F(212), _M(424)); a.text(_F(212) - 3, _M(424) - 6, "B", "end")
+    a.dot(_F(350), _M(500)); a.text(_F(350) + 3, _M(500) + 4, "C", "start")
+    for F in (150, 350, 600): a.tick(q=_F(F), lab=str(F))
+    a.tick(p=_M(600), lab="600"); a.tick(p=_M(500), lab="500"); a.tick(p=_M(1200), lab="1200")
+    b = Fig("Quantity of fish", "Price of fish", "Hurley's demand for fish")
+    x1, y1, x2, y2 = 28, 72, 64, 36          # (150 fish, $4) and (350 fish, $2)
+    k = (y2 - y1) / (x2 - x1)
+    b.curve("cv", 10, y1 + k * (10 - x1), 90, y1 + k * (90 - x1), "D<tspan baseline-shift='sub' font-size='10'>fish</tspan>")
+    b.guide(x1, y1, "$4", "150"); b.dot(x1, y1)
+    b.guide(x2, y2, "$2", "350"); b.dot(x2, y2)
+    return '<div class="two">' + a.out(zh("The budget line pivots out around 1200 mangos. Substitution effect A → B: along I₁ to the point with the new slope (−2): more fish, fewer mangos. Income effect B → C: up to I₂ with the same relative prices: more of both. Net: fish 150 → 350, mangos 600 → 500.",
+                                       "預算線以 1200 芒果為軸心向外轉。替代效果 A → B：沿 I₁ 移到斜率等於新價格比（−2）的點：魚多、芒果少。所得效果 B → C：相對價格不變、跳到更高的 I₂：兩樣都多。淨效果：魚 150 → 350，芒果 600 → 500。")) + \
+        b.out(zh("Each price of fish with its optimal quantity is a point on the demand curve: $4 → 150, $2 → 350.",
+                 "每個魚價配上當時的最適數量，就是需求曲線上的一點：$4 → 150，$2 → 350。")) + "</div>"
+
+def fig_subcomp():
+    a = Fig("Nickels", "Dimes", "Perfect substitutes")
+    for k, lab in ((30, "I₁"), (55, "I₂"), (80, "I₃")):
+        a.curve("cv", 0, k, k * 2 * 0.98 if k * 2 < 98 else 98, k - (k * 2 * 0.98 if k * 2 < 98 else 98) / 2, lab)
+    b = Fig("Left shoes", "Right shoes", "Perfect complements")
+    for k, lab in ((25, "I₁"), (45, "I₂"), (65, "I₃")):
+        b.s.append('<polyline class="cv2" points="%.1f,%.1f %.1f,%.1f %.1f,%.1f"/>' % (X(k), Y(96), X(k), Y(k), X(96), Y(k)))
+        b.text(98, k + 2, lab, "end")
+        b.dot(k, k)
+    return '<div class="two">' + a.out(zh("Two nickels always trade for one dime: straight-line indifference curves, constant MRS.",
+                                       "兩個 5 分錢永遠換一個 10 分錢：無異曲線是直線，MRS 固定。")) + \
+        b.out(zh("Extra left shoes add nothing without right shoes: right-angle indifference curves; {7 left, 5 right} is as good as {5, 5}.",
+                 "沒有右腳鞋，多的左腳鞋沒用：無異曲線是直角；{7 左, 5 右} 和 {5, 5} 一樣好。")) + "</div>"
+
 FIGS = {"FIG_LF": fig_lf, "FIG_UNAT": fig_unat, "FIG_STRUCT": fig_struct, "FIG_UNION": fig_union, "FIG_MANDATE": fig_mandate,
         "FIG_INTL": fig_intl, "FIG_PIZZA": fig_pizza, "FIG_THREE": fig_three, "FIG_CORP": fig_corp,
-        "FIG_ASYM": fig_asym, "FIG_LEMON": fig_lemon, "FIG_CYCLE": fig_cycle, "FIG_MEDIAN": fig_median}
+        "FIG_ASYM": fig_asym, "FIG_LEMON": fig_lemon, "FIG_CYCLE": fig_cycle, "FIG_MEDIAN": fig_median,
+        "FIG_GAS": fig_gas, "FIG_FLU": fig_flu, "FIG_ALC": fig_alc, "FIG_PERMIT": fig_permit, "FIG_BRIDGE": fig_bridge,
+        "FIG_PROD": fig_prod, "FIG_COSTS": fig_costs, "FIG_LRATC": fig_lratc, "FIG_BUDGET": fig_budget, "FIG_OPT": fig_optimum, "FIG_PRICE": fig_price, "FIG_SUBCOMP": fig_subcomp}
 chapters = []
 for c in CHAPTERS:
     t = open(os.path.join(HERE, "econ-final", c + ".html"), encoding="utf-8").read()
@@ -330,7 +586,7 @@ for c in CHAPTERS:
 # ---------- head ----------
 mi = lines.index("<main>")
 head = "\n".join(lines[:mi + 1])
-desc = "經濟學期末考衝刺：Mankiw Ch12 稅制設計、Ch22 個體經濟學新領域、Ch28 失業 詳細講義（含圖形解析）、互動圖、作業原題與英文選擇題。範圍與日期未定，之後會再加章節。"
+desc = "經濟學期末考衝刺：Mankiw Ch10 外部性、Ch11 公共財與共有資源、Ch12 稅制設計、Ch13 生產成本、Ch21 消費者選擇、Ch22 個體經濟學新領域、Ch28 失業 詳細講義（含圖形解析）、互動圖、作業原題、題解與英文選擇題。日期未定。"
 head = head.replace("<title>Economics midterm prep｜EZexams</title>", "<title>Economics final prep｜EZexams</title>")
 head = head.replace('content="Economics midterm prep｜EZexams"', 'content="Economics final prep｜EZexams"')
 head = re.sub(r'(<meta (?:name|property)="(?:og:)?description" content=")[^"]*"', lambda m: m.group(1) + desc + '"', head)
@@ -338,11 +594,15 @@ head = head.replace("economics/midterm/", "economics/final/")
 head = re.sub(r'<script src="../../assets/ezplan.js[^"]*" defer></script>\n', "", head)
 head = head.replace("</style>", ".fg svg tspan{fill:inherit}\n</style>", 1)
 
-home = """<section role="tabpanel" class="view" id="home"><div class="vhead"><div class="pcb" data-pcb="home" role="img"></div><p class="vmeta">Final: <span data-examdate>TBA</span></p><h1>Economics final prep</h1><p>Mankiw, Principles of Economics. For now the page covers Ch12 The Design of the Tax System, Ch22 Frontiers of Microeconomics and Ch28 Unemployment; the exam scope and date are not set yet, and more chapters will be added when they are available. Each chapter follows the teacher's lecture PDF (technical terms in English, every figure explained, interactive figures where needed) and ends with the teacher's homework questions plus multiple-choice practice (15 questions in all per chapter), in English with explanations in Chinese.</p></div>
+home = """<section role="tabpanel" class="view" id="home"><div class="vhead"><div class="pcb" data-pcb="home" role="img"></div><p class="vmeta">Final: <span data-examdate>TBA</span></p><h1>Economics final prep</h1><p>Mankiw, Principles of Economics. The page covers Ch10 Externalities, Ch11 Public Goods and Common Resources, Ch12 The Design of the Tax System, Ch13 The Costs of Production, Ch21 The Theory of Consumer Choice, Ch22 Frontiers of Microeconomics and Ch28 Unemployment; the exam date is not set yet. Each chapter follows the teacher's lecture PDF (technical terms in English, every figure explained, interactive figures where needed) and ends with the teacher's homework questions (where there is a homework sheet) plus multiple-choice practice (15 questions in all per chapter); the teacher's worked solutions are inside the chapters, in English with explanations in Chinese.</p></div>
 <div class="next" id="nextStep"></div>
-<h3>Chapters so far</h3>
+<h3>Chapters</h3>
 <div class="scope">
+<div class="c"><b>Ch10 Externalities</b>Negative and positive externalities, social cost and social value, internalizing with corrective taxes and subsidies, regulation vs. corrective taxes vs. tradable permits, the Coase theorem.<br><button class="btn" data-go="ch10">Ch10</button></div>
+<div class="c"><b>Ch11 Public Goods and Common Resources</b>Excludability and rivalry, the four kinds of goods, free riders and cost–benefit analysis, the tragedy of the commons, property rights.<br><button class="btn" data-go="ch11">Ch11</button></div>
 <div class="c"><b>Ch12 The Design of the Tax System</b>U.S. tax revenue, deadweight loss and administrative burden, average vs. marginal tax rates, lump-sum taxes, income vs. consumption taxes, benefits and ability-to-pay principles, vertical and horizontal equity, tax incidence; plus the cost formulas (TC, ATC, MC, MP).<br><button class="btn" data-go="ch12">Ch12</button></div>
+<div class="c"><b>Ch13 The Costs of Production</b>Explicit and implicit costs, economic vs. accounting profit, production function and diminishing MP, FC, VC, MC, AFC, AVC, ATC, efficient scale, economies of scale.<br><button class="btn" data-go="ch13">Ch13</button></div>
+<div class="c"><b>Ch21 The Theory of Consumer Choice</b>Budget constraint, indifference curves and MRS, the optimum, income and substitution effects, Giffen goods, labor supply and saving.<br><button class="btn" data-go="ch21">Ch21</button></div>
 <div class="c"><b>Ch22 Frontiers of Microeconomics</b>Moral hazard and the principal-agent problem, adverse selection, signaling and screening, the Condorcet paradox, Arrow's impossibility theorem, the median voter theorem, behavioral economics.<br><button class="btn" data-go="ch22">Ch22</button></div>
 <div class="c"><b>Ch28 Unemployment</b>Labor force statistics, the u-rate and its limits, duration, natural / frictional / structural / cyclical unemployment, job search, UI, minimum wages, unions, efficiency wages.<br><button class="btn" data-go="ch28">Ch28</button></div>
 </div>

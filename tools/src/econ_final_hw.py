@@ -166,3 +166,118 @@ HW["hw28"] = [
    "酒保和服務生原本都沒工會。現在酒保組了工會，這對服務生的勞動供給和工資有什麼影響？", ["勞動供給和工資都增加", "勞動供給增加，工資下降", "勞動供給減少，工資上升", "勞動供給和工資都下降"],
    "酒保工會拉高工資 → 酒保職位變少 → 局外人跑去當服務生 → 服務生勞動供給增加、工資下降（就像講義製造業工會和服務業的例子）。"),
 ]
+
+# ---------- Homework CH10 (externalities) and CH11 (public goods), answers from the teacher ----------
+def _figA():
+    X = lambda q: 50 + q * 1.4
+    Y = lambda p: 222 - p * 7.8
+    s = ['<svg viewBox="0 0 420 290" role="img">',
+         '<line class="ax" x1="50" y1="222" x2="340" y2="222"/><line class="ax" x1="50" y1="222" x2="50" y2="10"/>',
+         '<text class="tk" x="54" y="16">Price</text><text class="tk" x="340" y="258" text-anchor="end">Quantity</text><text class="tk" x="50" y="278">Social cost = private + external cost · Supply = private cost · Demand = private value</text>']
+    for q, p in ((120, 18), (160, 16), (160, 22)):
+        s.append('<line class="gl" x1="50" y1="%.1f" x2="%.1f" y2="%.1f"/><line class="gl" x1="%.1f" y1="222" x2="%.1f" y2="%.1f"/>' % (Y(p), X(q), Y(p), X(q), X(q), Y(p)))
+    for p in (24, 22, 18, 16, 6):
+        s.append('<text class="tk" x="45" y="%.1f" text-anchor="end">%d</text>' % (Y(p) + 4, p))
+    for q in (120, 160):
+        s.append('<text class="tk" x="%.1f" y="237" text-anchor="middle">%d</text>' % (X(q), q))
+    s.append('<text class="tk" x="45" y="237" text-anchor="end">0</text>')
+    s.append('<line class="cv" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/><text class="lb" x="%.1f" y="%.1f">Demand</text>' % (X(0), Y(24), X(200), Y(14), X(200) + 4, Y(14) + 4))
+    s.append('<line class="cv2" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/><text class="lb" x="%.1f" y="%.1f">Supply</text>' % (X(0), Y(0), X(200), Y(20), X(200) + 4, Y(20) + 4))
+    s.append('<line class="cv4" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/><text class="lb" x="%.1f" y="%.1f">Social cost</text>' % (X(0), Y(6), X(190), Y(25), X(190) + 4, Y(25) + 4))
+    s.append('<circle class="dot" cx="%.1f" cy="%.1f" r="3.5"/><circle class="dot" cx="%.1f" cy="%.1f" r="3.5"/><circle class="dot" cx="%.1f" cy="%.1f" r="3.5"/></svg>' % (X(120), Y(18), X(160), Y(16), X(160), Y(22)))
+    return "".join(s)
+FIGA = _figA()
+
+HW["hw10"] = [
+ Q("All remedies for externalities share the goal of",
+   ["moving the allocation of resources toward the market equilibrium.", "moving the allocation of resources toward the socially optimal equilibrium.", "increasing the allocation of resources.", "decreasing the allocation of resources."], 1, "Homework CH10 #1", 10,
+   "所有矯正外部性的方法，共同的目標是什麼？", ["把資源配置推向市場均衡", "把資源配置推向社會最適均衡", "增加資源配置", "減少資源配置"],
+   "外部性讓市場均衡偏離社會最適，矯正的目的就是讓結果移到社會最適。負外部性要減少、正外部性要增加，所以 c、d 都不對。"),
+ Q("If a market is characterized by a positive externality that is not the result of a technology spillover,",
+   ["the socially optimal level of output is less than the equilibrium level of output, and the optimal price is greater than the equilibrium price.",
+    "the socially optimal level of output is greater than the equilibrium level of output, and the socially optimal price is less than the equilibrium price.",
+    "the socially optimal level of output is greater than the equilibrium level of output, and the socially optimal price is greater than the equilibrium price.",
+    "the socially optimal level of output is less than the equilibrium level of output, and the socially optimal price is less than the equilibrium price."], 2, "Homework CH10 #2", 10,
+   "如果市場有正外部性（不是技術外溢造成的），下列何者正確？", ["社會最適產量小於均衡產量，最適價格高於均衡價格", "社會最適產量大於均衡產量，最適價格低於均衡價格", "社會最適產量大於均衡產量，最適價格高於均衡價格", "社會最適產量小於均衡產量，最適價格低於均衡價格"],
+   "不是技術外溢 → 是消費面的正外部性（例如教育、打疫苗）：社會價值曲線在需求曲線上方。社會價值和供給的交點，Q 比均衡大、P 也比均衡高（沿著供給往右上走）。"),
+ Q("Refer to Figure A. The graph represents a market in which",
+   ["there is no externality.", "there is a positive externality.", "there is a negative externality.", "The answer cannot be determined from inspection of the graph."], 2, "Homework CH10 #3", 10,
+   "看 Figure A，這張圖代表的市場：", ["沒有外部性", "有正外部性", "有負外部性", "光看圖無法判斷"],
+   "社會成本（私人成本＋外部成本）在供給曲線上方，代表生產造成外部成本 → 負外部性。", FIGA),
+ Q("Refer to Figure A. “The social cost of the last unit produced exceeds the value to buyers of the last unit produced by $3.” This statement is correct at which quantity of output?",
+   ["120 units", "140 units", "160 units", "The statement is true at all quantities of output."], 1, "Homework CH10 #4", 10,
+   "看 Figure A。「最後一單位的社會成本比買方對它的評價高 $3」在哪個產量成立？", ["120 單位", "140 單位", "160 單位", "所有產量都成立"],
+   "從圖讀出直線：需求 P = 24 − Q/20，社會成本 P = 6 + Q/10。兩者差 = (6 + Q/10) − (24 − Q/20) = 0.15Q − 18 = 3 → Q = 140。檢查：120 時差 0（社會最適），160 時差 22 − 16 = 6。", FIGA),
+ Q("Before the flu season begins, Jeremy gets a flu shot. As a result, Jeremy and several of his friends and relatives avoid the flu for the entire flu season. It would make sense to argue that",
+   ["flu shots provide a positive externality, and that flu shots should be subsidized.", "if flu shots are not subsidized, then the number of people getting flu shots will be smaller than the socially optimal number.",
+    "the externality generated by flu shots is more like the externality generated by education than the externality generated by pollution.", "All of the above are correct."], 3, "Homework CH10 #5", 10,
+   "流感季前 Jeremy 打了流感疫苗，結果他和幾個親友整季都沒得流感。下列哪個說法合理？", ["流感疫苗有正外部性，應該補貼", "如果不補貼，打疫苗的人數會少於社會最適", "疫苗的外部性比較像教育，而不像污染", "以上皆是"],
+   "打疫苗也保護了旁人 → 正外部性（a）；市場只看私人價值，數量太少（b）；教育也是正外部性、污染是負外部性（c）。三個都對。"),
+ Q("Suppose that an MBA degree creates no externality because the benefits of an MBA are internalized by the student in the form of higher wages. If there are no government subsidies for MBAs, then which of the following statements is correct?",
+   ["The equilibrium quantity of MBAs will equal the socially optimal quantity of MBAs.", "The equilibrium quantity of MBAs will be greater than the socially optimal quantity of MBAs.", "The equilibrium quantity of MBAs will be less than the socially optimal quantity of MBAs.", "There is not enough information to answer the question."], 0, "Homework CH10 #6", 10,
+   "假設 MBA 學位沒有外部性，因為好處都以較高工資回到學生自己身上。如果政府不補貼，下列何者正確？", ["MBA 的均衡數量等於社會最適數量", "均衡數量大於社會最適數量", "均衡數量小於社會最適數量", "資訊不足"],
+   "沒有外部性 → 私人價值＝社會價值，市場均衡就是社會最適，不需要補貼。"),
+ Q("If gasoline taxes were significantly increased in the United States, then",
+   ["some of the government regulations that require automakers to produce more fuel-efficient cars would become unnecessary.", "other taxes, such as income taxes, could be lowered.",
+    "it is likely that roads would become safer and the environment would become cleaner.", "All of the above are correct."], 3, "Homework CH10 #7", 10,
+   "如果美國大幅提高汽油稅：", ["要求車廠做更省油車子的法規，有些就不需要了", "其他稅（例如所得稅）可以降低", "道路可能更安全、環境更乾淨", "以上皆是"],
+   "汽油稅是矯正稅：同時處理塞車、車禍、污染三種負外部性（c）；它讓人自己選省油車，所以油耗法規可以少一些（a）；稅收可以拿來降低其他會扭曲的稅（b）。"),
+ Q("Suppose that electricity producers create a negative externality equal to $6 per unit. Further suppose that the government imposes a $8 per-unit tax on the producers. What is the relationship between the after-tax equilibrium quantity and the socially optimal quantity of electricity to be produced?",
+   ["They are equal.", "The after-tax equilibrium quantity is greater than the socially optimal quantity.", "The after-tax equilibrium quantity is less than the socially optimal quantity.", "There is not enough information to answer the question."], 2, "Homework CH10 #8", 10,
+   "電力業者每單位造成 $6 的負外部性，政府卻課每單位 $8 的稅。課稅後的均衡數量和社會最適數量相比？", ["兩者相等", "課稅後均衡數量大於社會最適", "課稅後均衡數量小於社會最適", "資訊不足"],
+   "最適的矯正稅＝外部成本 $6。課 $8 等於多課了，供給曲線上移得比社會成本曲線還高 → 產量被壓得比社會最適還少。"),
+ Q("The difference between a corrective tax and a tradable pollution permit is that",
+   ["a corrective tax sets the price of pollution and a permit sets the quantity of pollution.", "a corrective tax creates a more efficient outcome than a permit.", "a corrective tax sets the quantity of pollution and a permit sets the price of pollution.", "a permit creates a more efficient outcome than a corrective tax."], 0, "Homework CH10 #9", 10,
+   "矯正稅和可交易污染許可的差別是：", ["矯正稅訂污染的價格，許可訂污染的數量", "矯正稅比許可更有效率", "矯正稅訂污染的數量，許可訂污染的價格", "許可比矯正稅更有效率"],
+   "矯正稅＝政府定價格（污染權需求決定數量）；污染許可＝政府定數量（需求決定價格）。兩者都能達到同樣有效率的結果。"),
+ Q("Two farmers, A and B, each apply 100 tons of manure on their fields. To reduce manure runoff, the government has decided to require a permit for each ton of manure applied. The government gives each farmer 50 permits. Farmer A incurs losses of $25 for each ton of manure he does not apply, and Farmer B incurs losses of $50 for each ton of manure he does not apply. What is the total cost of reducing runoff if firms are not allowed to buy and sell permits from each other? What is the total cost of reducing runoff if the firms are allowed to buy and sell permits from each other?",
+   ["$3,750; $2,500", "$2,500; $3,750", "$5,000; $2,500", "$3,750; $3,750"], 0, "Homework CH10 #10", 10,
+   "A、B 兩個農夫各施 100 噸肥料。政府規定每噸要一張許可，各發 50 張。A 每少施一噸損失 $25，B 損失 $50。不能交易時總成本多少？可以交易時呢？", ["$3,750；$2,500", "$2,500；$3,750", "$5,000；$2,500", "$3,750；$3,750"],
+   "不能交易：各少施 50 噸 → A 50 × 25 = 1,250，B 50 × 50 = 2,500，合計 3,750。能交易：成本低的 A 全部減（100 噸 × 25 = 2,500），把 50 張許可賣給 B，B 不用減 → 總成本 2,500（買賣許可的錢只是移轉，不算社會成本）。"),
+]
+
+HW["hw11"] = [
+ Q("The provision of public goods gives rise to",
+   ["no externalities.", "positive externalities.", "negative externalities.", "rivalries in consumption."], 1, "Homework CH11 #1", 11,
+   "提供公共財會產生：", ["沒有外部性", "正外部性", "負外部性", "消費的敵對性"],
+   "公共財不可排他：一個人出錢提供（例如煙火、國防），其他人也一起受益 → 正外部性，所以市場會供給太少。"),
+ Q("Under which of the following scenarios would a park be considered a common resource?",
+   ["Visitors to the park must pay an admittance fee, but there are always plenty of empty picnic tables.", "Visitors to the park must pay an admittance fee and frequently all of the picnic tables are in use.",
+    "Visitors can enter the park free of charge and there are always plenty of empty picnic tables.", "Visitors can enter the park free of charge, but frequently all of the picnic tables are in use."], 3, "Homework CH11 #2", 11,
+   "哪一種情況下公園是共有資源？", ["要門票，但野餐桌總是很空", "要門票，而且野餐桌常常全滿", "免費進入，野餐桌總是很空", "免費進入，但野餐桌常常全滿"],
+   "共有資源＝不可排他（免費進入）＋有敵對性（擁擠，桌子被佔走別人就不能用）。a 是俱樂部財、b 是私有財、c 是公共財。"),
+ Q("A traffic light at an intersection is",
+   ["rival and excludable in consumption.", "not rival but excludable in consumption.", "rival but not excludable in consumption.", "not rival and not excludable in consumption."], 3, "Homework CH11 #3", 11,
+   "路口的紅綠燈是：", ["有敵對性、可排他", "無敵對性、可排他", "有敵對性、不可排他", "無敵對性、不可排他"],
+   "你看紅綠燈不會讓別人看不到（無敵對性），也沒辦法不讓別人看（不可排他）→ 公共財。"),
+ Q("A sidewalk runs across Jermichael’s front yard near the street. By law, anyone has the right to use the sidewalk. When Jermichael shovels the sidewalk after a heavy snowstorm,",
+   ["he is providing a good that is excludable.", "he is a free rider.", "those who walk on the sidewalk are using a club good.", "he is providing a good that is not rival and not excludable."], 3, "Homework CH11 #4", 11,
+   "Jermichael 家前院靠馬路有一段人行道，依法任何人都能走。大雪後他把人行道的雪鏟掉：", ["他提供的是可排他的財貨", "他是搭便車者", "走人行道的人在使用俱樂部財", "他提供的是無敵對性、不可排他的財貨"],
+   "鏟好的人行道誰都能走（不可排他），一個人走不影響別人走（無敵對性）→ 他提供了公共財。搭便車的是那些走而沒出力的人。"),
+ Q("The privately-owned school system in Smalltown has a virtually unlimited capacity. It accepts all applicants and operates on both tuition and private donations. Although every resident places value on having an educated community, the school's revenues have suffered lately due to a large decline in private donations from the elderly population. Since the benefit that each citizen receives from having an educated community is a public good, which of the following would not be correct?",
+   ["The free-rider problem causes the private market to undersupply education to the community.", "The government can potentially help the market reach a socially optimal level of education.", "A tax increase to pay for education could potentially make the community better off.", "The private market is the best way to supply education."], 3, "Homework CH11 #5", 11,
+   "Smalltown 的私立學校容量幾乎無限，收所有申請者，靠學費和捐款營運。每個居民都重視「社區有教育」，但最近老年人捐款大減，學校收入變差。既然「受過教育的社區」對每個人是公共財，下列何者「不」正確？", ["搭便車問題讓私人市場對社區的教育供給不足", "政府可能幫市場達到社會最適的教育量", "加稅來支付教育，可能讓社區變得更好", "私人市場是提供教育最好的方式"],
+   "公共財有搭便車問題，私人市場會供給不足（a 對），政府課稅提供可能改善（b、c 對）。所以「私人市場最好」是錯的。"),
+ Q("Suppose that a small county is considering adding a guard rail to a dangerous curve by a river. The guard rail will cost $70,000. The average damage done to vehicles that slide off the road at the curve is $10,000. It is expected that the guard rail will prevent 5 vehicles from sliding off the road during its usable life. What should the county do?",
+   ["Install the guard rail because safety is priceless.", "Install the guard rail because the benefits exceed the costs.", "Do not install the guard rail because the costs exceed the benefits.", "Do not install the guard rail at any cost because drivers can purchase private insurance for their vehicles."], 2, "Homework CH11 #6", 11,
+   "某郡考慮在河邊危險彎道加護欄，成本 $70,000。車子滑出彎道平均損失 $10,000，護欄在使用期間預計可以避免 5 輛車滑出。郡政府該怎麼做？", ["要裝，因為安全無價", "要裝，因為效益大於成本", "不裝，因為成本大於效益", "不管成本多少都不裝，因為駕駛可以自己買保險"],
+   "成本效益分析：效益 = 5 × $10,000 = $50,000 < 成本 $70,000 → 不裝。"),
+ Q("Which of the following statements is not correct?",
+   ["Common resources are rival in consumption but are not excludable.", "Uncongested toll roads are examples of club goods.", "When African elephants were privatized, the survival of the species deteriorated.", "National defense is not rival in consumption, nor is it excludable."], 2, "Homework CH11 #7", 11,
+   "下列何者「不」正確？", ["共有資源有敵對性但不可排他", "不擁擠的收費道路是俱樂部財", "非洲象私有化之後，物種的存續變差了", "國防無敵對性也不可排他"],
+   "非洲象被私有化（允許地主擁有、管理）之後，地主有誘因保護，數量反而增加。c 說變差，所以不正確。"),
+ Q("A toll on a congested road is in essence",
+   ["an interstate highway tax.", "a Department of Motor Vehicles tax.", "a gasoline tax.", "a corrective tax."], 3, "Homework CH11 #8", 11,
+   "擁擠道路收的過路費，本質上是：", ["州際公路稅", "監理單位的稅", "汽油稅", "矯正稅"],
+   "開上擁擠道路會讓別人更塞（負外部性），收過路費讓用路人把這個成本算進去 → 矯正稅。"),
+ Q("A stairwell in a certain office building is always congested at 12:00 p.m. and 1:00 p.m. The congestion is so bad that people have been complaining to the building's owner. Which of the following methods would be the most efficient way of reducing congestion?",
+   ["Assign each person in the building a time when they are allowed to use the stairwell.", "Encourage people to voluntarily keep off the stairwell during peak times.",
+    "Charge everyone who uses the stairwell when it is congested the same fee. People who value the use of the stairs the most will be the ones who use the stairwell at peak times.", "Hold a lottery to determine who wins the right to use the stairwell at peak times."], 2, "Homework CH11 #9", 11,
+   "某辦公大樓的樓梯每天 12 點和 1 點都很擠，大家向房東抱怨。哪個方法最有效率地減少擁擠？", ["指定每個人可以用樓梯的時間", "鼓勵大家自願在尖峰時段不走樓梯", "尖峰時段走樓梯的人都收一樣的費用，最重視走樓梯的人才會在尖峰時段使用", "抽籤決定誰可以在尖峰時段使用"],
+   "收費（像擁擠稅）讓評價最高的人使用，資源配置最有效率。指定時間和抽籤不看誰最需要，自願則有搭便車問題。"),
+ Q("Consider the following problems: overcrowded public highways, overfishing in the ocean, polluted air, and the near-extinction of the wild rhinoceros. What do these problems have in common?",
+   ["Private markets could easily solve them if governments left the markets alone.", "They would all go away if the government sponsored an intensive public-information campaign.",
+    "They are all the result of a failure to establish clear property rights over something of value.", "They are all the result of a failure of corrective taxes."], 2, "Homework CH11 #10", 11,
+   "公路擁擠、海洋過度捕撈、空氣污染、野生犀牛瀕臨絕種，這些問題的共通點是？", ["政府不管的話，私人市場很容易解決", "政府大力宣導就會消失", "都是因為有價值的東西沒有明確的財產權", "都是矯正稅失靈造成的"],
+   "這些都是共有資源：有價值但沒有主人（財產權不明確），沒人為使用付費 → 被過度使用（共有地的悲劇）。"),
+]

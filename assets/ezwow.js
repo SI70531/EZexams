@@ -44,16 +44,16 @@ html.wow-busy .wow-bg i,html.wow-busy .wow-stars{animation-play-state:paused}
 .wow-sweep{position:fixed;inset:0;z-index:73;pointer-events:none;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.4) 50%,transparent 65%);transform:translateX(-110%)}
 /* a tab is a very tall page: animating the whole of it is slow, so the page turn is done on the blocks of the first screen only */
 .view.fx-enter{animation:none!important}
-.wow-intro{position:fixed;inset:0;z-index:1100;overflow:hidden;color:#eaf4f2;font-family:var(--f-mono)}
-.wow-intro .h{position:absolute;top:0;bottom:0;width:50.2%;background:#0b1c24}
-.wow-intro .h.l{left:0;background:radial-gradient(900px circle at 100% 50%,#16384a,#0b1c24 70%)}.wow-intro .h.r{right:0;background:radial-gradient(900px circle at 0 50%,#16384a,#0b1c24 70%)}
+.wow-intro{--wi-bg:#0b1c24;--wi-glow:#16384a;--wi-ring:#5fd3a0;--wi-ink:#eaf4f2;--wi-sub:#9fb8c0;--wi-dim:#7d9aa3;position:fixed;inset:0;z-index:1100;overflow:hidden;color:var(--wi-ink);font-family:var(--f-mono)}
+.wow-intro .h{position:absolute;top:0;bottom:0;width:50.2%;background:var(--wi-bg)}
+.wow-intro .h.l{left:0;background:radial-gradient(900px circle at 100% 50%,var(--wi-glow),var(--wi-bg) 70%)}.wow-intro .h.r{right:0;background:radial-gradient(900px circle at 0 50%,var(--wi-glow),var(--wi-bg) 70%)}
 .wow-intro .c{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center}
-.wow-intro .mk{display:grid;place-items:center;width:92px;height:92px;border-radius:22px;background:#eaf4f2;color:#0b1c24;font:700 34px var(--f-mono)}
+.wow-intro .mk{display:grid;place-items:center;width:92px;height:92px;border-radius:22px;background:var(--wi-ink);color:var(--wi-bg);font:700 34px var(--f-mono)}
 .wow-intro .t{display:flex;gap:2px;font:700 clamp(34px,8vw,64px) var(--f-display,var(--f-mono))}
 .wow-intro .t span{display:inline-block}
-.wow-intro .s{font-size:14px;letter-spacing:.4em;color:#9fb8c0}
-.wow-intro .rg{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border:3px solid #5fd3a0;border-radius:50%;opacity:0}
-.wow-intro .sk{position:absolute;right:16px;bottom:14px;font-size:12px;color:#7d9aa3}
+.wow-intro .s{font-size:14px;letter-spacing:.4em;color:var(--wi-sub)}
+.wow-intro .rg{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border:3px solid var(--wi-ring);border-radius:50%;opacity:0}
+.wow-intro .sk{position:absolute;right:16px;bottom:14px;font-size:12px;color:var(--wi-dim)}
 .wow-banner{position:fixed;left:0;right:0;top:max(84px,calc(env(safe-area-inset-top,0px) + 80px));z-index:90;pointer-events:none;padding:14px 20px;text-align:center;color:#fff;
   font:700 clamp(17px,3.4vw,24px)/1.3 var(--f-body);letter-spacing:.04em;background:linear-gradient(90deg,var(--indigo),var(--seal) 55%,var(--brass));box-shadow:0 12px 40px -10px rgba(0,0,0,.5);transform:translateX(-110%) skewX(-12deg)}
 @media print{.wow-bg,#wowp,#wowt,.wow-intro,.wow-banner,.wow-flash,.wow-fly{display:none}}`;

@@ -27,7 +27,9 @@
      '--lit-ff7d5a:'+L("75%",".17")+')!important;--lit-rgba-255-125-90-08:'+L("75%",".17")+' / .08)!important;--lit-rgba-255-125-90-34:'+L("75%",".17")+' / .34)!important}'+
      /* the background follows the chosen colour too: page, cards, lines and the two glow blobs */
      ':root[data-acc="c"][data-acct="light"]{--bg:'+B("91%",".016")+')!important;--paper:'+B("97%",".006")+')!important;--paper2:'+B("94%",".01")+')!important;--line:'+B("83%",".014")+')!important;--line-strong:'+B("70%",".022")+')!important;--blob-a:'+L("60%",".19")+' / .11)!important;--blob-b:'+B("50%",".04")+' / .12)!important}'+
-     ':root[data-acc="c"][data-acct="dark"]{--bg:'+B("21%",".018")+')!important;--paper:'+B("27%",".016")+')!important;--paper2:'+B("24%",".016")+')!important;--line:'+B("36%",".02")+')!important;--line-strong:'+B("46%",".025")+')!important;--blob-a:'+L("65%",".17")+' / .09)!important;--blob-b:'+B("70%",".04")+' / .08)!important}';
+     ':root[data-acc="c"][data-acct="dark"]{--bg:'+B("21%",".018")+')!important;--paper:'+B("27%",".016")+')!important;--paper2:'+B("24%",".016")+')!important;--line:'+B("36%",".02")+')!important;--line-strong:'+B("46%",".025")+')!important;--blob-a:'+L("65%",".17")+' / .09)!important;--blob-b:'+B("70%",".04")+' / .08)!important}'+
+     /* the opening intro uses the chosen colour too: dark backdrop and glow in its hue, rings in the colour itself */
+     ':root[data-acc="c"] .wow-intro{--wi-bg:'+B("19%",".022")+');--wi-glow:'+B("30%",".045")+');--wi-ring:'+L("74%",".16")+');--wi-ink:'+B("96%",".012")+');--wi-sub:'+B("78%",".03")+');--wi-dim:'+B("66%",".03")+')}';
    (document.head||root).appendChild(st);}
   function applyAcc(){
     if(acc){root.dataset.acc="c";root.style.setProperty("--acc-src",acc);}else{delete root.dataset.acc;root.style.removeProperty("--acc-src");}

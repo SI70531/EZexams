@@ -262,6 +262,7 @@
 .ezgo .n{font-family:var(--f-mono);font-size:calc(12px*var(--ts,1));font-weight:600;color:var(--paper);background:var(--seal);border-radius:999px;padding:1px 8px}
 .ezgo.done .n{background:var(--ok)}
 .ezgo svg{width:16px;height:16px;flex:none}
+.ezgo.mini{padding:8px 10px;gap:6px}.ezgo.mini .lb{display:none}
 @media (max-width:640px){.ezgo{right:12px;bottom:calc(66px + env(safe-area-inset-bottom,0px));padding:8px 12px;font-size:calc(13px*var(--ts,1))}}`;
   const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
   const b=document.createElement("button");b.type="button";b.className="ezgo";b.hidden=true;document.body.appendChild(b);
@@ -276,17 +277,26 @@
     if(w&&typeof S!=="undefined"){const x=(S.ex2||{})[w.dataset.exam]||{};w.querySelectorAll(".exq").forEach(q=>{t++;if(!((x.grade||{})[q.id]))n++;});}
     return {n,t};
   }
+  function unroom(){const m=document.querySelector("main");if(m&&m.dataset.goRoom){m.style.paddingRight="";delete m.dataset.goRoom;}}
   function draw(){
     const v=cur();const q=v&&v.querySelector(".quiz[data-quiz]");
-    if(!v||!q||document.documentElement.classList.contains("ezgate-on")){b.hidden=true;return;}
+    if(!v||!q||document.documentElement.classList.contains("ezgate-on")){b.hidden=true;unroom();return;}
     /* only while reading the notes: hidden once the exercises reach the screen */
     if(q.getBoundingClientRect().top<innerHeight*.85){b.hidden=true;return;}
     const {n,t}=left(v);
     b.classList.toggle("done",!n);
-    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Chapter exercises'+
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span class="lb">Chapter exercises</span>'+
       '<span class="n">'+(n?n+" left":"✓ Done")+'</span>';
     b.title=n?"Jump to the first unanswered one ("+t+" total)":"All questions in this chapter are done. Jump to the chapter exercises.";
     b.hidden=false;
+    /* keep it off the text: full pill only when it fits in the right margin beside the notes, otherwise just the arrow and the count */
+    b.classList.remove("mini");
+    const m=document.querySelector("main");
+    if(m){const r=m.getBoundingClientRect(),pr=parseFloat(getComputedStyle(m).paddingRight)||0,gap=innerWidth-(r.right-pr);
+      if(b.offsetWidth+36>gap)b.classList.add("mini");
+      /* a window too narrow even for that: the notes make room on the right instead (not on phones, where every pixel is text) */
+      const room=innerWidth>640?Math.max(0,b.offsetWidth+40-(innerWidth-r.right)):0;
+      if(room>16){m.style.paddingRight=room+"px";m.dataset.goRoom=room;}else if(m.dataset.goRoom){m.style.paddingRight="";delete m.dataset.goRoom;}}
   }
   b.addEventListener("click",()=>{
     const v=cur();if(!v)return;

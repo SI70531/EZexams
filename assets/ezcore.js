@@ -21,10 +21,13 @@
     return null;};
   let acc=null;try{acc=accParse(localStorage.getItem(AK));}catch(e){}
   {const st=document.createElement("style");st.id="ezacc";
-   const L=(l,c)=>"oklch(from var(--acc-src) "+l+" clamp(.07,c,"+c+") h";
+   const L=(l,c)=>"oklch(from var(--acc-src) "+l+" clamp(.07,c,"+c+") h",B=(l,c)=>"oklch(from var(--acc-src) "+l+" min(c,"+c+") h";
    st.textContent=':root[data-acc="c"][data-acct="light"]{--seal:'+L("55%",".19")+')!important;--seal-soft:'+L("55%",".19")+' / .07)!important;--seal-line:'+L("55%",".19")+' / .3)!important}'+
      ':root[data-acc="c"][data-acct="dark"]{--seal:'+L("75%",".17")+')!important;--seal-soft:'+L("75%",".17")+' / .09)!important;--seal-line:'+L("75%",".17")+' / .34)!important;'+
-     '--lit-ff7d5a:'+L("75%",".17")+')!important;--lit-rgba-255-125-90-08:'+L("75%",".17")+' / .08)!important;--lit-rgba-255-125-90-34:'+L("75%",".17")+' / .34)!important}';
+     '--lit-ff7d5a:'+L("75%",".17")+')!important;--lit-rgba-255-125-90-08:'+L("75%",".17")+' / .08)!important;--lit-rgba-255-125-90-34:'+L("75%",".17")+' / .34)!important}'+
+     /* the background follows the chosen colour too: page, cards, lines and the two glow blobs */
+     ':root[data-acc="c"][data-acct="light"]{--bg:'+B("91%",".035")+')!important;--paper:'+B("97%",".014")+')!important;--paper2:'+B("94%",".022")+')!important;--line:'+B("83%",".03")+')!important;--line-strong:'+B("70%",".045")+')!important;--blob-a:'+L("60%",".19")+' / .24)!important;--blob-b:'+B("50%",".08")+' / .2)!important}'+
+     ':root[data-acc="c"][data-acct="dark"]{--bg:'+B("21%",".035")+')!important;--paper:'+B("27%",".035")+')!important;--paper2:'+B("24%",".035")+')!important;--line:'+B("36%",".04")+')!important;--line-strong:'+B("46%",".05")+')!important;--blob-a:'+L("65%",".17")+' / .2)!important;--blob-b:'+B("70%",".08")+' / .15)!important}';
    (document.head||root).appendChild(st);}
   function applyAcc(){
     if(acc){root.dataset.acc="c";root.style.setProperty("--acc-src",acc);}else{delete root.dataset.acc;root.style.removeProperty("--acc-src");}

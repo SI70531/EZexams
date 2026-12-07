@@ -97,11 +97,16 @@ html.wow-busy .wow-bg i,html.wow-busy .wow-stars{animation-play-state:paused}
     size();addEventListener("resize",size);
     const isDark=()=>{const t=root.getAttribute("data-theme");return t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches);};
     const PAL={light:["#7f93d4","#76bfae","#d8b47a"],dark:["#a9c8ff","#ffe39a","#d9b3ff"]};
+    /* with a custom theme colour the sparks use that colour, a lighter and a darker shade of it */
+    const mixc=(h,t,k)=>"#"+[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)*(1-k)+t*k).toString(16).padStart(2,"0")).join("");
+    const pal=()=>{const a=root.dataset.acc==="c"?(root.style.getPropertyValue("--acc-src")||"").trim():"";
+      if(/^#[0-9a-f]{6}$/i.test(a))return isDark()?[mixc(a,255,.25),mixc(a,255,.5),a]:[a,mixc(a,0,.25),mixc(a,255,.3)];
+      return isDark()?PAL.dark:PAL.light;};
     addEventListener("pointermove",e=>{
       if(calm()||e.pointerType==="touch")return;
       const d=lx<0?0:Math.hypot(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY;
       const n=Math.min(2,1+Math.floor(d/22));
-      for(let i=0;i<n;i++)ps.push({x:e.clientX+(Math.random()-.5)*6,y:e.clientY+(Math.random()-.5)*6,vx:(Math.random()-.5)*1.4,vy:(Math.random()-.5)*1.4+.3,l:1,s:1.4+Math.random()*2.2,c:(isDark()?PAL.dark:PAL.light)[Math.floor(Math.random()*3)],st:Math.random()<.25});
+      for(let i=0;i<n;i++)ps.push({x:e.clientX+(Math.random()-.5)*6,y:e.clientY+(Math.random()-.5)*6,vx:(Math.random()-.5)*1.4,vy:(Math.random()-.5)*1.4+.3,l:1,s:1.4+Math.random()*2.2,c:pal()[Math.floor(Math.random()*3)],st:Math.random()<.25});
       if(ps.length>140)ps.splice(0,ps.length-140);
       if(!run){run=true;requestAnimationFrame(loop);}
     },{passive:true});

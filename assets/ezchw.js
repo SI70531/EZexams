@@ -6,7 +6,8 @@
    - The AI grades against the chapter's notes (the section the question belongs to): it may not require or reward
      ideas that are not in the notes, and it scores the idea, not the wording of the reference answer.
    - The AI also writes a model answer (English + 中文, the same ANSWER box as before). It appears after grading, and
-     「Show answer」 shows it without answering. Answers are kept in this browser (localStorage "ezaians:<page>").
+     「Show answer」 shows it without answering. Answers are saved and synced to the account (record "aians"), so they show
+     on every device without being written again.
    Used by each subject's app.js (EZchw.is / EZchw.grade / EZchw.setup). Outside a chapter tab, a question's notes are
    the section that shares the most words with it. */
 (function(){
@@ -17,9 +18,28 @@
 .aiw .gretry{margin-left:8px}`;
   const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
 
-  const LK="ezaians:"+location.pathname;
-  let CACHE={};try{CACHE=JSON.parse(localStorage.getItem(LK)||"{}")||{};}catch(e){}
-  const keep=(id,en,zh)=>{if(!en)return;CACHE[id]={en:String(en),zh:String(zh||""),at:Date.now()};try{localStorage.setItem(LK,JSON.stringify(CACHE));}catch(e){}};
+  /* model answers of every page live in one synced record ("aians"), keyed "<subject>/<exam>|<question id>", so an answer
+     written once (Show answer or grading) is there on every device and after reopening the page */
+  const SK="aians",PG=((location.pathname.match(/([a-z0-9-]+\/[a-z0-9-]+)\/?(index\.html)?$/)||[])[1]||"page");
+  const readAll=()=>{try{return JSON.parse(localStorage.getItem(SK)||"{}")||{};}catch(e){return {};}};
+  const ALL=readAll();
+  {const OLD="ezaians:"+location.pathname;   /* answers kept by older versions in this browser only */
+   try{const o=JSON.parse(localStorage.getItem(OLD)||"{}")||{};Object.keys(o).forEach(k=>{if(!ALL[PG+"|"+k])ALL[PG+"|"+k]=o[k];});
+     if(Object.keys(o).length){localStorage.setItem(SK,JSON.stringify(ALL));localStorage.removeItem(OLD);}}catch(e){}}
+  let CACHE={};
+  const pick=all=>{const c={};Object.keys(all).forEach(k=>{if(k.startsWith(PG+"|"))c[k.slice(PG.length+1)]=all[k];});return c;};
+  CACHE=pick(ALL);
+  let synced=false;
+  const keep=(id,en,zh)=>{if(!en)return;const v={en:String(en),zh:String(zh||""),at:Date.now()};CACHE[id]=v;
+    try{const all=readAll();all[PG+"|"+id]=v;localStorage.setItem(SK,JSON.stringify(all));if(synced&&window.EZSync)EZSync.changed(SK);}catch(e){}};
+  const mergeAns=(local,remote)=>{const out=Object.assign({},remote||{});Object.keys(local||{}).forEach(k=>{if(!out[k]||((local[k].at||0)>(out[k].at||0)))out[k]=local[k];});return out;};
+  window.addEventListener("load",()=>setTimeout(()=>{
+    if(!window.EZSync||!EZSync.register)return;
+    EZSync.register(SK,{merge:mergeAns,sig:o=>JSON.stringify(Object.keys(o||{}).sort()),noReload:true,
+      after:()=>{CACHE=pick(readAll());   /* answers written on another device appear right away */
+        document.querySelectorAll(".aiw .exq").forEach(q=>{if(CACHE[q.id]&&!q.querySelector(":scope > .aians"))showAnswer(q,true);});}});
+    synced=true;
+  },450));
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const txt=el=>{if(!el)return "";const c=el.cloneNode(true);c.querySelectorAll("svg,script,style,button,canvas,input,select").forEach(x=>x.remove());
     c.querySelectorAll("br,p,div,li,tr,h3,h4").forEach(x=>x.append("\n"));return c.textContent.replace(/[ \t]+/g," ").replace(/\n\s*\n+/g,"\n").trim();};

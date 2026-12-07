@@ -45,6 +45,7 @@ html.wow-busy .wow-bg i,html.wow-busy .wow-stars{animation-play-state:paused}
 /* a tab is a very tall page: animating the whole of it is slow, so the page turn is done on the blocks of the first screen only */
 .view.fx-enter{animation:none!important}
 .wow-intro{--wi-bg:#0b1c24;--wi-glow:#16384a;--wi-ring:#5fd3a0;--wi-ink:#eaf4f2;--wi-sub:#9fb8c0;--wi-dim:#7d9aa3;position:fixed;inset:0;z-index:1100;overflow:hidden;color:var(--wi-ink);font-family:var(--f-mono)}
+:root[data-acct="light"] .wow-intro{--wi-bg:#dfe6e4;--wi-glow:#f6f9f8;--wi-ring:#2f9e78;--wi-ink:#0b1c24;--wi-sub:#4e6670;--wi-dim:#6b8089}
 .wow-intro .h{position:absolute;top:0;bottom:0;width:50.2%;background:var(--wi-bg)}
 .wow-intro .h.l{left:0;background:radial-gradient(900px circle at 100% 50%,var(--wi-glow),var(--wi-bg) 70%)}.wow-intro .h.r{right:0;background:radial-gradient(900px circle at 0 50%,var(--wi-glow),var(--wi-bg) 70%)}
 .wow-intro .c{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center}

@@ -229,7 +229,7 @@
 .next{margin:0 0 16px}
 .next>span{flex:1 1 220px}
 .view>.card:first-child,.view>.lhead:first-child,.view>p:first-child,.view>.stats:first-child{margin-top:24px}
-.tfoot{max-width:1200px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 40px}
+.tfoot{max-width:1360px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 40px}
 
 /* shared mechanisms */
 .qbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}

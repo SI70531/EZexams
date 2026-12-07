@@ -11,8 +11,8 @@
   const TK="ezexams-theme",root=document.documentElement,host=root.getAttribute("data-theme");
   const NAME={system:"System",light:"Light",dark:"Dark"};
   /* Text size (Small / Medium / Large): the page body (main) is zoomed, so text, figures and tables grow together.
-     Medium is 1.2x the original size, Large twice Medium, Small half of Medium. Kept per device. */
-  const FK="ezexams-fz",FZ={s:.6,m:1.2,l:2.4},FNAME={s:"Small",m:"Medium",l:"Large"};
+     Medium is 1.2x the original size, Large 1.2x Medium, Small 0.8x Medium. Kept per device. */
+  const FK="ezexams-fz",FZ={s:.96,m:1.2,l:1.44},FNAME={s:"Small",m:"Medium",l:"Large"};
   let fz="m";try{const t=localStorage.getItem(FK);if(FZ[t])fz=t;}catch(e){}
   const applyFz=()=>{root.style.setProperty("--fz",String(FZ[fz]));root.dataset.fz=fz;};
   applyFz();

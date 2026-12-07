@@ -10,6 +10,13 @@
 (function(){
   const TK="ezexams-theme",root=document.documentElement,host=root.getAttribute("data-theme");
   const NAME={system:"System",light:"Light",dark:"Dark"};
+  /* Text size (Small / Medium / Large): the page body (main) is zoomed, so text, figures and tables grow together.
+     Medium is 1.2x the original size, Large twice Medium, Small half of Medium. Kept per device. */
+  const FK="ezexams-fz",FZ={s:.6,m:1.2,l:2.4},FNAME={s:"Small",m:"Medium",l:"Large"};
+  let fz="m";try{const t=localStorage.getItem(FK);if(FZ[t])fz=t;}catch(e){}
+  const applyFz=()=>{root.style.setProperty("--fz",String(FZ[fz]));root.dataset.fz=fz;};
+  applyFz();
+  window.EZfz=()=>FZ[fz];
   let mode="system";try{const t=localStorage.getItem(TK);if(t==="light"||t==="dark")mode=t;}catch(e){}
   /* Theme colour (主題色, like TWstock): "site" (default) or the user's own colour (HEX or RGB). The accent (--seal and
      its soft / line tints) takes its hue and colourfulness; the lightness is set per light / dark theme so text on it
@@ -67,6 +74,14 @@
       menu.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.t===m)));
     }
     apply(mode);
+    /* the button is now 設定 (settings, like TWstock): a gear opens the panel with mode, theme colour and text size */
+    btn.innerHTML='<svg aria-hidden="true" class="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'+(btn.classList.contains("wide")?'<span class="lab">Settings</span>':'');
+    btn.title="Settings";btn.setAttribute("aria-label","Settings");
+    if(!menu.querySelector(".sethd")){
+      const hd=document.createElement("div");hd.className="sethd";hd.textContent="Settings";
+      const ml=document.createElement("div");ml.className="acclbl";ml.textContent="Light / dark";
+      menu.prepend(hd,ml);
+    }
     /* 主題色: site default / custom, with a colour well and a HEX / RGB field */
     if(!menu.querySelector(".accsec")){
       const sec=document.createElement("div");sec.className="accsec";
@@ -84,9 +99,18 @@
       inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();take(inp.value);}});
       show();
     }
+    if(!menu.querySelector(".fzsec")){
+      const sec=document.createElement("div");sec.className="accsec fzsec";
+      sec.innerHTML='<div class="acclbl">Text size</div>'+["s","m","l"].map(k=>'<button type="button" role="menuitemradio" data-fz="'+k+'">'+FNAME[k]+'</button>').join("");
+      menu.appendChild(sec);
+      const show=()=>sec.querySelectorAll("[data-fz]").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.fz===fz)));
+      sec.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("[data-fz]");if(!b)return;fz=b.dataset.fz;
+        try{fz==="m"?localStorage.removeItem(FK):localStorage.setItem(FK,fz);}catch(err){}applyFz();show();dispatchEvent(new Event("resize"));});
+      show();
+    }
     function close(){menu.hidden=true;btn.setAttribute("aria-expanded","false");}
     btn.addEventListener("click",e=>{e.stopPropagation();const sp=document.querySelector(".ezs-panel");if(sp&&!sp.hidden&&window.EZsearchClose)window.EZsearchClose();menu.hidden=!menu.hidden;btn.setAttribute("aria-expanded",String(!menu.hidden));});
-    menu.addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;mode=b.dataset.t;apply(mode);try{mode==="system"?localStorage.removeItem(TK):localStorage.setItem(TK,mode);}catch(err){}close();btn.focus();});
+    menu.addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;e.stopPropagation();mode=b.dataset.t;apply(mode);try{mode==="system"?localStorage.removeItem(TK):localStorage.setItem(TK,mode);}catch(err){}});
     document.addEventListener("click",e=>{if(!menu.hidden&&!e.target.closest(".theme"))close();});
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!menu.hidden){close();btn.focus();}});
   }

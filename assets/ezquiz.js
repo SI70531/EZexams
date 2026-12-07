@@ -292,11 +292,11 @@
     /* keep it off the text: full pill only when it fits in the right margin beside the notes, otherwise just the arrow and the count */
     b.classList.remove("mini");
     const m=document.querySelector("main");
-    if(m){const r=m.getBoundingClientRect(),pr=parseFloat(getComputedStyle(m).paddingRight)||0,gap=innerWidth-(r.right-pr);
+    if(m){const z=parseFloat(getComputedStyle(m).zoom)||1,r=m.getBoundingClientRect(),pr=(m.dataset.goRoom?16:parseFloat(getComputedStyle(m).paddingRight)||0)*z,gap=innerWidth-(r.right-pr);
       if(b.offsetWidth+36>gap)b.classList.add("mini");
       /* a window too narrow even for that: the notes make room on the right instead (not on phones, where every pixel is text) */
       const room=innerWidth>640?Math.max(0,b.offsetWidth+40-(innerWidth-r.right)):0;
-      if(room>16){m.style.paddingRight=room+"px";m.dataset.goRoom=room;}else if(m.dataset.goRoom){m.style.paddingRight="";delete m.dataset.goRoom;}}
+      if(room>16){m.style.paddingRight=(room/z)+"px";m.dataset.goRoom=room;}else if(m.dataset.goRoom){m.style.paddingRight="";delete m.dataset.goRoom;}}
   }
   b.addEventListener("click",()=>{
     const v=cur();if(!v)return;

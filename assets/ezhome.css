@@ -55,6 +55,7 @@ header.wrap{padding-block:max(20px,env(safe-area-inset-top,0px)) 0}
 .hero p.tag{margin-top:20px}@media (min-width:761px){.hero p.tag{white-space:nowrap;max-width:none}}
 .hero p{margin:0;color:var(--ink70);max-width:46ch;font-size:16.5px}
 main{padding-block:36px 72px}
+main.wrap{zoom:var(--fz,1.2);max-width:calc(960px / var(--fz,1.2))}
 .subjgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 24px;align-items:start}
 .subjgrid .tickets{grid-template-columns:1fr}
 .term{margin:0 0 56px}
@@ -119,7 +120,8 @@ code{font-family:var(--f-mono);font-size:.9em;background:var(--indigo-soft);padd
 .themebtn{width:36px;height:36px;border-radius:8px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:background .15s}
 .themebtn:hover{background:var(--indigo-soft)}
 .themebtn svg{width:17px;height:17px;display:none}
-.themebtn[data-mode="system"] .i-system,.themebtn[data-mode="light"] .i-light,.themebtn[data-mode="dark"] .i-dark{display:block}
+.themebtn[data-mode="system"] .i-system,.themebtn[data-mode="light"] .i-light,.themebtn[data-mode="dark"] .i-dark,.themebtn .i-gear{display:block}
+.thmenu .sethd{font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:4px 10px 6px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .thmenu{position:absolute;right:0;top:44px;z-index:20;min-width:148px;background:var(--paper);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:6px;display:grid;gap:2px}
 .thmenu button{font:inherit;font-size:14px;text-align:left;border:0;background:transparent;color:var(--ink);border-radius:6px;padding:7px 10px 7px 30px;cursor:pointer;position:relative}
 .thmenu button:hover{background:var(--indigo-soft)}

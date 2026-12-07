@@ -11,11 +11,32 @@
   const TK="ezexams-theme",root=document.documentElement,host=root.getAttribute("data-theme");
   const NAME={system:"System",light:"Light",dark:"Dark"};
   let mode="system";try{const t=localStorage.getItem(TK);if(t==="light"||t==="dark")mode=t;}catch(e){}
+  /* Theme colour (主題色, like TWstock): "site" (default) or the user's own colour (HEX or RGB). The accent (--seal and
+     its soft / line tints) takes its hue and colourfulness; the lightness is set per light / dark theme so text on it
+     stays readable. Kept in this browser (localStorage "ezexams-acc"). */
+  const AK="ezexams-acc",mq=matchMedia("(prefers-color-scheme: dark)");
+  const accParse=t=>{t=String(t||"").trim().toLowerCase();let m;
+    if((m=t.match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/))){let h=m[1];if(h.length===3)h=[...h].map(c=>c+c).join("");return "#"+h;}
+    if((m=t.match(/^(?:rgb\s*\()?\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*\)?$/))){const v=m.slice(1,4).map(Number);if(v.some(x=>x>255))return null;return "#"+v.map(x=>x.toString(16).padStart(2,"0")).join("");}
+    return null;};
+  let acc=null;try{acc=accParse(localStorage.getItem(AK));}catch(e){}
+  {const st=document.createElement("style");st.id="ezacc";
+   const L=(l,c)=>"oklch(from var(--acc-src) "+l+" clamp(.07,c,"+c+") h";
+   st.textContent=':root[data-acc="c"][data-acct="light"]{--seal:'+L("55%",".19")+')!important;--seal-soft:'+L("55%",".19")+' / .07)!important;--seal-line:'+L("55%",".19")+' / .3)!important}'+
+     ':root[data-acc="c"][data-acct="dark"]{--seal:'+L("75%",".17")+')!important;--seal-soft:'+L("75%",".17")+' / .09)!important;--seal-line:'+L("75%",".17")+' / .34)!important;'+
+     '--lit-ff7d5a:'+L("75%",".17")+')!important;--lit-rgba-255-125-90-08:'+L("75%",".17")+' / .08)!important;--lit-rgba-255-125-90-34:'+L("75%",".17")+' / .34)!important}';
+   (document.head||root).appendChild(st);}
+  function applyAcc(){
+    if(acc){root.dataset.acc="c";root.style.setProperty("--acc-src",acc);}else{delete root.dataset.acc;root.style.removeProperty("--acc-src");}
+    const t=root.getAttribute("data-theme");root.dataset.acct=t==="dark"||t==="light"?t:(mq.matches?"dark":"light");
+  }
   function applyRoot(m){
     if(m==="light"||m==="dark")root.setAttribute("data-theme",m);
     else if(host)root.setAttribute("data-theme",host);else root.removeAttribute("data-theme");
+    applyAcc();
   }
   applyRoot(mode);
+  try{mq.addEventListener("change",applyAcc);}catch(e){}
 
   function wire(){
     const btn=document.getElementById("themeBtn"),menu=document.getElementById("themeMenu");
@@ -26,6 +47,23 @@
       menu.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.t===m)));
     }
     apply(mode);
+    /* 主題色: site default / custom, with a colour well and a HEX / RGB field */
+    if(!menu.querySelector(".accsec")){
+      const sec=document.createElement("div");sec.className="accsec";
+      sec.innerHTML='<div class="acclbl">Theme colour</div><button type="button" role="menuitemradio" data-acc="site">Site default</button><button type="button" role="menuitemradio" data-acc="c">Custom</button>'+
+        '<div class="accbox"><input type="color" class="accpick" aria-label="Pick a colour"><input type="text" class="accin" placeholder="#D8A5D0 or 216,165,208" aria-label="Colour as HEX or RGB"><p class="accmsg"></p></div>';
+      menu.appendChild(sec);
+      const pick=sec.querySelector(".accpick"),inp=sec.querySelector(".accin"),msg=sec.querySelector(".accmsg"),box=sec.querySelector(".accbox");
+      let last=acc||"#d8a5d0",custom=!!acc;
+      const show=()=>{sec.querySelectorAll("[data-acc]").forEach(b=>b.setAttribute("aria-checked",String((b.dataset.acc==="c")===custom)));box.hidden=!custom;pick.value=last;if(document.activeElement!==inp)inp.value=last.toUpperCase();};
+      const save=()=>{acc=custom?last:null;try{acc?localStorage.setItem(AK,acc):localStorage.removeItem(AK);}catch(e){}applyAcc();show();};
+      const take=v=>{const c=accParse(v);if(!c){msg.textContent="Can't read this colour: type something like #D8A5D0 or 216,165,208.";return;}msg.textContent="";last=c;custom=true;save();};
+      sec.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("[data-acc]");if(!b)return;custom=b.dataset.acc==="c";save();});
+      pick.addEventListener("input",()=>{inp.value=pick.value.toUpperCase();take(pick.value);});
+      inp.addEventListener("change",()=>take(inp.value));
+      inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();take(inp.value);}});
+      show();
+    }
     function close(){menu.hidden=true;btn.setAttribute("aria-expanded","false");}
     btn.addEventListener("click",e=>{e.stopPropagation();const sp=document.querySelector(".ezs-panel");if(sp&&!sp.hidden&&window.EZsearchClose)window.EZsearchClose();menu.hidden=!menu.hidden;btn.setAttribute("aria-expanded",String(!menu.hidden));});
     menu.addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;mode=b.dataset.t;apply(mode);try{mode==="system"?localStorage.removeItem(TK):localStorage.setItem(TK,mode);}catch(err){}close();btn.focus();});

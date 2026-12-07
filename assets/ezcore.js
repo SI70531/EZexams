@@ -34,6 +34,20 @@
   function applyAcc(){
     if(acc){root.dataset.acc="c";root.style.setProperty("--acc-src",acc);}else{delete root.dataset.acc;root.style.removeProperty("--acc-src");}
     const t=root.getAttribute("data-theme");root.dataset.acct=t==="dark"||t==="light"?t:(mq.matches?"dark":"light");
+    requestAnimationFrame(accBar);
+  }
+  /* the browser / app title bar (meta theme-color) takes the page colour of the custom theme; back to the site's own values otherwise */
+  function accBar(){
+    const ms=document.querySelectorAll('meta[name="theme-color"]');if(!ms.length)return;
+    ms.forEach(m=>{if(m.dataset.orig==null)m.dataset.orig=m.content;});
+    if(!acc){ms.forEach(m=>{m.content=m.dataset.orig;});return;}
+    let hex=null;try{
+      const d=document.createElement("i");d.style.cssText="position:absolute;width:0;height:0;background:var(--bg)";root.appendChild(d);
+      const col=getComputedStyle(d).backgroundColor;d.remove();
+      const cv=document.createElement("canvas");cv.width=cv.height=1;const c=cv.getContext("2d");c.fillStyle=col;c.fillRect(0,0,1,1);
+      const v=c.getImageData(0,0,1,1).data;hex="#"+[v[0],v[1],v[2]].map(x=>x.toString(16).padStart(2,"0")).join("");
+    }catch(e){}
+    if(hex)ms.forEach(m=>{m.content=hex;});
   }
   function applyRoot(m){
     if(m==="light"||m==="dark")root.setAttribute("data-theme",m);

@@ -1,0 +1,781 @@
+# Line-by-line explanations of the pseudocode, placed under each algorithm by ds_final_build.py.
+# Format: "@X-Y title" starts a block; "#heading" starts a section; "- " is a list item; `code`; **bold**.
+
+@3-11 buildLinkedList：用選單操作一個串列
+#在做什麼
+這是一個「主程式」：建立一個空串列，然後一直顯示選單，讓使用者選 新增（A）、刪除（D）、列印（P）或離開（Q）。它自己不碰任何指標，所有實際工作都交給別的演算法：`addNode`、`removeNode`、`printList`、`destroyList`。重點是看懂「誰呼叫誰」。
+#逐行拆解
+- `1 print (Welcome …)`：印歡迎訊息。
+- `2 createList (list)`：建立並初始化串列的 metadata（head = null、count = 0、pos = null），之後所有操作都用這個 `list`。
+- `3 loop (option not quit)`：只要使用者還沒選 Q 就一直重複。迴圈第一次進來時 option 還沒有值，可以想成「不是 quit」。
+- `3.1 option = menu ()`：呼叫 `menu`（Algorithm 3-12）顯示選單並拿回一個**一定合法**的選項（A／D／P／Q）。
+- `3.2 if (option add)`：選 A。`3.2.1 dataIn = getData()` 向使用者要資料，`3.2.2 addNode (list, dataIn)` 把它依 key 順序插進串列（Algorithm 3-13）。
+- `3.3 elseif (option delete)`：選 D。先印提示（3.3.1），讀入要刪的 key（3.3.2 `read (deleteKey)`），再 `3.3.3 removeNode (list, deleteKey)`（Algorithm 3-14）。注意：刪除只要 **key**，不用整筆資料。
+- `3.4 elseif (option print)`：選 P，`printList (list)` 從頭印到尾（Algorithm 3-15）。
+- 選 Q 時三個條件都不成立，什麼都不做；回到第 3 行檢查條件時 option 是 quit，迴圈結束。
+- `5 destroyList (list)`：離開前把所有節點的記憶體還回去，避免 memory leak。
+- `6 print (Exploration complete …)`：結束訊息。
+#走一遍
+依序選 A 輸入 20 → A 輸入 10 → P → D 輸入 20 → P → Q：串列變成 20 → 10, 20（依 key 排好）→ 印出 10, 20 → 刪掉 20 → 印出 10 → 離開前 destroyList 把 10 回收。
+#填空重點
+- 第 2 行一定是 `createList`，第 5 行一定是 `destroyList`：一開一關。
+- 迴圈條件是 `option not quit`；選項來自 `menu ()`。
+- 新增呼叫 `addNode (list, dataIn)`；刪除呼叫 `removeNode (list, deleteKey)`；列印呼叫 `printList (list)`。
+
+@3-12 menu：顯示選單，讀到合法的選項為止
+#在做什麼
+印出四個選項，然後一直讀，直到使用者輸入 A、D、P、Q 其中一個。所以呼叫它的人（3-11）拿到的選項一定是合法的，不用再檢查。
+#逐行拆解
+- `1～5 print (...)`：印出選單：A 新增、D 刪除、P 列印、Q 離開。
+- `6 valid = false`：一個旗標（flag），表示「還沒讀到合法選項」。設成 false 才進得了第 7 行的迴圈。
+- `7 loop (valid false)`：只要還沒讀到合法選項就一直問。
+- `7.1～7.2`：印「Enter your choice」並 `read (choice)`。
+- `7.3 if (choice equal 'A' or 'D' or 'P' or 'Q')`：是四個之一 → `7.3.1 valid = true`，下一次檢查第 7 行時就會離開迴圈。
+- `7.4 else`：不是 → 印出錯誤和可選的字母，valid 仍是 false，再問一次。
+- `9 return choice`：回傳合法的選項。
+#走一遍
+輸入 X → 不合法，印錯誤，valid 還是 false → 再輸入 P → 合法，valid = true → 迴圈結束，回傳 P。
+#填空重點
+- 先 `valid = false`，迴圈條件 `valid false`，合法時 `valid = true`：這是「讀到對為止」的標準寫法。
+- 最後 `return choice`。
+
+@3-13 addNode：先找，再插入
+#在做什麼
+把一筆資料依 key 順序加進串列。它分兩步：先用 `searchList` 找位置並檢查 key 有沒有重複，再用 `insertNode` 真的插進去。
+#逐行拆解
+- `1 found = searchList (list, pPre, pLoc, dataIn.key)`：用新資料的 key 去找。回傳 found（找到沒），並透過 **ref 參數** 把 pPre（插入點的前一個節點）和 pLoc（目前節點）帶回來。
+- `2 if (found)`：key 已經存在。串列不允許重複的 key，所以 `2.1` 印「Data already in list. Not added.」，不插入。
+- `3 else`：沒找到，可以插。
+- `3.1 success = insertNode (list, pPre, dataIn)`：插在 pPre 後面（pPre 是 null 就插在最前面）。insertNode 回傳成功與否。
+- `3.2 if (success false)`：配置不到記憶體（overflow）→ 印錯誤（3.2.1）並 `abort algorithm`（3.2.2），整個程式停掉。
+- `4 return`
+#走一遍
+串列 10 → 30，加入 20：searchList 停在 30，pPre = 10，found = false → insertNode 把 20 插在 10 後面 → 10 → 20 → 30。再加入 20：found = true → 印錯誤，不插。
+#填空重點
+- `searchList` 的參數順序：(list, pPre, pLoc, **key**)；`insertNode` 的參數：(list, **pPre**, dataIn)。insertNode 只需要 pPre，因為新節點接在它後面。
+- found 為 true 是錯誤（重複），false 才插入。
+- insertNode 失敗代表記憶體不夠 → abort。
+
+@3-14 removeNode：先找，找到才刪
+#在做什麼
+依 key 刪掉一個節點。一樣先找：找到才刪，找不到就印錯誤。
+#逐行拆解
+- `1 found = searchList (list, pPre, pLoc, key)`：找要刪的 key。找到時 pLoc 指向要刪的節點，pPre 指向它前一個。
+- `2 if (found)` → `2.1 deleteNode (list, pPre, pLoc, deleteData)`：用 pPre 和 pLoc 把節點拿掉（pPre->link = pLoc->link，或改 head），被刪的資料透過 deleteData 傳回。
+- `3 else` → `3.1 print (Error: Key not in list.)`：沒有這個 key，不能刪。
+- `5 return`
+#走一遍
+串列 10 → 20 → 30，刪 20：searchList 回傳 true，pPre = 10、pLoc = 20 → deleteNode 讓 10 直接指到 30，回收 20 → 10 → 30。刪 25：found = false → 印錯誤。
+#填空重點
+- deleteNode 需要 **pPre 和 pLoc 兩個指標**：pLoc 是要刪的，pPre 是要改 link 的。
+- 和 addNode 相反：addNode 是 found 為 false 才做事；removeNode 是 found 為 true 才做事。
+
+@3-15 printList：用 getNext 從頭走到尾
+#在做什麼
+從第一個節點開始，一個一個印出 key，前面加上編號。它不直接動指標，而是呼叫 `getNext`：`getNext (list, 0, …)` 拿第一個節點，`getNext (list, 1, …)` 拿下一個。
+#逐行拆解
+- `1 if (emptyList (list))` → `1.1 print (No data in list.)`：空串列就只印這句。
+- `2.1 print (**** Begin Data Print ****)`：開頭標記。
+- `2.2 count = 0`：編號從 0 開始，印之前才加 1，所以第一筆印 1。
+- `2.3 moreData = getNext (list, 0, dataPtr)`：**fromWhere = 0** 表示從頭開始：把 list.pos 設成 head，dataPtr 拿到第一筆資料；有資料就回傳 true。
+- `2.4 loop (moreData true)`：只要上一次有拿到資料就繼續。
+- `2.4.1 count = count + 1`、`2.4.2 print (count, dataPtr->key)`：印出「編號 key」。
+- `2.4.3 moreData = getNext (list, 1, dataPtr)`：**fromWhere = 1** 表示拿 pos 的下一個；已經是最後一個時回傳 false，迴圈結束。
+- `2.6 print (**** End Data Print ****)`：結尾標記。
+#走一遍
+串列 5 → 10 → 15：getNext(0) 拿到 5 → 印 1 5 → getNext(1) 拿到 10 → 印 2 10 → getNext(1) 拿到 15 → 印 3 15 → getNext(1) 已在尾巴，回傳 false → 印 End。
+#填空重點
+- 第一次一定用 `getNext (list, 0, dataPtr)`，迴圈裡用 `getNext (list, 1, dataPtr)`：和 3-11 的「先讀一筆再進迴圈」（priming read）同樣的結構。
+- 迴圈條件是 `moreData true`；`count = count + 1` 在 print 前面。
+
+@3-16 appendTwoLists：主程式，建兩個串列再接起來
+#在做什麼
+從兩個檔案各建一個串列，印出來，再把第二個接到第一個後面，最後印出第一個證明接好了。重點是三個子演算法：`build`（3-17）、`printList`（3-15）、`append`（3-18）。
+#逐行拆解
+- `1 print (...)`：說明這個程式在做什麼。
+- `2～4`：要第一個檔名，`read (fileName)` 讀入，`open (fileName)` 開檔。
+- `5 build (list1, fileName)`：從檔案讀資料，建出 list1（依 key 排序）。
+- `6 printList (list1)`：印出 list1 確認。
+- `7～11`：同樣的步驟建 list2 並印出。
+- `12 append (list1, list2)`：把 list2 接到 list1 的尾巴。
+- `13 printList (list1)`：再印一次 list1，應該看到 list1 的資料後面接著 list2 的資料。
+- `14 return`
+#走一遍
+檔案一是 5 10 15，檔案二是 7 12 → list1 = 5 → 10 → 15，list2 = 7 → 12 → append 後 list1 = 5 → 10 → 15 → 7 → 12（count = 5）。注意 append 只是接上，不會重新排序。
+#填空重點
+- 建串列用 `build (list, fileName)`，接起來用 `append (list1, list2)`，順序是 **list1 在前**。
+- 第 13 行是「Print to prove success」：再印 list1，不是 list2。
+
+@3-17 build：從檔案讀資料建一個有序串列
+#在做什麼
+建立空串列，然後一筆一筆讀檔案，每筆都先找位置再插入，所以建好的串列是依 key 排序的。
+#逐行拆解
+- `1 createList (list)`：建空串列（head = null、count = 0）。
+- `2 loop (not end of file)`：檔案還沒讀完就繼續。
+- `2.1 read (file into dataIn)`：讀一筆資料到 dataIn。
+- `2.2 searchList (list, pPre, pLoc, dataIn.key)`：找 dataIn 該放的位置，得到 pPre。
+- `2.3 insertNode (list, pPre, dataIn)`：插在 pPre 後面。
+- `4 return`
+#走一遍
+檔案依序是 15、5、10：插 15 → 15；插 5（pPre = null，插最前面）→ 5 → 15；插 10（pPre = 5）→ 5 → 10 → 15。
+#填空重點
+- 迴圈條件 `not end of file`；迴圈內三行：read → searchList → insertNode。
+- 這裡沒有檢查重複 key 和記憶體不足（課本為了簡化），和 3-13 addNode 比較。
+
+@3-18 append：把 list2 接到 list1 的尾巴
+#在做什麼
+找到 list1 的最後一個節點，把它的 link 從 null 改成指向 list2 的第一個節點，最後更新 list1 的 count。list1 是空的要另外處理。
+#逐行拆解
+- `1 if (list1.count zero)`：list1 是空的，沒有最後一個節點可以接。
+- `1.1 list1.head = list2.head`：直接讓 list1 的 head 指到 list2 的第一個節點。
+- `2 else`：list1 不是空的。
+- `2.1 pLoc = list1.head`：從第一個節點開始找尾巴。
+- `2.2 loop (pLoc->link not null)`：pLoc 的下一個不是 null，表示它不是最後一個，繼續走。**條件看的是 pLoc->link，不是 pLoc**：要停在最後一個節點上，而不是走過頭到 null（走到 null 就沒有節點可以改 link 了）。
+- `2.2.1 pLoc = pLoc->link`：往後移一個。
+- `2.4 pLoc->link = list2.head`：最後一個節點改指 list2 的第一個節點，接好了。
+- `4 list1.count = list1.count + list2.count`：list1 的節點數加上 list2 的。這行在 if 外面，兩種情況都要做。
+- `5 return`
+#走一遍
+list1 = 5 → 10 → 15，list2 = 7 → 12：pLoc = 5 → 5 的 link 不是 null，移到 10 → 移到 15 → 15 的 link 是 null，停 → 15->link = 7 → count = 3 + 2 = 5。
+#填空重點
+- 空串列判斷 `list1.count zero`，處理方式 `list1.head = list2.head`。
+- 迴圈條件 `pLoc->link not null`（最常考）；接起來 `pLoc->link = list2.head`。
+- 最後 `list1.count = list1.count + list2.count`。
+- list2 是 **val** 參數：它的 metadata 不變，兩個串列從此共用 list2 的節點。
+
+@3-19 arrayOfLists：主程式，一個陣列裡放好幾個串列
+#在做什麼
+陣列的每一格存一個串列的 metadata（head 指標），所以一個陣列可以管理好幾個串列。程式問要幾個串列，建好後全部印出來。
+#逐行拆解
+- `1 print (Begin array of linked lists)`
+- `2～3`：問要幾個串列，讀到 `numLists`。
+- `4 buildArys (listArray, numLists)`：建出 numLists 個串列（Algorithm 3-20）。
+- `5 printArys (listArray, numLists)`：一個一個印出來（Algorithm 3-21）。
+- `6 print (End of array of linked lists)`
+#走一遍
+輸入 3 → buildArys 讀 3 個檔案建出 listArray[0]、[1]、[2] → printArys 依序印出這 3 個串列。
+#填空重點
+- 兩個子演算法都要傳 `(listArray, numLists)`：陣列本身和串列個數。
+- 課本這裡寫 buildArys／printArys，3-20 的名稱寫 buildArrays，指的是同一個演算法。
+
+@3-20 buildArrays：每一格讀一個檔案建一個串列
+#在做什麼
+row 從 0 走到 numLists − 1，每一格都問一個檔名，用 `build` 把檔案內容建成一個串列，放在 `listArray[row]`。
+#逐行拆解
+- `1 row = 0`：從陣列第 0 格開始。
+- `2 loop (row < numLists)`：row 是 0 到 numLists − 1，所以條件用 **小於**，不是小於等於。
+- `2.1～2.3`：問檔名、讀入、開檔。
+- `2.4 build (listArray[row], fileName)`：用 3-17 的 build，把這個檔案建成串列，存在第 row 格。
+- `2.5 close (fileName)`：用完關檔，下一圈才能開下一個檔案。
+- `2.6 row = row + 1`：換下一格。少了這行會無窮迴圈。
+- `4 return`
+#走一遍
+numLists = 2：row 0 → 讀 a.txt 建 listArray[0] → row 1 → 讀 b.txt 建 listArray[1] → row 2，2 < 2 不成立，結束。
+#填空重點
+- `row = 0`、`row < numLists`、`row = row + 1`：計數迴圈三件套。
+- 建串列的那行：`build (listArray[row], fileName)`；記得 open 和 close 成對。
+
+@3-21 printArys：一格一格印出每個串列
+#在做什麼
+和 3-20 同樣的迴圈，只是每一格改成呼叫 `printList`。
+#逐行拆解
+- `1 row = 0`
+- `2 loop (row < numLists)`
+- `2.1 printList (listArray [row])`：用 3-15 印出第 row 個串列。
+- `2.2 row = row + 1`
+- `4 return`
+#走一遍
+numLists = 2 → printList(listArray[0]) → printList(listArray[1]) → 結束。
+#填空重點
+- 和 3-20 只差在迴圈內容：`printList (listArray [row])`。
+- listArray 在這裡是 **val**（只讀不改），在 3-20 是 **ref**（要把建好的串列存回去）。
+
+@3-22 insertDbl：雙向串列插入（修正版）
+#在做什麼
+雙向串列每個節點有兩個指標：**back** 指前一個、**fore** 指後一個；metadata 有 head（第一個）和 rear（最後一個）。插入時要把新節點的 back、fore 設好，再讓前一個節點的 fore、後一個節點的 back 都指到它。回傳 0 = 記憶體滿、1 = 成功、2 = key 重複。
+#逐行拆解
+- `1 if (full list)` → `1.1 return 0`：配置不到新節點就失敗（overflow）。
+- `3 found = searchList (list, pPre, pSucc, dataIn.key)`：找插入點：pPre 是新節點的前一個，pSucc 是後一個。
+- `4 if (not found)`：沒有重複才插入。
+- `4.1 allocate (pNew)`、`4.2 pNew->data = dataIn`：配置新節點，放資料。
+- `4.3 if (pPre is null)`：插在最前面（或串列是空的）：
+- `4.3.1 pNew->back = null`：第一個節點前面沒有節點。
+- `4.3.2 pNew->fore = list.head`：新節點往後指到原本的第一個節點。
+- `4.3.3 list.head = pNew`：head 改指新節點。
+- `4.4 else`：插在中間或最後面：
+- `4.4.1 pNew->fore = pPre->fore`：新節點往後指到 pPre 原本的下一個。**要先做**：下一行之後 pPre->fore 會被改掉。
+- `4.4.2 pNew->back = pPre`：新節點往前指回 pPre。
+- `4.4.3 pPre->fore = pNew`：pPre 往後改指新節點（修正：原版把這行放在 4.9）。
+- `4.6 if (pSucc null)`：新節點後面沒有節點 → 它是最後一個，`4.6.1 list.rear = pNew`。（修正：原版寫 `pPre->fore null`，但 pPre->fore 此時已經被改成 pNew，判斷會錯。）
+- `4.7 else` → `4.7.1 pSucc->back = pNew`：後面的節點往前改指新節點。
+- `4.9 list.count = list.count + 1`、`4.10 return (1)`：成功。
+- `6 return (2)`：found 為 true，key 重複。
+#走一遍
+20 ⇄ 40 ⇄ 60 插入 30：pPre = 20、pSucc = 40 → pNew(30).fore = 40、pNew.back = 20 → 20.fore = 30 → pSucc 不是 null → 40.back = 30 → count = 4：20 ⇄ 30 ⇄ 40 ⇄ 60。
+#填空重點
+- 一共要改**四個指標**：pNew->fore、pNew->back、前一個的 fore（或 head）、後一個的 back（或 rear）。
+- 前面看 pPre 是否 null（決定改 head 還是 pPre->fore）；後面看 pSucc 是否 null（決定改 rear 還是 pSucc->back）。
+- 回傳值 0／1／2 的意思要記。
+
+@3-23 deleteDbl：雙向串列刪除
+#在做什麼
+pDlt 指向要刪的節點（呼叫前已經找到）。讓前一個節點的 fore 跳過它、後一個節點的 back 也跳過它；它是第一個就改 head，是最後一個就改 rear，最後回收。
+#逐行拆解
+- `1 if (pDlt null)` → `1.1 abort`：沒有要刪的節點，不可能的情況，中止。
+- `3 list.count = list.count - 1`：先把節點數減 1。
+- `4 if (pDlt->back not null)`：前面有節點 →
+- `4.1 pPred = pDlt->back`：記住前一個節點。
+- `4.2 pPred->fore = pDlt->fore`：前一個節點往後跳過 pDlt，指到 pDlt 的下一個。
+- `5 else` → `5.1 list.head = pDlt->fore`：pDlt 是第一個，head 改指它的下一個。
+- `7 if (pDlt->fore not null)`：後面有節點 →
+- `7.1 pSucc = pDlt->fore`：記住後一個節點。
+- `7.2 pSucc->back = pDlt->back`：後一個節點往前跳過 pDlt，指到 pDlt 的前一個。
+- `8 else` → `8.1 list.rear = pDlt->back`：pDlt 是最後一個，rear 改指它的前一個。
+- `10 recycle (pDlt)`：回收記憶體。
+#走一遍
+20 ⇄ 30 ⇄ 40 刪 30：count 3 → 2；back 是 20，20.fore = 40；fore 是 40，40.back = 20；回收 30 → 20 ⇄ 40。刪第一個 20：back 是 null → head = 40；40.back = null。
+#填空重點
+- 前面：`pPred->fore = pDlt->fore`，否則 `list.head = pDlt->fore`。
+- 後面：`pSucc->back = pDlt->back`，否則 `list.rear = pDlt->back`。
+- 規則好記：**前一個的 fore 拿 pDlt 的 fore；後一個的 back 拿 pDlt 的 back**。
+
+@4-1 createStack：初始化堆疊
+#在做什麼
+把堆疊的 metadata 設成「空的」：沒有元素，top 不指向任何節點。
+#逐行拆解
+- `1 stack.count = 0`：目前有 0 個元素。
+- `2 stack.top = null`：top 指向最上面的節點；空堆疊沒有節點，所以是 null。
+- `3 return`
+#填空重點
+- 兩行：`count = 0`、`top = null`。stack 是 **ref** 參數，因為要把設定好的值帶回去。
+
+@4-2 pushStack：放一個元素到最上面
+#在做什麼
+配置新節點、放資料，讓它指向原本的 top，再把 top 改成新節點。新節點就成了最上面的那個（後進）。
+#逐行拆解
+- `1 if (stack full)` → `1.1 success = false`：記憶體不夠（overflow），不能 push。
+- `2.1 allocate (newPtr)`：配置新節點。
+- `2.2 newPtr->data = data`：放資料。
+- `2.3 newPtr->next = stack.top`：新節點往下接到原本最上面的節點。**要先做**：下一行 top 一改，就沒人記得原本的 top 了。
+- `2.4 stack.top = newPtr`：top 改指新節點。
+- `2.5 stack.count = stack.count + 1`：元素數加 1。
+- `2.6 success = true`
+- `4 return success`
+#走一遍
+堆疊（上→下）blue, green，push red：newPtr(red).next = blue → top = red → 變成 red, blue, green，count = 3。
+#填空重點
+- 順序：`newPtr->next = stack.top` 在 `stack.top = newPtr` **前面**（考順序或填空都常見）。
+- 失敗時 success = false，成功 true；count 加 1。
+
+@4-3 popStack：拿走最上面的元素
+#在做什麼
+把最上面那個節點的資料交給呼叫者，top 往下移一個，再回收原本的節點。
+#逐行拆解
+- `1 if (stack empty)` → `1.1 success = false`：空堆疊不能 pop（underflow）。
+- `2.1 dltPtr = stack.top`：先記住要刪的節點，等一下才能回收。
+- `2.2 dataOut = stack.top->data`：把資料交給呼叫者（dataOut 是 **ref** 參數）。
+- `2.3 stack.top = stack.top->next`：top 往下移到下一個節點。
+- `2.4 stack.count = stack.count - 1`
+- `2.5 recycle (dltPtr)`：回收原本的 top 節點。
+- `2.6 success = true`
+- `4 return success`
+#走一遍
+red, blue, green pop：dltPtr = red，dataOut = red，top = blue，count 3 → 2，回收 red。
+#填空重點
+- 必須先 `dltPtr = stack.top` 再改 top，不然找不到要回收的節點。
+- `stack.top = stack.top->next`；count 減 1；`recycle (dltPtr)`。
+
+@4-4 stackTop：看最上面是什麼，但不拿走
+#在做什麼
+和 pop 一樣把最上面的資料傳回去，但**不改** top、count，也不回收。
+#逐行拆解
+- `1 if (stack empty)` → `success = false`：空的就沒東西可看。
+- `2.1 dataOut = stack.top->data`：只複製資料。
+- `2.2 success = true`、`4 return success`
+#填空重點
+- stack 是 **val** 參數（不會被改），pop 的 stack 是 ref。和 pop 的差別只在少了改 top、count、recycle 那幾行。
+
+@4-5 emptyStack：堆疊是不是空的
+#逐行拆解
+- `1 if (stack not empty)` → `1.1 result = false`：有資料，不是空的。
+- `2 else` → `2.1 result = true`：空的。
+- `4 return result`
+#填空重點
+- 實作上「empty」就是 `stack.count == 0`（或 top == null）。注意這裡的 if 是 **not empty** → false，別寫反。
+
+@4-6 fullStack：還能不能再 push
+#逐行拆解
+- `1 if (memory available)` → `1.1 result = false`：還配置得到記憶體，沒滿。
+- `2 else` → `2.1 result = true`：配置不到，滿了。
+- `4 return result`
+#填空重點
+- 鏈結堆疊沒有固定大小，「滿」的意思是**記憶體配置不到新節點**（Algorithm 5-6 fullQueue 用試配置一個節點的方式判斷）。
+
+@4-7 stackCount：堆疊裡有幾個元素
+#逐行拆解
+- `1 return (stack.count)`：直接回傳 metadata 裡的 count，不用走過整個堆疊。
+#填空重點
+- 這就是 metadata 存 count 的好處：O(1) 就知道個數。
+
+@4-8 destroyStack：刪光所有節點
+#在做什麼
+從 top 開始一個一個回收節點，直到 top 是 null，最後把 count 歸零。
+#逐行拆解
+- `1 loop (stack.top not null)`：還有節點就繼續。
+- `1.1 temp = stack.top`：記住目前最上面的節點。
+- `1.2 stack.top = stack.top->next`：top 先往下移。**順序很重要**：先回收再移的話，temp 的 next 已經不能用了。
+- `1.3 recycle (temp)`：回收剛剛記住的節點。
+- `3 stack.count = 0`：全部刪完，count 歸零。
+#走一遍
+red, blue, green：回收 red（top = blue）→ 回收 blue（top = green）→ 回收 green（top = null）→ 迴圈結束 → count = 0。
+#填空重點
+- 迴圈三行：`temp = stack.top`、`stack.top = stack.top->next`、`recycle (temp)`。
+- 迴圈條件 `stack.top not null`；結束後 `stack.count = 0`。
+
+@4-9 reverseNumber：用堆疊把數列反過來
+#在做什麼
+利用堆疊 LIFO（後進先出）：數字依序 push 進去，最後進去的在最上面；全部 pop 出來時，順序就整個顛倒了。
+#逐行拆解
+- `1 createStack (stack)`：建空堆疊（top = null、count = 0）。
+- `2～3 prompt / read (number)`：先讀第一個數字。這叫**預先讀取（priming read）**：先讀一筆再進迴圈檢查，迴圈條件才有資料可以判斷（一開始就輸入 EOF 時，什麼都不會被 push）。
+- `4 loop (not end of data AND not fullStack(stack))`：兩個條件都要成立才繼續：
+- 　1. 使用者還沒輸入結束符號 `<EOF>`（Windows 是 Ctrl+Z，Mac／Linux 是 Ctrl+D）。
+- 　2. 堆疊還沒滿（`not fullStack`），記憶體還配置得到。
+- `4.1 pushStack (stack, number)`：把剛讀到的數字 push 到最上面。
+- `4.2～4.3 prompt / read (number)`：讀下一個數字，給下一圈的條件檢查。注意 push 在 read **前面**：push 的是上一次讀到的數字。
+- `6 loop (not emptyStack(stack))`：堆疊還有東西就繼續拿。
+- `6.1 popStack (stack, dataOut)`：拿出最上面（最晚放進去）的數字到 dataOut。
+- `6.2 print (dataOut)`：印出來。
+#走一遍
+依序輸入 10、20、30、EOF：push 10 → push 20 → push 30（上→下 30, 20, 10）→ 讀到 EOF，離開第一個迴圈 → pop 30 印出 → pop 20 → pop 10 → 堆疊空了，結束。輸出 30 20 10。時間和空間都是 O(n)。
+#填空重點
+- 第一個迴圈的條件：`not end of data AND not fullStack(stack)`；迴圈內 `pushStack (stack, number)`。
+- 第二個迴圈的條件：`not emptyStack(stack)`；迴圈內 `popStack (stack, dataOut)` 再 `print (dataOut)`。
+- 讀取在迴圈前一次、迴圈最後一次（priming read 的結構）。
+
+@4-10 decimalToBinary：十進位轉二進位
+#在做什麼
+一直除以 2：每次的餘數就是一個二進位位數，但算出來的順序是**從最低位到最高位**，正好和要印的順序相反，所以先 push 進堆疊，最後 pop 出來就變成從最高位印起。
+#逐行拆解
+- `1 createStack (stack)`，`2～3` 讀入要轉的十進位數 number。
+- `4 loop (number > 0)`：還沒除到 0 就繼續。
+- `4.1 digit = number modulo 2`：餘數（0 或 1）就是目前最低的一位。
+- `4.2 pushOK = push (stack, digit)`：存進堆疊。
+- `4.3 if (pushOK false)`：push 失敗（記憶體滿）→ 印錯誤（4.3.1）並結束（4.3.2）。
+- `4.5 number = number / 2`：整數除法，去掉剛處理完的那一位。
+- `6 loop (not emptyStack(stack))`：全部除完後，把位數一個一個拿出來。
+- `6.1 popStack (stack, digit)`、`6.2 print (digit)`：先拿到的是最後 push 的，也就是最高位。
+- `8 return`
+#走一遍
+number = 19：19 mod 2 = 1（push 1），19/2 = 9 → 9 mod 2 = 1，→ 4 → 4 mod 2 = 0，→ 2 → 0，→ 1 → 1 mod 2 = 1，→ 0 停。堆疊（上→下）1 0 0 1 1 → 印出 10011（= 16 + 2 + 1 = 19）。
+#填空重點
+- `digit = number modulo 2` 和 `number = number / 2` 一對；迴圈條件 `number > 0`。
+- 為什麼要用堆疊：餘數是由低位往高位產生的，堆疊把順序反過來。
+
+@4-11 parseParens：檢查括號是否成對
+#在做什麼
+讀程式的每個字元：遇到左括號就 push；遇到右括號就 pop 一個左括號跟它配對。過程中右括號找不到左括號，或讀完了堆疊裡還剩左括號，就是不成對。
+#逐行拆解
+- `1 loop (more data)`：還有字元就繼續。
+- `1.1 read (character)`：讀一個字元。
+- `1.2 if (character is an opening parenthesis)` → `1.2.1 pushStack (stack, character)`：左括號先存起來，等右括號來配對。
+- `1.3 else` → `1.3.1 if (character is closing parenthesis)`：是右括號：
+- `1.3.1.1 if (emptyStack (stack))` → 印「Closing parenthesis not matched」：右括號多了，沒有左括號可以配。
+- `1.3.1.2 else` → `popStack (stack, token)`：拿走一個左括號，這一對配好了。
+- 其他字元（字母、運算子）什麼都不做。
+- `3 if (not emptyStack (stack))` → 印「Opening parenthesis not matched」：讀完了還有左括號沒被配到，左括號多了。
+#走一遍
+`((A+B)/C`：push ( → push ( → 遇到 ) pop 一個 → 讀完時堆疊還有一個 ( → 印 Opening parenthesis not matched。`(A+B))`：push ( → ) pop → 再一個 ) 時堆疊是空的 → 印 Closing parenthesis not matched。
+#填空重點
+- 左括號 → `pushStack`；右括號 → 先檢查 `emptyStack`，空的就是錯誤，不空就 `popStack`。
+- 迴圈結束後檢查 `not emptyStack (stack)`。兩種錯誤訊息對應的位置要分清楚：空堆疊遇到右括號 = closing 錯誤；最後還有剩 = opening 錯誤。
+
+@4-12 inToPostFix：中置式轉後置式
+#在做什麼
+從左到右讀中置式：運算元直接輸出；運算子先放進堆疊等待，等到確定它該輸出時才 pop 出來。優先順序：`* /` 是 2，`+ -` 是 1，`(` 在堆疊裡最低（0），所以右邊的運算子都能疊在它上面。
+#逐行拆解
+- `1 createStack (stack)`、`2 set postFix to null string`：輸出字串一開始是空的。
+- `3 looper = 0`、`4 loop (looper < sizeof formula)`：一個 token 一個 token 讀。
+- `4.1 token = formula[looper]`
+- `4.2 if (token is open parenthesis)` → `4.2.1 pushStack`：左括號直接放進堆疊，當作一個「隔板」。
+- `4.3 elseif (token is close parenthesis)`：右括號：把堆疊裡到左括號為止的運算子全部輸出：
+- `4.3.1 popStack (stack, token)`：先 pop 一個。
+- `4.3.2 loop (token not open parenthesis)`：還沒碰到左括號 → `concatenate token to postFix`（輸出），再 pop 下一個。碰到左括號就停，左括號丟掉不輸出（右括號本身也不輸出）。
+- `4.4 elseif (token is operator)`：運算子：
+- `4.4.1 stackTop (stack, topToken)`：看最上面是什麼。
+- `4.4.2 loop (not emptyStack AND priority(token) <= priority(topToken))`：最上面的運算子優先順序**大於或等於**目前這個 → 它要先算，所以先 pop 出來輸出（4.4.2.1～4.4.2.2），再看下一個（4.4.2.3）。用「等於也 pop」是為了讓同級運算子由左到右算（a − b − c = (a − b) − c）。
+- `4.4.4 pushStack (stack, token)`：把目前的運算子放進去。
+- `4.5 else`：運算元（字母、數字）→ `4.5.1` 直接輸出。
+- `4.7 looper = looper + 1`
+- `6 loop (not emptyStack (stack))`：讀完了，堆疊裡剩下的運算子全部 pop 輸出（6.1～6.2）。
+- `8 return postFix`
+#走一遍
+A + B * C − D：A 輸出 → + push → B 輸出 → *：堆疊頂是 +，priority(*) = 2 > 1，不 pop，push * → C 輸出 → −：頂是 *（2 ≥ 1）pop 輸出 *，頂是 +（1 ≥ 1）pop 輸出 +，push − → D 輸出 → 讀完，pop −。結果 **A B C * + D −**。
+#填空重點
+- 左括號 push；右括號 pop 到左括號為止；運算元直接接到 postFix。
+- 運算子迴圈條件：`not emptyStack (stack) AND priority(token) <= priority(topToken)`，迴圈後 `pushStack (stack, token)`。
+- 最後的迴圈把剩下的運算子全部輸出。
+
+@4-13 postFixEvaluate：計算後置式的值
+#在做什麼
+從左到右讀：運算元 push；遇到運算子就 pop 兩個運算元計算，把結果 push 回去。讀完時堆疊裡唯一的值就是答案。
+#逐行拆解
+- `1 exprSize = length of string`、`2 createStack`、`3 index = 0`
+- `4 loop (index < exprSize)`：每個字元處理一次。
+- `4.1 if (expr[index] is operand)` → `4.1.1 pushStack`：運算元先存起來。
+- `4.2 else`：運算子：
+- `4.2.1 popStack (stack, operand2)`：**先 pop 的是第二個運算元（右邊那個）**，因為它比較晚進堆疊。
+- `4.2.2 popStack (stack, operand1)`：再 pop 的才是第一個（左邊）。
+- `4.2.3 operator = expr[index]`
+- `4.2.4 value = calculate (operand1, operator, operand2)`：算 operand1 運算子 operand2。順序對減法和除法很重要。
+- `4.2.5 pushStack (stack, value)`：結果放回堆疊，可能是下一個運算的運算元。
+- `4.4 index = index + 1`
+- `6 popStack (stack, result)`、`7 return (result)`：最後剩下的就是答案。
+#走一遍
+2 4 6 + * ：push 2 → push 4 → push 6 → +：operand2 = 6、operand1 = 4，4 + 6 = 10，push → *：operand2 = 10、operand1 = 2，2 × 10 = 20，push → 結果 20。再看 8 2 −：operand2 = 2、operand1 = 8，8 − 2 = 6（寫反會得到 −6）。
+#填空重點
+- 先 pop **operand2**，再 pop **operand1**；calculate 的順序是 (operand1, operator, operand2)。
+- 算完 `pushStack (stack, value)`；最後 `popStack (stack, result)`。
+
+@4-14 seekGoal：用堆疊記住走過的路，找到目標後印出路徑
+#在做什麼
+從起點出發往前走，每走到一個節點就 push 進堆疊；遇到岔路（branch point）時把其他還沒走的分支也 push 進去，走到死路就從堆疊退回到最近的岔路改走另一條（回溯，backtracking）。找到目標時，堆疊裡就是一條從起點到目標的路。
+#逐行拆解
+- `1 createStack (stack)`、`2 pMap = map.start`：從起點開始。
+- `3 loop (pMap not null AND goalNotFound)`：還有路可走而且還沒找到目標。
+- `3.1 if (pMap is goal)` → `set goalNotFound to false`：找到了，迴圈會結束。
+- `3.2 else`：
+- `3.2.1 pushStack (stack, pMap)`：把目前節點記進路徑。
+- `3.2.2 if (pMap is a branch point)` → `loop (more branch points)`：每一條其他分支都建立一個 branchPoint 節點並 push（3.2.2.1.1～2），以後走到死路時才能回到這裡改走它。
+- `3.2.4 advance to next node`：往下一個節點走（走到死路時，就是從堆疊 pop 回到最近的 branchPoint，改走那條分支）。
+- `5 if (emptyStack (stack))` → 「There is no path to your goal」：堆疊空了，所有路都試過了。
+- `6 else`：印路徑：
+- `6.2 loop (not emptyStack (stack))` → `popStack (stack, pMap)`：一個一個拿出來。
+- `6.2.2 if (pMap not branchPoint)` → `print (pMap->nodeName)`：只印真的走過的節點，branchPoint 只是「備用路線」的記號，不印。
+- `6.4 print (End of Path)`
+#走一遍
+路線 A → B（岔路：往 C 或 E）→ C 是死路 → 回到 B 改走 E → E 是目標：堆疊依序 push A、B、branchPoint(E)、C；C 走不通 → pop 回到 branchPoint(E) → 走 E，找到目標。目標 E 本身沒有被 push（找到時迴圈直接結束），堆疊裡剩 A、B，印出時 pop：B、A（branchPoint 不印）。因為是堆疊，**印出的順序是從目標往回到起點**。
+#填空重點
+- 迴圈條件 `pMap not null AND goalNotFound`；找到目標設 `goalNotFound` 為 false。
+- 岔路要把每個分支 `pushStack (stack, branchPoint)`。
+- 印路徑時跳過 branchPoint：`if (pMap not branchPoint) print`。
+
+@4-15 queens8：八皇后（回溯）
+#在做什麼
+在 boardSize × boardSize 的棋盤每一列放一個皇后，任兩個都不能互相吃（同行、同列、同對角線）。一列一列往下放；某一列的每一格都被攻擊時，就把上一列的皇后拿起來（pop），往右移一格再試，這就是回溯。堆疊存目前放好的每個皇后的 [row, col]。
+#逐行拆解
+- `1 createStack (stack)`、`2 set row to 1`、`3 set col to 0`：從第 1 列開始，col = 0 表示還沒試任何一格。
+- `4 loop (row <= boardSize)`：還有列沒放完。
+- `4.1 loop (col <= boardSize AND row <= boardSize)`：在目前這一列往右試。
+- `4.1.1 add 1 to col`：試下一格。
+- `4.1.2 if (not guarded (row, col))`：這格沒有被已放的皇后攻擊 →
+- `4.1.2.1 place queen at board [row][col]`：放皇后。
+- `4.1.2.2 pushStack (stack, [row, col])`：記下位置，以後回溯要用。
+- `4.1.2.3 add 1 to row`、`4.1.2.4 set col to 0`：換下一列，從頭開始試。
+- `4.1.4 loop (col >= boardSize)`：這一列已經試到最後一格了（整列都不行）→ 回溯：
+- `4.1.4.1 popStack (stack, [row, col])`：拿回上一個皇后的位置，row 和 col 都變回它的值。
+- `4.1.4.2 remove queen at board[row][col]`：把它拿起來。回到 4.1 時 col 會再加 1，也就是把那個皇后往右移一格重試。如果它也已經在最後一格，就再 pop 一次。
+- `6 printBoard (stack)`：所有列都放好了，堆疊裡就是答案，印出棋盤。
+#走一遍
+4 × 4：第 1 列放 (1,1) → 第 2 列 (2,1)(2,2) 被攻擊，放 (2,3) → 第 3 列四格都被攻擊 → pop (2,3)，改試 (2,4) → 放 (3,2) → 第 4 列都不行 → pop (3,2)，試 (3,3)(3,4) 不行 → pop (2,4)，第 2 列沒格子了 → pop (1,1)，改放 (1,2) → (2,4) → (3,1) → (4,3)：完成。
+#填空重點
+- 放得下：`place queen`、`pushStack (stack, [row, col])`、`row + 1`、`col = 0`。
+- 整列都不行：`loop (col >= boardSize)` 裡 `popStack (stack, [row, col])` 和 `remove queen`。
+- 堆疊在這裡的角色：記住每一步的選擇，才能回到上一步改選（回溯）。
+
+@4-16 陣列版堆疊的 metadata
+#在做什麼
+用陣列實作堆疊時，metadata 存的不是指標串列，而是一個陣列和幾個整數。
+#逐行拆解
+- `stackAry`：指向存資料的陣列。
+- `count`：目前有幾個元素。
+- `stackMax`：陣列大小，也就是最多能放幾個；`count == stackMax` 就是滿了。
+- `top`：最上面元素的**索引**（不是指標）。空堆疊時 top = −1；push 是 `top = top + 1` 再放進 `stackAry[top]`；pop 是拿 `stackAry[top]` 再 `top = top − 1`。
+#填空重點
+- 鏈結版的 full 是「記憶體配置不到」；陣列版的 full 是 `count = stackMax`。
+
+@5-1 createQueue：初始化佇列
+#逐行拆解
+- `1 queue.front = null`：front 指向最前面（下一個要出去）的節點；空的就是 null。
+- `2 queue.rear = null`：rear 指向最後面（最晚進來）的節點；空的也是 null。
+- `3 queue.count = 0`
+#填空重點
+- 佇列有**兩個**指標（front、rear），堆疊只有一個（top）。三行都要會寫。
+
+@5-2 enqueue：從尾端加入
+#在做什麼
+新節點一定接在最後面：設好新節點，讓原本的最後一個節點指向它，再把 rear 改成它。佇列原本是空的時，front 也要指向它。
+#逐行拆解
+- `1 if (queue full)` → `1.1 return false`：記憶體不夠（overflow）。
+- `3 allocate (newPtr)`、`4 newPtr->data = dataIn`
+- `5 newPtr->next = null pointer`：新節點會是最後一個，後面沒有節點。
+- `6 if (queue.count zero)` → `6.1 queue.front = newPtr`：空佇列：新節點同時是第一個，所以 front 也指向它。
+- `7 else` → `7.1 queue.rear->next = newPtr`：原本的最後一個節點往後接到新節點。
+- `9 queue.rear = newPtr`：兩種情況都要做：rear 改指新節點。
+- `10 queue.count = queue.count + 1`、`11 return true`
+#走一遍
+空佇列 enqueue 5：front = rear = 5。再 enqueue 8：5->next = 8，rear = 8 → 5 → 8（front 5、rear 8）。
+#填空重點
+- 空佇列改 `queue.front = newPtr`；不空改 `queue.rear->next = newPtr`；**最後都要** `queue.rear = newPtr`。
+- `newPtr->next = null`。
+
+@5-3 dequeue：從前端拿走
+#在做什麼
+把最前面節點的資料交出去，front 往後移一個，回收原本的節點。只剩一個節點時，刪掉後佇列變空，rear 也要設成 null。
+#逐行拆解
+- `1 if (queue.count is 0)` → `1.1 return false`：空佇列（underflow）。
+- `3 item = queue.front->data`：資料交給呼叫者（item 是 ref 參數）。
+- `4 deleteLoc = queue.front`：記住要回收的節點。
+- `5 if (queue.count 1)` → `5.1 queue.rear = null pointer`：刪的是唯一一個節點，刪完佇列是空的，rear 不能還指著被回收的節點。
+- `7 queue.front = queue.front->next`：front 往後移（只剩一個時會變成 null）。
+- `8 queue.count = queue.count - 1`
+- `9 recycle (deleteLoc)`、`10 return true`
+#走一遍
+5 → 8 dequeue：item = 5，deleteLoc = 5，count 不是 1，front = 8，count = 1，回收 5。再 dequeue：item = 8，count 是 1 → rear = null，front = null，count = 0。
+#填空重點
+- 特殊情況 `if (queue.count 1)` → `queue.rear = null`（最常考）。
+- `queue.front = queue.front->next`；先記 `deleteLoc = queue.front` 才能回收。
+
+@5-4 queueFront：看最前面，不拿走
+#逐行拆解
+- `1 if (queue.count is 0)` → `return false`。
+- `3 dataOut = queue.front->data`：只複製資料，front、count 都不變。queueRear 一樣，只是改成 `queue.rear->data`。
+- `4 return true`
+#填空重點
+- queue 是 val 參數；和 dequeue 的差別是不改指標、不回收。
+
+@5-5 emptyQueue：佇列是不是空的
+#逐行拆解
+- `1 return (queue.count equal 0)`：count 是 0 就回傳 true。
+#填空重點
+- 用 count 判斷，一行就好。
+
+@5-6 fullQueue：還能不能再加
+#在做什麼
+鏈結佇列沒有固定大小，「滿」的意思是記憶體配置不到新節點。最直接的方法：試著配置一個。
+#逐行拆解
+- `1 allocate (tempPtr)`：試配置一個節點。
+- `2 if (allocation successful)` → `2.1 recycle (tempPtr)`、`2.2 return false`：配置得到，表示沒滿；試用的節點要馬上還回去。
+- `3 else` → `3.1 return true`：配置不到，滿了。
+#填空重點
+- 成功時要記得 `recycle (tempPtr)`，不然每呼叫一次就浪費一個節點。
+
+@5-7 queueCount：佇列有幾個元素
+#逐行拆解
+- `1 return queue.count`：直接回傳 metadata 的 count。
+
+@5-8 destroyQueue：刪光所有節點
+#在做什麼
+用一個走訪指標 pWalker 從 front 走到尾，每經過一個就回收，最後把 metadata 設回空佇列。
+#逐行拆解
+- `1 pWalker = queue.front`：從第一個節點開始。
+- `2 loop (pWalker not null)`：還有節點。
+- `2.1 deletePtr = pWalker`：記住目前節點。
+- `2.2 pWalker = pWalker->next`：**先**往後走，再回收（回收後就不能再讀它的 next）。
+- `2.3 recycle (deletePtr)`
+- `4 queue.front = null`、`5 queue.rear = null`、`6 queue.count = 0`：回到空佇列的狀態。
+#填空重點
+- 迴圈三行的順序：deletePtr = pWalker → pWalker = pWalker->next → recycle。
+- 最後三個 metadata 都要重設。
+
+@5-9 taffySimulation：佇列模擬的主程式
+#在做什麼
+模擬一家糖果店一天的營業：時鐘一分鐘一分鐘前進，每分鐘做三件事：看有沒有新客人來（排進佇列）、店員有空就叫下一位、看目前這位服務完了沒。打烊後還要把排隊中的客人服務完，最後印統計。
+#逐行拆解
+- `1 createQueue (queue)`
+- `2 clock = 1`、`3 endTime = 8 * 60`：營業 8 小時 = 480 分鐘，clock 是現在第幾分鐘。
+- `4 custNum = 0`：客人編號從 0 開始，來一個加 1。
+- `5 loop (clock <= endTime OR moreCusts)`：還在營業時間內，**或者**還有客人要服務（打烊後不再進客人，但已在隊伍裡的要服務完）。
+- `5.1 newCustomer (queue, clock, custNum)`：這分鐘有沒有新客人（5-10）。
+- `5.2 serverFree (queue, clock, custStatus, moreCusts)`：店員有空就開始服務下一位（5-11）。
+- `5.3 svcComplete (queue, clock, custStatus, runStats, moreCusts)`：目前這位是否服務完，完了就記錄統計（5-12）。
+- `5.4 if (not emptyQueue (queue))` → `moreCusts = true`：隊伍裡還有人，就還不能結束。
+- `5.6 clock = clock + 1`：下一分鐘。
+- `7 printStats (runStats)`：印統計（5-13）。
+#填空重點
+- 迴圈條件是 **OR**：`clock <= endTime OR moreCusts`。
+- 每分鐘三個呼叫的順序：newCustomer → serverFree → svcComplete。
+
+@5-10 newCustomer：這一分鐘有沒有新客人
+#逐行拆解
+- `1 arrival = (random number modulo 4) + 1`：產生 1～4 的亂數。
+- `2 if (arrival equal 4)`：剛好是 4 才算有客人來，所以每分鐘有 1/4 的機率來一位（平均 4 分鐘一位）。
+- `2.1 custNum = custNum + 1`：新客人的編號。
+- `2.2～2.3`：記下編號和到達時間 `arriveTime = clock`（之後算等待時間要用）。
+- `2.4 enqueue (queue, custData)`：排到隊伍最後面。
+#填空重點
+- `(random number modulo 4) + 1` 的範圍是 1～4；`arriveTime = clock`；最後 `enqueue`。
+
+@5-11 serverFree：店員有空就叫下一位
+#逐行拆解
+- `1 if (clock > status.startTime + status.svcTime - 1)`：上一位客人的服務在 startTime + svcTime − 1 這分鐘結束；現在的時間比它大，表示店員已經空下來了。
+- `1.1 if (not emptyQueue (queue))`：有人在排隊才叫人。
+- `1.1.1 dequeue (queue, custData)`：叫隊伍最前面的人。
+- `1.1.2～1.1.3`：把他的編號、到達時間抄到 status。
+- `1.1.4 status.startTime = clock`：這分鐘開始服務。
+- `1.1.5 status.svcTime = random service time`：隨機決定要服務幾分鐘。
+- `1.1.6 moreCusts = true`：正在服務一位客人，模擬還不能結束。
+#走一遍
+上一位 startTime = 10、svcTime = 3 → 在第 12 分鐘結束（10 + 3 − 1）。clock = 13 時 13 > 12，店員有空 → 叫下一位，startTime = 13。
+#填空重點
+- 條件 `clock > status.startTime + status.svcTime - 1`；叫人用 `dequeue`；`startTime = clock`。
+
+@5-12 svcComplete：目前這位服務完了嗎
+#逐行拆解
+- `1 if (clock equal status.startTime + status.svcTime - 1)`：剛好是服務的最後一分鐘 → 這位客人服務完了。
+- `1.1 waitTime = status.startTime - status.arriveTime`：等待時間 = 開始服務的時間 − 到達時間。
+- `1.2 stats.numCust = stats.numCust + 1`：服務完的客人數加 1。
+- `1.3 stats.totSvcTime = stats.totSvcTime + status.svcTime`：累加總服務時間。
+- `1.4 stats.totWaitTime = stats.totWaitTime + waitTime`：累加總等待時間。
+- `1.5 queueSize = queueCount (queue)`、`1.6 if (stats.maxQueueSize < queueSize)` → 更新最長隊伍長度。
+- `1.8 print (...)`：印這位客人的資料（編號、到達、開始、服務時間、等待時間、目前隊伍長度）。
+- `1.9 moreCusts = false`：這位服務完了；如果隊伍還有人，5-9 的 5.4 會再設回 true。
+#走一遍
+arriveTime = 8、startTime = 13、svcTime = 3：第 15 分鐘（13 + 3 − 1）完成，waitTime = 13 − 8 = 5。
+#填空重點
+- 條件是 **equal**（5-11 是 **>**）：同一個式子 startTime + svcTime − 1，一個判斷「剛好結束」，一個判斷「已經結束」。
+- `waitTime = startTime − arriveTime`；三個統計量累加；maxQueueSize 只在變大時更新。
+
+@5-13 printStats：印統計
+#逐行拆解
+- `1～3`：印標題、總客人數 numCust、總服務時間 totSvcTime。
+- `4 avrgSvcTime = stats.totSvcTime / stats.numCust`、`5` 印出：平均服務時間 = 總服務時間 ÷ 客人數。
+- `6 avrgWaitTime = stats.totWaitTime / stats.numCust`、`7` 印出：平均等待時間。
+- `8 print (Maximum queue size …)`：最長的隊伍長度。
+#填空重點
+- 兩個平均都是「總和 ÷ numCust」。
+
+@5-14 categorize：用四個佇列分類
+#在做什麼
+把一串數字依大小分成四組（0～9、10～19、20～29、30 以上），每組用一個佇列，所以同一組裡的數字會保持原本輸入的順序（FIFO）。
+#逐行拆解
+- `1～4 createQueue (...)`：建四個空佇列。
+- `5 fillQueues (...)`：讀資料並分到四個佇列（5-15）。
+- `6 printQueues (...)`：依序印出四個佇列。
+- `7 return`
+#走一遍
+輸入 3 22 15 7 30 12 → q0to9: 3 7；q10to19: 15 12；q20to29: 22；qOver29: 30。印出 | 3 7 | 15 12 | 22 | 30 |。
+#填空重點
+- 用佇列而不是堆疊，是為了**保持每組內的原始順序**。
+
+@5-15 fillQueues：讀一個數字，放進對的佇列
+#逐行拆解
+- `1 loop (not EOF)`：還有輸入就繼續。
+- `1.1 read (number)`
+- `1.2 if (number < 10)` → `enqueue (q0to9, number)`
+- `1.3 elseif (number < 20)` → `enqueue (q10to19, number)`：能走到這裡表示已經不是 < 10，所以範圍是 10～19。
+- `1.4 elseif (number < 30)` → `enqueue (q20to29, number)`：20～29。
+- `1.5 else` → `enqueue (qOver29, number)`：30 以上。
+#填空重點
+- 條件只寫上限（< 10、< 20、< 30），因為 elseif 已經排除前面的範圍。
+- 四個 enqueue 各放進哪個佇列要對得上。
+
+@7-1 ConvertToParen：一般樹轉括號表示法
+#在做什麼
+遞迴：先輸出目前節點；如果它有孩子，就輸出左括號，再把每個孩子（和它的子樹）依序轉換，最後輸出右括號。葉節點沒有孩子，所以不加括號。
+#逐行拆解
+- `1 Place root in output`：先輸出目前節點的名字。
+- `2 if (root is a parent)`：有孩子才需要括號。
+- `2.1 Place an open parenthesis`：開始一層。
+- `2.2 ConvertToParen (root's first child)`：遞迴處理第一個孩子（整棵子樹都會被輸出）。
+- `2.3 loop (more siblings)` → `2.3.1 ConvertToParen (root's next child)`：其他孩子依序處理。
+- `2.5 Place close parenthesis`：這一層結束。
+- `4 return`
+#走一遍
+圖 7-1：輸出 A → A 有孩子，輸出 ( → 處理 B：輸出 B ( C D ) → 處理 E：輸出 E（葉，不加括號）→ 處理 F：F ( G H I ) → 輸出 ) → 結果 A (B (C D) E F (G H I))。
+#填空重點
+- 先輸出節點，再判斷 `root is a parent`；括號包住的是**孩子**，不是自己。
+- 第一個孩子和其他兄弟分開寫：先 first child，再 loop next child。
+
+@7-2 preOrder：前序走訪（NLR）
+#在做什麼
+先處理根，再走左子樹，最後走右子樹。每棵子樹也用同樣的規則，所以寫成遞迴；遇到空子樹（null）就直接回去，這是遞迴的終止條件。
+#逐行拆解
+- `1 if (root is not null)`：空的子樹什麼都不做（基本情況）。
+- `1.1 process (root)`：**先**處理這個節點（N）。
+- `1.2 preOrder (root->leftSubtree)`：再整棵走完左子樹（L）。
+- `1.3 preOrder (root->rightSubtree)`：最後走右子樹（R）。
+- `3 return`
+#走一遍
+圖 7-9（A 的左是 B（C、D），右是 E（右孩子 F））：處理 A → 進左子樹：處理 B → C → D → 回到 A，進右子樹：處理 E → E 的左是 null 直接回來 → F。結果 A B C D E F。
+#填空重點
+- 三個演算法（7-2、7-3、7-4）只差在 `process (root)` 放在第幾行：前序在最前面。
+- 遞迴的終止條件 `root is not null`。
+
+@7-3 inOrder：中序走訪（LNR）
+#逐行拆解
+- `1 if (root is not null)`
+- `1.1 inOrder (root->leftSubtree)`：先走完左子樹。
+- `1.2 process (root)`：左邊都處理完才處理自己（N 在中間）。
+- `1.3 inOrder (root->rightSubtree)`：再走右子樹。
+#走一遍
+圖 7-9：一路往左到 C → 處理 C → 回到 B，處理 B → D → 回到 A，處理 A → 進右子樹：E 的左是 null → 處理 E → F。結果 C B D A E F。
+#填空重點
+- `process (root)` 在兩個遞迴呼叫**中間**。運算式樹用中序得到中置式。
+
+@7-4 postOrder：後序走訪（LRN）
+#逐行拆解
+- `1 if (root is not null)`
+- `1.1 postOrder (root->leftSubtree)`：先左子樹。
+- `1.2 postOrder (root->rightSubtree)`：再右子樹。
+- `1.3 process (root)`：兩邊都處理完才處理自己，所以根最後出現。
+#走一遍
+圖 7-9：C → D → B → （E 的右子樹）F → E → A。結果 C D B F E A。
+#填空重點
+- `process (root)` 在**最後**。根一定是後序的最後一個、前序的第一個。
+
+@7-5 breadthFirst：廣度優先走訪（一層一層）
+#在做什麼
+用佇列：處理一個節點時，把它的左、右孩子依序放進佇列；佇列先進先出，所以會先處理完這一層，才輪到下一層。
+#逐行拆解
+- `1 pointer = root`：從根開始。
+- `2 loop (pointer not null)`：還有節點要處理。
+- `2.1 process (pointer)`：處理目前節點。
+- `2.2 if (pointer->left not null)` → `enqueue (pointer->left)`：左孩子排進佇列。
+- `2.4 if (pointer->right not null)` → `enqueue (pointer->right)`：右孩子排進佇列（左先右後，所以同一層由左到右）。
+- `2.6 if (not emptyQueue)` → `dequeue (pointer)`：從佇列拿下一個要處理的節點。
+- `2.7 else` → `pointer = null`：佇列空了，全部處理完，讓迴圈結束。
+- `4 return`
+#走一遍
+圖 7-9：處理 A，enqueue B、E → dequeue B，處理 B，enqueue C、D（佇列 E C D）→ 處理 E，enqueue F（C D F）→ C → D → F → 佇列空，pointer = null。結果 A B E C D F。
+#填空重點
+- 先 `enqueue (pointer->left)` 再 `enqueue (pointer->right)`。
+- 佇列空時設 `pointer = null` 結束迴圈。深度優先用堆疊（遞迴），廣度優先用**佇列**。
+
+@7-6 infix：運算式樹印出中置式
+#在做什麼
+中序走訪，但每個運算子（內部節點）前後加一對括號，這樣就算原本的優先順序被樹的形狀決定，印出來也不會算錯。
+#逐行拆解
+- `1 if (tree not empty)`
+- `1.1 if (tree->token is an operand)` → `print (tree->token)`：葉節點是運算元，直接印。
+- `1.2 else`：運算子：
+- `1.2.1 print (open parenthesis)`：先印左括號。
+- `1.2.2 infix (tree->left)`：印左邊的子運算式。
+- `1.2.3 print (tree->token)`：印運算子。
+- `1.2.4 infix (tree->right)`：印右邊的子運算式。
+- `1.2.5 print (close parenthesis)`：右括號。
+#走一遍
+a * (b + c) + d 的樹：根 + → ( 印左邊（* 子樹：( a * ( b + c ) )）印 + 印 d ) → ((a*(b+c))+d)。最外面那對是根加的。
+#填空重點
+- 運算元直接印；運算子印成「( 左 運算子 右 )」五個步驟。
+- 中置式**需要**括號，後置式、前置式不需要。
+
+@7-7 postfix：運算式樹印出後置式
+#逐行拆解
+- `1 if (tree not empty)`
+- `1.1 postfix (tree->left)`、`1.2 postfix (tree->right)`：先印兩個運算元（子運算式）。
+- `1.3 print (tree->token)`：最後印運算子。運算元是葉，左右都是空的，所以只會印它自己。
+#走一遍
+a * (b + c) + d → a b c + * d +。
+#填空重點
+- 就是後序走訪，`print` 在最後；不需要括號，也不用分運算元或運算子。
+
+@7-8 prefix：運算式樹印出前置式
+#逐行拆解
+- `1 if (tree not empty)`
+- `1.1 print (tree->token)`：先印運算子（或運算元）。
+- `1.2 prefix (tree->left)`、`1.3 prefix (tree->right)`：再印左、右子運算式。
+#走一遍
+a * (b + c) + d → + * a + b c d。
+#填空重點
+- 就是前序走訪，`print` 在最前面；不需要括號。

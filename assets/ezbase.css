@@ -295,3 +295,11 @@ input.eg-in{border:1px solid var(--muted)}
 .thmenu .accin{flex:1 1 120px;min-width:0;block-size:30px;padding:0 8px;border:1px solid var(--line-strong);border-radius:6px;background:var(--paper2);color:var(--ink);font-family:var(--f-mono);font-size:calc(12px*var(--ts,1))}
 .thmenu .accmsg{flex-basis:100%;margin:0;font-size:calc(12px*var(--ts,1));color:var(--bad)}
 .thmenu .accmsg:empty{display:none}
+/* line-by-line explanation under a pseudocode block (data structures) */
+details.exp{margin:10px 0 22px;border:1px solid var(--line);border-left:4px solid var(--seal);border-radius:10px;background:color-mix(in srgb,var(--paper) 88%,transparent);padding:4px 18px 10px}
+details.exp>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--ink);list-style-position:outside}
+details.exp .exh{font-family:var(--f-mono);font-size:.8em;font-weight:700;letter-spacing:.06em;color:var(--seal);margin:14px 0 4px;text-transform:uppercase}
+details.exp p{margin:4px 0}
+details.exp ul{margin:4px 0 4px 1.2em;padding:0}
+details.exp li{margin:5px 0;line-height:1.7}
+details.exp code{font-family:var(--f-mono);font-size:.9em;background:var(--seal-soft);border:1px solid var(--seal-line);border-radius:4px;padding:0 4px;white-space:pre-wrap}

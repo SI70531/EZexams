@@ -26,9 +26,47 @@ m = re.search(r'<div class="exam chw" data-exam="ch3w">.*?\n</div>\n(?=</section
 assert m, "ch3w block not found"
 CHW = m.group(0).rstrip("\n")
 
+# line-by-line explanations (tools/src/ds-final/explain.txt), placed right under the pseudocode they explain
+def load_explain():
+    import html as H
+    blocks, cur = {}, None
+    for line in open(os.path.join(HERE, "ds-final", "explain.txt"), encoding="utf-8").read().split("\n"):
+        if line.startswith("@"):
+            num, title = line[1:].split(" ", 1)
+            cur = blocks[num] = {"title": title, "parts": []}
+        elif cur is not None and line.strip():
+            cur["parts"].append(line)
+    def inl(t):
+        t = H.escape(t, quote=False)
+        t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
+        return re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", t)
+    out = {}
+    for num, b in blocks.items():
+        h, inlist = [], False
+        for ln in b["parts"]:
+            if ln.startswith("#"):
+                if inlist: h.append("</ul>"); inlist = False
+                h.append('<div class="exh">%s</div>' % H.escape(ln[1:]))
+            elif ln.startswith("- "):
+                if not inlist: h.append("<ul>"); inlist = True
+                h.append("<li>%s</li>" % inl(ln[2:]))
+            else:
+                if inlist: h.append("</ul>"); inlist = False
+                h.append("<p>%s</p>" % inl(ln))
+        if inlist: h.append("</ul>")
+        out[num] = '<details class="exp" open><summary>逐行拆解　Algorithm %s　%s</summary>%s</details>' % (num, H.escape(b["title"]), "".join(h))
+    return out
+EXPL = load_explain()
+def add_explain(t):
+    def put(m):
+        cap = re.search(r"Algorithm (\d+-\d+)", m.group(0).rsplit('<span class="c">', 1)[-1])
+        return m.group(0) + (EXPL.get(cap.group(1), "") if cap else "")
+    return re.sub(r"<pre>.*?</pre>", put, t, flags=re.S)
+
 chapters = []
 for c in IDS:
     t = open(os.path.join(HERE, "ds-final", c + ".html"), encoding="utf-8").read()
+    t = add_explain(t)
     t = t.replace("<!--CHW%s-->" % c[2:], CHW.replace("ch3w", c + "w"))
     chapters.append(t)
 

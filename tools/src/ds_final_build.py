@@ -37,9 +37,10 @@ def load_explain():
         elif cur is not None and line.strip():
             cur["parts"].append(line)
     def inl(t):
-        t = H.escape(t, quote=False)
-        t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
-        return re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", t)
+        # code chips first; bold (**…**) only outside them, so "print (**** …)" stays as written
+        parts = re.split(r"(`[^`]+`)", t)
+        return "".join("<code>%s</code>" % H.escape(x[1:-1], quote=False) if x.startswith("`") and x.endswith("`") and len(x) > 1
+                       else re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", H.escape(x, quote=False)) for x in parts)
     out = {}
     for num, b in blocks.items():
         h, inlist = [], False

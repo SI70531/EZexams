@@ -11,8 +11,9 @@
   const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
   const SKIP=".two,.three,.four,.sfig,.exq,.qitem,.qfig,.hwp,.ex,details,.lab,.ilab,.rvsec,.examtools,table,.zhn,.cheat,.quiz";
   const FIG=el=>el.matches&&(el.matches("figure")||el.matches("div.fig"))&&el.querySelector(":scope > svg, :scope svg");
-  const STOP=el=>/^H[1-6]$/.test(el.tagName)||el.tagName==="FIGURE"||el.matches("div.fig,details,.ex,section,.two,.three,.four,.sfig,.quiz,.examtools,.lab,.ilab,script,style");
-  const OK=el=>/^(P|UL|OL|PRE)$/.test(el.tagName)||el.matches("div.box,div.tbl,table");
+  const STOP=el=>/^H[1-6]$/.test(el.tagName)||el.tagName==="FIGURE"||el.matches("div.fig,details,.ex,section,.two,.three,.four,.sfig,.quiz,.examtools,.lab,.ilab,script,style,pre,.algmenu,.calc");
+  /* code blocks are never squeezed into the side column: they need the full width, so they end the run */
+  const OK=el=>/^(P|UL|OL)$/.test(el.tagName)||el.matches("div.box,div.tbl,table");
   function run(){
     document.querySelectorAll("section.view figure, section.view div.fig").forEach(f=>{
       if(f.dataset.sfig||!FIG(f)||f.closest(SKIP)||f.parentElement.matches(".sfig"))return;

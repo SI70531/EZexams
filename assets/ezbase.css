@@ -303,3 +303,10 @@ details.exp p{margin:4px 0}
 details.exp ul{margin:4px 0 4px 1.2em;padding:0}
 details.exp li{margin:5px 0;line-height:1.7}
 details.exp code{font-family:var(--f-mono);font-size:.9em;background:var(--seal-soft);border:1px solid var(--seal-line);border-radius:4px;padding:0 4px;white-space:pre-wrap}
+/* pseudocode and its explanation side by side; the code follows you down while you read */
+.exsplit{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start;margin:12px 0 22px}
+.exsplit>pre{position:sticky;top:calc(76px / var(--fz,1.2));max-height:calc((100vh - 92px) / var(--fz,1.2));overflow:auto;margin:0;font-size:.82em}
+.exsplit>details.exp{margin:0}
+@media (max-width:900px){.exsplit{display:block}.exsplit>pre{position:static;max-height:none;font-size:inherit;margin-bottom:10px}}
+.exsplit>pre.exs-has{background-image:linear-gradient(90deg,var(--seal) 0 3px,var(--seal-soft) 3px);background-size:100% var(--exs-h,24px);background-position:0 var(--exs-y,0);background-repeat:no-repeat;background-attachment:local}
+.exsplit li.exs-on{background:var(--seal-soft);border-radius:6px;box-shadow:0 0 0 4px var(--seal-soft)}

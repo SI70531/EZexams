@@ -410,7 +410,7 @@ number = 19：19 mod 2 = 1（push 1），19/2 = 9 → 9 mod 2 = 1，→ 4 → 4 
 - `6 loop (not emptyStack (stack))`：讀完了，堆疊裡剩下的運算子全部 pop 輸出（6.1～6.2）。
 - `8 return postFix`
 #走一遍
-A + B * C − D：A 輸出 → + push → B 輸出 → *：堆疊頂是 +，priority(*) = 2 > 1，不 pop，push * → C 輸出 → −：頂是 *（2 ≥ 1）pop 輸出 *，頂是 +（1 ≥ 1）pop 輸出 +，push − → D 輸出 → 讀完，pop −。結果 **A B C * + D −**。
+A + B * C − D：A 輸出 → + push → B 輸出 → *：堆疊頂是 +，priority(*) = 2 > 1，不 pop，push * → C 輸出 → −：頂是 *（2 ≥ 1）pop 輸出 *，頂是 +（1 ≥ 1）pop 輸出 +，push − → D 輸出 → 讀完，pop −。結果是 A B C * + D −。
 #填空重點
 - 左括號 push；右括號 pop 到左括號為止；運算元直接接到 postFix。
 - 運算子迴圈條件：`not emptyStack (stack) AND priority(token) <= priority(topToken)`，迴圈後 `pushStack (stack, token)`。

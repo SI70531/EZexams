@@ -60,7 +60,9 @@ EXPL = load_explain()
 def add_explain(t):
     def put(m):
         cap = re.search(r"Algorithm (\d+-\d+)", m.group(0).rsplit('<span class="c">', 1)[-1])
-        return m.group(0) + (EXPL.get(cap.group(1), "") if cap else "")
+        e = EXPL.get(cap.group(1), "") if cap else ""
+        # code on the left (it stays on screen while you scroll), explanation on the right
+        return '<div class="exsplit">' + m.group(0) + e + '</div>' if e else m.group(0)
     return re.sub(r"<pre>.*?</pre>", put, t, flags=re.S)
 
 chapters = []
@@ -109,6 +111,7 @@ scope_css = """<style>
 .scope .c b{display:block;font-size:calc(16px*var(--ts,1));margin-bottom:4px}
 </style>"""
 head = head.replace("</head>", scope_css + "\n</head>", 1)
+head = head.replace("</head>", '<script src="../../assets/ezexsplit.js" defer></script>\n</head>', 1)
 
 ti = lines.index("</main>")
 tail = "\n".join(lines[ti:])

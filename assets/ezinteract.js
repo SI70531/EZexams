@@ -126,6 +126,54 @@ a.slk:hover,a.slk:focus-visible{color:var(--seal,#c0392b)}
     });
     const rs=[...c.querySelectorAll("button")].find(b=>/^(重來|重新開始|reset)$/i.test(b.textContent.trim()));
     if(rs)rs.click();
+    const u=undo.get(c);if(u){u.hist=[];u.base=inputs(c);u.sync();}
+  }
+
+  /* ---------- Back key: every figure with a Reset (step-by-step ones and ones you operate, like push/pop) can go one step back.
+     The figure is rebuilt from its last Reset by replaying the user's actions except the last one: same inputs, and the
+     same random numbers (Math.random is a seeded generator whose state is saved before each action). ---------- */
+  let rs=(Date.now()^0x9e3779b9)>>>0;
+  Math.random=function(){rs^=rs<<13;rs>>>=0;rs^=rs>>>17;rs^=rs<<5;rs>>>=0;return rs/4294967296;};
+  const undo=new Map();
+  const CTL="button,input,select,textarea";
+  const inputs=c=>[...c.querySelectorAll("input,select,textarea")].map(el=>(el.type==="checkbox"||el.type==="radio")?el.checked:el.value);
+  const setInputs=(c,v)=>[...c.querySelectorAll("input,select,textarea")].forEach((el,i)=>{if(i>=v.length)return;if(el.type==="checkbox"||el.type==="radio")el.checked=v[i];else el.value=v[i];});
+  const isNext=b=>/^(next|step)\b/i.test(b.textContent.trim());
+  const isReset=b=>/^(重來|重新開始|reset|reset list)$/i.test(b.textContent.trim());
+  const isOwnBack=b=>/^(back|上一步|prev|previous)$/i.test(b.textContent.trim());
+  function addBack(c){
+    if(undo.has(c))return;
+    /* figures with a Reset and something to do; ones that already have their own Back keep it */
+    const btns=[...c.querySelectorAll("button")].filter(b=>!b.classList.contains("ez-def"));
+    const rb=btns.find(isReset);if(!rb||btns.some(isOwnBack)||!btns.some(b=>b!==rb&&!isReset(b)))return;
+    const nx=btns.find(isNext)||rb;
+    const back=document.createElement("button");back.type="button";back.className="btn ez-back";back.textContent="← Back";back.title="Go back one step";
+    const u={hist:[],base:inputs(c),busy:false,sync(){back.disabled=!u.hist.some(h=>h.t==="click");}};undo.set(c,u);
+    nx.parentNode.insertBefore(back,nx);u.sync();
+    const idx=el=>[...c.querySelectorAll(CTL)].indexOf(el);
+    c.addEventListener("click",e=>{
+      if(!e.isTrusted||u.busy)return;const b=e.target.closest("button");if(!b||!c.contains(b)||b===back||b.classList.contains("ez-def"))return;
+      if(isReset(b)){u.hist=[];u.base=inputs(c);u.sync();return;}
+      u.hist.push({t:"click",i:idx(b),v:inputs(c),r:rs});u.sync();
+    },true);
+    const onIn=e=>{
+      if(!e.isTrusted||u.busy)return;const el=e.target;if(!el.matches||!el.matches("input,select,textarea"))return;
+      const i=idx(el),last=u.hist[u.hist.length-1];
+      if(last&&last.t==="in"&&last.i===i){last.v=inputs(c);last.r=rs;}else u.hist.push({t:"in",i,v:inputs(c),r:rs});
+    };
+    c.addEventListener("input",onIn,true);c.addEventListener("change",onIn,true);
+    back.addEventListener("click",()=>{
+      let k=u.hist.length-1;while(k>=0&&u.hist[k].t!=="click")k--;if(k<0)return;
+      const keep=u.hist.slice(0,k);u.busy=true;
+      try{
+        setInputs(c,u.base);const r=[...c.querySelectorAll("button")].find(isReset);if(r)r.click();
+        keep.forEach(h=>{
+          setInputs(c,h.v);rs=h.r;const el=[...c.querySelectorAll(CTL)][h.i];if(!el)return;
+          if(h.t==="click")el.click();else{el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));}
+        });
+      }finally{u.busy=false;}
+      u.hist=keep;u.sync();
+    });
   }
   function addDefault(c){
     if(c.dataset.ezdef||!c.parentElement||!inNotes(c.parentElement))return;
@@ -156,6 +204,7 @@ a.slk:hover,a.slk:focus-visible{color:var(--seal,#c0392b)}
     root.querySelectorAll("table").forEach(initTable);
     scanText(root);
     root.querySelectorAll(WSEL).forEach(addDefault);
+    root.querySelectorAll(WSEL).forEach(addBack);
   }
   let t=0;const later=()=>{clearTimeout(t);t=setTimeout(()=>scan(document),120);};
   const start=()=>{scan(document);document.querySelectorAll("section.view").forEach(v=>new MutationObserver(later).observe(v,{childList:true,subtree:true}));};

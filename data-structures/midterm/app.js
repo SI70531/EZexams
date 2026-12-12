@@ -718,7 +718,7 @@ function quad(el){
 /* 11. getNext / printList (Ch3 Algorithm 3-9, 3-15) */
 function getnext(el){
   frame(el,"getNext 和 printList：pos 怎麼走","第一次呼叫 fromWhere 要是 0，之後都是 1。按「getNext(list, 1)」一直走到串列尾巴，或直接按「printList」看整段輸出。");
-  const lst=txt("5 10 15 20 95 100","220px");const r=$("div","labrow");const b0=btn("getNext(list, 0)",true),b1=btn("getNext(list, 1)"),bp=btn("printList"),be=btn("Clear list");r.append($("label","small","List"),lst,b0,b1,bp,be);el.appendChild(r);
+  const lst=txt("5 10 15 20 95 100","220px");const r=$("div","labrow");const b0=btn("getNext(list, 0)",true),b1=btn("getNext(list, 1)"),bp=btn("printList"),be=btn("Clear list"),bz=btn("Reset");r.append($("label","small","List"),lst,b0,b1,bp,be,bz);el.appendChild(r);
   const wrap=$("div","llwrap");const view=$("div","llview");const code=$("div");wrap.append(view,code);el.appendChild(wrap);const log=$("div","lablog");el.appendChild(log);
   const CODE=["1 if (fromWhere is 0)","  1 if (list.count is zero)","    1 success = false","  2 else","    1 list.pos = list.head","    2 dataOut  = list.pos->data","    3 success  = true","2 else","  1 if (list.pos->link null)","    1 success = false","  2 else","    1 list.pos = list.pos->link","    2 dataOut  = list.pos->data","    3 success  = true","4 return success"];
   let vals=[],pos=null;
@@ -733,6 +733,7 @@ function getnext(el){
   b0.addEventListener("click",()=>call(0));b1.addEventListener("click",()=>call(1));
   bp.addEventListener("click",()=>{if(!vals.length){render(-1,"emptyList 是 true → 印「No data in list.」");return;}let out=["**** Begin Data Print ****"],c=0;let more=call(0);while(more){c++;out.push(c+"  "+vals[pos]);more=call(1);}out.push("**** End Data Print ****");log.innerHTML="printList 的輸出：<pre class=\"llcode\">"+out.join("\n")+"</pre>第一次 getNext 用 0，之後用 1，直到回傳 false。";});
   be.addEventListener("click",()=>{lst.value="";parse();render(-1,"串列清空了（count = 0、head = null）。試試 getNext(list, 0)。");});
+  bz.addEventListener("click",()=>{parse();render(-1,"pos 還沒設定。先按 getNext(list, 0)。");});
   lst.addEventListener("change",()=>{parse();render(-1,"串列已更新。");});parse();render(-1,"pos 還沒設定。先按 getNext(list, 0)。");
 }
 
@@ -819,13 +820,13 @@ function multi(el){
   const D=[["Washington, George",1789,"Custis, Martha Dandridge"],["Adams, John",1797,"Smith, Abigail"],["Jefferson, Thomas",1801,"Skelton, Martha Wayles"],["Madison, James",1809,"Todd, Dorothy Payne"],["Monroe, James",1817,"Kortright, Elizabeth"],["Adams, John Quincy",1825,"Johnson, Louisa Catherine"],["Jackson, Andrew",1829,"Robards, Rachel Donelson"],["Van Buren, Martin",1837,"Hoes, Hannah"],["Harrison, William H",1841,"Symmes, Anna"],["Tyler, John",1841,"Christian, Letitia"]];
   const pres=D.map((_,i)=>i);const sp=D.map((_,i)=>i).sort((a,b)=>D[a][2].localeCompare(D[b][2]));
   const nx=(ord,i)=>{const k=ord.indexOf(i);return k<ord.length-1?D[ord[k+1]][0]:"null";};
-  const r=$("div","labrow");const bP=btn("Follow president links",true),bS=btn("Follow spouse links"),bN=btn("Next");r.append(bP,bS,bN);el.appendChild(r);
+  const r=$("div","labrow");const bP=btn("Follow president links",true),bS=btn("Follow spouse links"),bB=btn("Back"),bN=btn("Next");r.append(bP,bS,bB,bN);el.appendChild(r);
   const out=$("div","labtbl");el.appendChild(out);const log=$("div","lablog");el.appendChild(log);let mode="p",k=-1;
   function draw(){const ord=mode==="p"?pres:sp;const cur=k>=0?ord[k]:-1;
     out.innerHTML="<table><tr><th>President</th><th>Year</th><th>First Wife</th><th>president link →</th><th>spouse link →</th></tr>"+D.map((d,i)=>'<tr class="'+(i===cur?"rowhit":ord.slice(0,k).includes(i)?"rowdone":"")+'"><td>'+d[0]+"</td><td>"+d[1]+"</td><td>"+d[2]+"</td><td>"+nx(pres,i)+"</td><td>"+nx(sp,i)+"</td></tr>").join("")+"</table>";
     bP.classList.toggle("primary",mode==="p");bS.classList.toggle("primary",mode==="s");
     log.innerHTML=(mode==="p"?"president 順序：":"spouse 順序：")+ord.slice(0,k+1).map(i=>mode==="p"?D[i][0].split(",")[0]+" ("+D[i][1]+")":D[i][2].split(",")[0]).join(" → ")+(k===ord.length-1?" → null，走完了。":k<0?"按「下一步」從 head 開始。":" → …")+"<br>表格是同一份 10 筆資料，只是每個節點多了兩個 link 欄位；資料沒有複製，count 是 10 不是 20。";}
-  bP.addEventListener("click",()=>{mode="p";k=-1;draw();});bS.addEventListener("click",()=>{mode="s";k=-1;draw();});bN.addEventListener("click",()=>{if(k<D.length-1)k++;draw();});draw();
+  bP.addEventListener("click",()=>{mode="p";k=-1;draw();});bS.addEventListener("click",()=>{mode="s";k=-1;draw();});bN.addEventListener("click",()=>{if(k<D.length-1)k++;draw();});bB.addEventListener("click",()=>{if(k>-1)k--;draw();});draw();
 }
 
 /* 3'. Hash table simulator, now with every collision method on the slides */

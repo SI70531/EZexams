@@ -6,10 +6,10 @@
   tt.addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));
 })();
 
-const VIEWS=[["home","Home"],["ch3","Ch3 Lists (3-4+)"],["ch4","Ch4 Stacks"],["ch5","Ch5 Queues"],["traps","Summary & traps"]];
+const VIEWS=[["home","Home"],["ch3","Ch3 Lists (3-4+)"],["ch4","Ch4 Stacks"],["ch5","Ch5 Queues"],["ch7","Ch7 Trees"],["traps","Summary & traps"]];
 const EXMC={};
 const MCVIEW=Object.fromEntries(Object.entries(EXMC).map(([v,k])=>[k,v]));
-const CHAPTERS=["ch3","ch4","ch5"];
+const CHAPTERS=["ch3","ch4","ch5","ch7"];
 const EXAMS=[];
 const EXAM_DAY=(window.EZDATES&&EZDATES.day())||null;   /* the date lives in assets/ezdates.js */
 const EXAM_TAG='<span class="cdk">EXAM '+(EXAM_DAY?(EXAM_DAY.getMonth()+1)+'/'+EXAM_DAY.getDate():'TBA')+'</span>';
@@ -21,7 +21,7 @@ const tabs=document.getElementById("tabs");
 function quizCount(k){const a=S.quiz[k]||{};return Object.keys(a).filter(x=>QUIZ[k]&&QUIZ[k][x]).length;}
 function quizRight(k){const a=S.quiz[k]||{};return Object.keys(a).filter(x=>QUIZ[k]&&QUIZ[k][x]&&a[x]===QUIZ[k][x].a).length;}
 function quizDone(ch){return QUIZ[ch]&&quizCount(ch)>=QUIZ[ch].length;}
-const PID={home:0,ch3:3,ch4:4,ch5:5,traps:6};
+const PID={home:0,ch3:3,ch4:4,ch5:5,ch7:7,traps:8};
  /* a chapter is done only when its written part is done too */
 function procState(id){
   if(CHAPTERS.includes(id)){const w=chwStat(id),n=QUIZ[id].length+w.n,k=quizCount(id)+w.k;return {state:k===0?"new":k<n?"running":"terminated",done:k,n};}
@@ -46,7 +46,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==S.last)show(h);});
 
 /* AI practice, one question at a time (assets/ezgen.js); chapter exercises are made on demand, answers stay on the Worker */
-if(window.EZGEN)EZGEN.attach({course:"Data Structures",s:"dsf",ai:["ch3","ch4","ch5"],get:()=>S,quiz:()=>QUIZ,save:()=>save(),render:c=>{renderQuiz(c);afterAnswer(c)},renderAll:()=>{Object.keys(QUIZ).forEach(renderQuiz);renderTabs(S.last)}});
+if(window.EZGEN)EZGEN.attach({course:"Data Structures",s:"dsf",ai:["ch3","ch4","ch5","ch7"],get:()=>S,quiz:()=>QUIZ,save:()=>save(),render:c=>{renderQuiz(c);afterAnswer(c)},renderAll:()=>{Object.keys(QUIZ).forEach(renderQuiz);renderTabs(S.last)}});
 
 /* ---------- multiple choice ---------- */
 function renderQuiz(key){
@@ -170,7 +170,7 @@ let SAMPLE=null;
 const EX={};
 function rubricPrompt(items){
   return [
-"You are grading answers to a Data and File Structures final exam (Gilberg & Forouzan, Data Structures: A Pseudocode Approach; chapters: linked lists (processing a list, append, array of lists, circular, doubly and multilinked lists) stacks and queues (queue algorithms, queuing theory, queue simulation, categorizing data)).",
+"You are grading answers to a Data and File Structures final exam (Gilberg & Forouzan, Data Structures: A Pseudocode Approach; chapters: linked lists (processing a list, append, array of lists, circular, doubly and multilinked lists) stacks and queues (queue algorithms, queuing theory, queue simulation, categorizing data), introduction to trees (tree terms, binary trees, traversals, expression trees, general trees, Huffman code); chapter 6 is not on the exam).",
 "The student may answer in English OR Traditional Chinese, or a mix. Judge only the concepts, numbers, pseudocode statements and steps, never the language, spelling or grammar.",
 "Scoring procedure (follow it the same way every time, so the same answer always gets the same score):",
 "1. Split the reference answer into its key points (ideas, keywords, numbers, steps) and give each an equal share of the item's points.",
@@ -323,7 +323,7 @@ function renderHome(){
   const t=document.getElementById("progTable");
   let html='<tr><th class="l">Item</th><th class="l">Status</th></tr>';
   let next=null;
-  [["ch3","Ch3 chapter exercises"],["ch4","Ch4 chapter exercises"],["ch5","Ch5 chapter exercises"]].forEach(([c,n])=>{
+  [["ch3","Ch3 chapter exercises"],["ch4","Ch4 chapter exercises"],["ch5","Ch5 chapter exercises"],["ch7","Ch7 chapter exercises"]].forEach(([c,n])=>{
     html+=chRow(c,n);
     if(!next&&!chScore(c).done)next=[c,n.replace(" chapter exercises","")];
   });
@@ -1115,7 +1115,176 @@ function qcat(el){
   bN.onclick=()=>{if(k<nums.length){k++;draw();}};bA.onclick=()=>{k=nums.length;draw();};bR.onclick=reset;inp.addEventListener("change",reset);reset();
 }
 
-const LABS={stackops,postfix,queueops,qsim,qcat,bigo,bsearch,bsfig,hash,llist,loops,matmul,seqvar,hashm,hash26,quad,getnext,append,circ,dbl,multi};
+/* ---------- Ch7 trees ---------- */
+/* a tree drawn as SVG inside a .fig box (so dark mode inverts it like the other figures). nodes: [{id,label,x,y,cls}], edges: [[a,b,label]] */
+function treeSvg(nodes,edges,w,h,opt){
+  opt=opt||{};const by={};nodes.forEach(n=>by[n.id]=n);
+  const col={n:"#dbe8fb",hit:"#cfe9d4",cur:"#ffd98a",op:"#ffffff",leaf:"#e3e6ec",hf:"#7fc8d8",dim:"#f2f4f8"};
+  let s='<div class="fig" style="margin:8px 0"><svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC, Liberation Sans, sans-serif" font-size="13">';
+  edges.forEach(([a,b,lab,c])=>{const p=by[a],q=by[b];if(!p||!q)return;
+    s+='<line x1="'+p.x+'" y1="'+(p.y+12)+'" x2="'+q.x+'" y2="'+(q.y-12)+'" stroke="'+(c||"#1d2433")+'" stroke-width="1.5"/>';
+    if(lab)s+='<text x="'+((p.x+q.x)/2+(q.x<p.x?-9:9))+'" y="'+((p.y+q.y)/2)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#d64933">'+lab+'</text>';});
+  nodes.forEach(n=>{const f=col[n.cls||"n"]||col.n;
+    if(n.shape==="rect")s+='<rect x="'+(n.x-15)+'" y="'+(n.y-12)+'" width="30" height="24" rx="2" fill="'+f+'" stroke="#1d2433" stroke-width="1.3"/>';
+    else if(n.shape==="circle")s+='<circle cx="'+n.x+'" cy="'+n.y+'" r="13" fill="'+f+'" stroke="#1d2433" stroke-width="1.3"/>';
+    else s+='<ellipse cx="'+n.x+'" cy="'+n.y+'" rx="'+Math.max(18,8+String(n.label).length*5)+'" ry="12" fill="'+f+'" stroke="#1d2433" stroke-width="1.3"/>';
+    s+='<text x="'+n.x+'" y="'+(n.y+4.5)+'" text-anchor="middle" font-size="'+(String(n.label).length>3?10:13)+'" font-weight="600" fill="#1d2433">'+esc(n.label)+'</text>';
+    if(n.tag)s+='<text x="'+n.x+'" y="'+(n.y-17)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#d64933">'+n.tag+'</text>';
+    if(n.sub)s+='<text x="'+n.x+'" y="'+(n.y+27)+'" text-anchor="middle" font-size="10" fill="#8a93a6">'+n.sub+'</text>';});
+  return s+'</svg></div>';
+}
+/* binary tree {v,l,r} → positions by inorder index */
+function binLayout(t,gap,dy){const nodes=[],edges=[];let k=0;let maxd=0;
+  (function walk(n,d,par){if(!n)return;walk(n.l,d+1,n);n.x=30+k*gap;n.y=26+d*dy;n.d=d;k++;maxd=Math.max(maxd,d);walk(n.r,d+1,n);})(t,0,null);
+  (function list(n){if(!n)return;nodes.push(n);if(n.l){edges.push([n.id,n.l.id]);list(n.l);}if(n.r){edges.push([n.id,n.r.id]);list(n.r);}})(t);
+  return {nodes,edges,w:Math.max(200,60+(k-1)*gap),h:52+maxd*dy};}
+let _tid=0;const B=(v,l,r)=>({id:"n"+(_tid++),label:v,v,l:l||null,r:r||null});
+
+/* 1. parenthetical listing → general tree, its terms, and (mode bin) the binary-tree form */
+function gtree(el){
+  const bin=el.dataset.mode==="bin";
+  frame(el,bin?"General tree → binary tree":"Parenthetical listing → tree",bin?"Type a general tree in parenthetical notation. The binary form takes each node's leftmost child as its left subtree and its next sibling as its right subtree.":"Type a tree in parenthetical notation (Algorithm 7-1's format). The page draws it and lists every term of slides 7 to 11.");
+  const ctl=$("div","labrow");const inp=txt("A (B (C D) E F (G H I))","20em");inp.setAttribute("aria-label","parenthetical listing");
+  const ex=["A (B (C D) E F (G H I))","Computer (Case CPU (Controller ALU ROM) Disk CD)","A (B (D E (H)) C (F G))","R (S T (U V W) X)"];
+  const sel=$("select","labin");ex.forEach(e=>{const o=$("option",null,e);o.value=e;sel.appendChild(o);});sel.setAttribute("aria-label","examples");
+  const bD=$("button","btn primary","Draw");bD.type="button";ctl.append($("label","small","tree"),inp,sel,bD);el.appendChild(ctl);
+  const view=$("div");el.appendChild(view);const log=$("div","lablog");el.appendChild(log);
+  function parse(s){const tk=s.replace(/\(/g," ( ").replace(/\)/g," ) ").trim().split(/\s+/).filter(Boolean);let i=0;
+    function node(){const t=tk[i++];if(!t||t==="("||t===")")throw "a name is expected where "+(t||"the end")+" is";const n={label:t,kids:[]};
+      if(tk[i]==="("){i++;while(tk[i]!==")"){if(i>=tk.length)throw "a \")\" is missing";n.kids.push(node());}i++;if(!n.kids.length)throw "\"( )\" with nothing inside after "+t;}return n;}
+    const r=node();if(i<tk.length)throw "there is more than one root (\""+tk[i]+"\" is left over); put every node under one root";return r;}
+  function draw(){let r;try{r=parse(inp.value);}catch(e){view.innerHTML="";log.innerHTML='<span class="bad">Can\'t read this: '+esc(e)+'.</span>';return;}
+    let id=0,leafX=0;const nodes=[],edges=[],all=[];let H=0;
+    (function lay(n,d,p){n.id="g"+(id++);n.d=d;n.p=p;H=Math.max(H,d+1);all.push(n);
+      if(!n.kids.length){n.x=40+leafX*70;leafX++;}else{n.kids.forEach(k=>lay(k,d+1,n));n.x=(n.kids[0].x+n.kids[n.kids.length-1].x)/2;}n.y=26+d*62;})(r,0,null);
+    all.forEach(n=>{nodes.push({id:n.id,label:n.label,x:n.x,y:n.y,cls:!n.kids.length?"hit":"n"});n.kids.forEach(k=>edges.push([n.id,k.id]));});
+    let html=treeSvg(nodes,edges,Math.max(240,leafX*70+10),H*62+12);
+    if(bin){let bid=0;const map=new Map();
+      const conv=n=>{if(!n)return null;const b={id:"b"+(bid++),label:n.label};map.set(n,b);return b;};
+      (function link(n){const b=map.get(n)||conv(n);if(n.kids.length){b.l=conv(n.kids[0]);link(n.kids[0]);}
+        const sib=n.p?n.p.kids[n.p.kids.indexOf(n)+1]:null;if(sib){b.r=conv(sib);link(sib);}})(r);
+      const t=map.get(r);const L=binLayout(t,48,52);L.edges=L.edges.map(([a,b])=>{const nb=L.nodes.find(x=>x.id===b);const na=L.nodes.find(x=>x.id===a);return [a,b,na.l===nb?"L":"R",na.l===nb?"#1d2433":"#d64933"];});
+      html+='<p class="small">Binary form (black L = leftmost child, red R = next sibling):</p>'+treeSvg(L.nodes,L.edges,L.w,L.h);}
+    view.innerHTML=html;
+    const leaves=all.filter(n=>!n.kids.length).map(n=>n.label),inner=all.filter(n=>n.p&&n.kids.length).map(n=>n.label),par=all.filter(n=>n.kids.length).map(n=>n.label);
+    const sibs=all.filter(n=>n.kids.length>1).map(n=>"{"+n.kids.map(k=>k.label).join(", ")+"}");
+    const deg=all.map(n=>n.label+" "+((n.p?1:0)+n.kids.length)).join(", ");
+    const paren=(function pr(n){return n.label+(n.kids.length?" ("+n.kids.map(pr).join(" ")+")":"");})(r);
+    log.innerHTML="Root <b>"+esc(r.label)+"</b> (indegree 0). Leaves: <b>"+esc(leaves.join(", "))+"</b>. Internal nodes: <b>"+esc(inner.join(", ")||"none")+"</b>. Parents: "+esc(par.join(", ")||"none")+". Siblings: "+esc(sibs.join(", ")||"none")+
+      ".<br>Degree of each node: "+esc(deg)+".<br>Height = deepest level "+(H-1)+" + 1 = <b>"+H+"</b>. Parenthetical: <span class=\"mono\">"+esc(paren)+"</span>"+(bin?"<br>The binary root has no right subtree: the root has no siblings.":"");}
+  bD.onclick=draw;inp.addEventListener("change",draw);sel.onchange=()=>{inp.value=sel.value;draw();};
+  if(bin){inp.value=ex[0];}draw();
+}
+
+/* 2. heights and node counts */
+function hcalc(el){
+  frame(el,"Height and number of nodes","Change N or H. The tree drawings show the tallest and the shortest binary tree for N nodes.");
+  const ctl=$("div","labrow");const n=$("input","labin");n.type="number";n.min=1;n.max=31;n.value=7;n.style.width="5em";n.setAttribute("aria-label","N");
+  const h=$("input","labin");h.type="number";h.min=1;h.max=6;h.value=3;h.style.width="5em";h.setAttribute("aria-label","H");
+  ctl.append($("label","small","N nodes"),n,$("label","small","height H"),h);el.appendChild(ctl);
+  const view=$("div");el.appendChild(view);const log=$("div","lablog");el.appendChild(log);
+  function draw(){const N=Math.max(1,Math.min(31,+n.value||1)),Hh=Math.max(1,Math.min(6,+h.value||1));
+    const hmin=Math.floor(Math.log2(N))+1;
+    // shortest: nearly complete tree with N nodes (array order)
+    const nodes=[],edges=[];const cols=Math.pow(2,hmin-1),W=Math.max(260,cols*34);
+    for(let i=0;i<N;i++){const d=Math.floor(Math.log2(i+1)),pos=i+1-Math.pow(2,d),cnt=Math.pow(2,d);nodes.push({id:"h"+i,label:String(i+1),x:Math.round((pos+.5)*W/cnt),y:22+d*44,cls:d===hmin-1?"hit":"n",shape:"circle"});if(i)edges.push(["h"+Math.floor((i-1)/2),"h"+i]);}
+    const tall=[],te=[];const M=Math.min(N,8);for(let i=0;i<M;i++){tall.push({id:"t"+i,label:i===M-1&&N>8?"…":String(i+1),x:24+i*26,y:22+i*26,shape:"circle"});if(i)te.push(["t"+(i-1),"t"+i]);}
+    view.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start"><div><p class="small">Shortest (nearly complete), height '+hmin+'</p>'+treeSvg(nodes,edges,W,hmin*44+10)+'</div><div><p class="small">Tallest (one direction), height '+N+'</p>'+treeSvg(tall,te,60+M*26,40+M*26)+'</div></div>';
+    log.innerHTML="N = "+N+": H<sub>max</sub> = N = <b>"+N+"</b>; H<sub>min</sub> = ⌊log<sub>2</sub>"+N+"⌋ + 1 = ⌊"+(Math.log2(N)).toFixed(2)+"⌋ + 1 = <b>"+hmin+"</b>.<br>H = "+Hh+": N<sub>min</sub> = H = <b>"+Hh+"</b>; N<sub>max</sub> = 2<sup>"+Hh+"</sup> − 1 = <b>"+(Math.pow(2,Hh)-1)+"</b>"+(N===Math.pow(2,hmin)-1?". With N = "+N+" the shortest tree is complete (last level full).":".");}
+  n.oninput=draw;h.oninput=draw;draw();
+}
+
+/* 3. the four traversals, one node at a time */
+function travlab(el){
+  frame(el,"Binary tree traversals","Pick a tree and an order, then press Next: the node being processed turns yellow, finished nodes green. Depth-first shows the recursion stack; breadth-first shows the queue.");
+  const trees={"Figure 7-9":()=>B("A",B("B",B("C"),B("D")),B("E",null,B("F"))),
+    "Figure 7-15 (expression)":()=>B("+",B("*",B("a"),B("+",B("b"),B("c"))),B("d")),
+    "Nine nodes":()=>B("A",B("B",B("D",B("H")),B("E")),B("C",B("F",null,B("I")),B("G"))),
+    "Left chain (Figure 7-6 h)":()=>B("A",B("B",B("C")))};
+  const ctl=$("div","labrow");const ts=$("select","labin");Object.keys(trees).forEach(k=>{const o=$("option",null,k);o.value=k;ts.appendChild(o);});ts.setAttribute("aria-label","tree");
+  const os=$("select","labin");[["pre","Preorder (NLR)"],["in","Inorder (LNR)"],["post","Postorder (LRN)"],["bfs","Breadth-first"]].forEach(([v,t])=>{const o=$("option",null,t);o.value=v;os.appendChild(o);});os.setAttribute("aria-label","order");
+  const bN=$("button","btn primary","Next"),bA=$("button","btn","Run all"),bR=$("button","btn","Reset");[bN,bA,bR].forEach(b=>b.type="button");
+  ctl.append(ts,os,bN,bA,bR);el.appendChild(ctl);const view=$("div");el.appendChild(view);const log=$("div","lablog");el.appendChild(log);
+  let T,L,steps,k;
+  function plan(){_tid=0;T=trees[ts.value]();L=binLayout(T,52,56);steps=[];const o=os.value;
+    if(o==="bfs"){const q=[];let p=T;while(p){const st={node:p};const add=[];if(p.l){q.push(p.l);add.push(p.l.label);}if(p.r){q.push(p.r);add.push(p.r.label);}
+        st.note="process "+p.label+(add.length?"; enqueue "+add.join(", "):"; no children to enqueue");p=q.length?q.shift():null;st.box="queue (front → rear): "+(([p].concat(q)).filter(Boolean).map(x=>x.label).join(" ")||"empty")+(p?"; dequeue → "+p.label:"; empty → pointer = null, stop");steps.push(st);}}
+    else{const stack=[];(function go(n){if(!n)return;stack.push(n.label);
+        if(o==="pre")steps.push({node:n,stack:stack.slice(),note:"process "+n.label+" before its subtrees"});
+        go(n.l);if(o==="in")steps.push({node:n,stack:stack.slice(),note:"left subtree of "+n.label+" done → process "+n.label});
+        go(n.r);if(o==="post")steps.push({node:n,stack:stack.slice(),note:"both subtrees of "+n.label+" done → process "+n.label});stack.pop();})(T);}
+    k=0;render();}
+  function render(){const done=new Set(steps.slice(0,k).map(s=>s.node.id)),cur=k?steps[k-1].node.id:null;
+    const order={};steps.slice(0,k).forEach((s,i)=>order[s.node.id]=i+1);
+    const nodes=L.nodes.map(n=>({id:n.id,label:n.label,x:n.x,y:n.y,cls:n.id===cur?"cur":done.has(n.id)?"hit":"n",tag:order[n.id]||""}));
+    view.innerHTML=treeSvg(nodes,L.edges,L.w,L.h+6);
+    const out=steps.slice(0,k).map(s=>s.node.label).join(" ");
+    if(!k){log.innerHTML="Press Next. Output: (none yet)";return;}
+    const s=steps[k-1];
+    log.innerHTML="Step "+k+" of "+steps.length+": "+esc(s.note)+"."+(s.stack?"<br>Recursion stack (root → current): <span class=\"mono\">"+esc(s.stack.join(" → "))+"</span>":"<br>"+esc(s.box))+"<br>Output: <b class=\"mono\">"+esc(out)+"</b>"+(k===steps.length?" (done)":"");}
+  bN.onclick=()=>{if(k<steps.length){k++;render();}};bA.onclick=()=>{k=steps.length;render();};bR.onclick=()=>{k=0;render();};
+  ts.onchange=plan;os.onchange=plan;plan();
+}
+
+/* 4. infix → expression tree → infix / postfix / prefix */
+function exprlab(el){
+  frame(el,"Expression tree","Type an infix expression with letters or digits, + − * / and parentheses. The page builds the tree (operators in circles, operands in squares) and prints it with Algorithms 7-6, 7-7 and 7-8.");
+  const ctl=$("div","labrow");const inp=txt("a*(b+c)+d","14em");inp.setAttribute("aria-label","infix");
+  const ex=["a*(b+c)+d","(a+b)*(c-d)","a-b-c","a/(b*c)-d+e","2*(4+6)"];const sel=$("select","labin");ex.forEach(e=>{const o=$("option",null,e);o.value=e;sel.appendChild(o);});sel.setAttribute("aria-label","examples");
+  const bD=$("button","btn primary","Build");bD.type="button";ctl.append($("label","small","infix"),inp,sel,bD);el.appendChild(ctl);
+  const view=$("div");el.appendChild(view);const log=$("div","lablog");el.appendChild(log);
+  const PR={"+":1,"-":1,"*":2,"/":2};
+  function build(){const f=inp.value.replace(/\s+/g,"").replace(/−/g,"-");_tid=0;
+    if(!/^[A-Za-z0-9+\-*/()]+$/.test(f)){view.innerHTML="";log.innerHTML='<span class="bad">Use single letters or digits, + - * / and parentheses.</span>';return;}
+    const ops=[],vals=[];const red=()=>{const o=ops.pop(),r=vals.pop(),l=vals.pop();if(!l||!r)throw "an operator is missing an operand";vals.push(B(o,l,r));};
+    try{let want=true;for(const t of f){if(/[A-Za-z0-9]/.test(t)){if(!want)throw "two operands in a row";vals.push(B(t));want=false;}
+        else if(t==="("){ops.push(t);}else if(t===")"){while(ops.length&&ops[ops.length-1]!=="(")red();if(!ops.length)throw "\")\" without \"(\"";ops.pop();}
+        else{if(want)throw "an operator is missing its left operand";while(ops.length&&ops[ops.length-1]!=="("&&PR[ops[ops.length-1]]>=PR[t])red();ops.push(t);want=true;}}
+      while(ops.length){if(ops[ops.length-1]==="(")throw "a \"(\" is never closed";red();}if(vals.length!==1)throw "the expression is incomplete";}
+    catch(e){view.innerHTML="";log.innerHTML='<span class="bad">Can\'t build this: '+esc(e)+'.</span>';return;}
+    const T=vals[0];const L=binLayout(T,44,52);const isOp=n=>!!PR[n.v];
+    view.innerHTML=treeSvg(L.nodes.map(n=>({id:n.id,label:n.label,x:n.x,y:n.y,shape:isOp(n)?"circle":"rect",cls:isOp(n)?"op":"leaf"})),L.edges,L.w,L.h+4);
+    const inf=n=>isOp(n)?"("+inf(n.l)+" "+n.v+" "+inf(n.r)+")":n.v,post=n=>isOp(n)?post(n.l)+" "+post(n.r)+" "+n.v:n.v,pre=n=>isOp(n)?n.v+" "+pre(n.l)+" "+pre(n.r):n.v;
+    let val="";if(/^[0-9+\-*/()]+$/.test(f)){const ev=n=>isOp(n)?({"+":(a,b)=>a+b,"-":(a,b)=>a-b,"*":(a,b)=>a*b,"/":(a,b)=>a/b})[n.v](ev(n.l),ev(n.r)):+n.v;val="<br>Value: <b>"+(Math.round(ev(T)*1000)/1000)+"</b>";}
+    log.innerHTML="Infix (inorder, Algorithm 7-6): <b class=\"mono\">"+esc(inf(T))+"</b><br>Postfix (postorder, 7-7): <b class=\"mono\">"+esc(post(T))+"</b><br>Prefix (preorder, 7-8): <b class=\"mono\">"+esc(pre(T))+"</b>"+val+
+      "<br>Operators of equal priority group from the left: a-b-c is (a-b)-c, so the first − is lower in the tree.";}
+  bD.onclick=build;inp.addEventListener("change",build);sel.onchange=()=>{inp.value=sel.value;build();};build();
+}
+
+/* 5. Huffman tree, one merge at a time */
+function hufflab(el){
+  frame(el,"Build a Huffman tree","Type characters with weights (default: Table 7-2). Next joins the two smallest weights; at the end every character gets its code (left 0, right 1) and the total length is compared with fixed-length codes.");
+  const ctl=$("div","labrow");const inp=txt("E15 T12 A10 O8 R7 N6 S5 U5 I4 D4 M3 C3 G2 K2","26em");inp.setAttribute("aria-label","weights");
+  const bN=$("button","btn primary","Next merge"),bA=$("button","btn","Run all"),bR=$("button","btn","Reset");[bN,bA,bR].forEach(b=>b.type="button");
+  ctl.append($("label","small","weights"),inp,bN,bA,bR);el.appendChild(ctl);const view=$("div");el.appendChild(view);const log=$("div","lablog");el.appendChild(log);
+  let forest,seq,total,chars;
+  function reset(){const m=[...inp.value.matchAll(/([A-Za-z])\s*[=:]?\s*(\d+)/g)];
+    if(m.length<2){view.innerHTML="";log.innerHTML='<span class="bad">Type at least two characters with weights, like E15 T12 A10.</span>';forest=null;return;}
+    seq=0;chars=m.map(x=>({c:x[1].toUpperCase(),w:+x[2]}));forest=chars.map(x=>({ch:x.c,w:x.w,seq:seq++,l:null,r:null}));total=chars.reduce((a,b)=>a+b.w,0);
+    forest.sort((a,b)=>b.w-a.w||a.seq-b.seq);render("Step 1: the characters in a row, highest weight first. Press Next merge.");}
+  function merge(){if(!forest||forest.length<2)return false;
+    const srt=forest.slice().sort((a,b)=>a.w-b.w||b.seq-a.seq);const a=srt[0],b=srt[1];
+    const ia=forest.indexOf(a),ib=forest.indexOf(b);const L=ia<ib?a:b,R=ia<ib?b:a;
+    const n={ch:null,w:a.w+b.w,seq:seq++,l:L,r:R};forest.splice(Math.min(ia,ib),1,n);forest.splice(forest.indexOf(ia<ib?b:a),1);
+    render("Join the two smallest: "+lab(a)+" ("+a.w+") + "+lab(b)+" ("+b.w+") = <b>"+n.w+"</b>."+(forest.length===1?" One tree is left: done.":""));return true;}
+  const lab=n=>n.ch||"["+leaves(n).join("")+"]";const leaves=n=>n.ch?[n.ch]:leaves(n.l).concat(leaves(n.r));
+  function render(msg){let x=0;const nodes=[],edges=[];let id=0;let H=1;
+    function lay(n,d){n.id="h"+(id++);H=Math.max(H,d+1);if(n.ch){n.x=24+x*40;x++;}else{lay(n.l,d+1);lay(n.r,d+1);n.x=(n.l.x+n.r.x)/2;edges.push([n.id,n.l.id,forest.length===1?"0":""],[n.id,n.r.id,forest.length===1?"1":""]);}n.d=d;}
+    forest.forEach(t=>lay(t,0));const all=[];const coll=n=>{all.push(n);if(!n.ch){coll(n.l);coll(n.r);}};forest.forEach(coll);
+    // leaves sit on the bottom row like the slides; internal nodes by depth from their own root
+    const depth=n=>n.ch?0:1+Math.max(depth(n.l),depth(n.r));const maxD=Math.max(...forest.map(depth));
+    const yOf=n=>{return 20+(maxD-depth(n))*44;};
+    all.forEach(n=>nodes.push({id:n.id,label:n.ch||String(n.w),x:n.x,y:yOf(n),shape:"circle",cls:n.ch?"op":"hf",sub:n.ch?String(n.w):""}));
+    view.innerHTML=treeSvg(nodes,edges,Math.max(200,x*40+10),maxD*44+62);
+    let extra="";if(forest.length===1){const codes={};(function go(n,c){if(n.ch){codes[n.ch]=c||"0";return;}go(n.l,c+"0");go(n.r,c+"1");})(forest[0],"");
+      let bits=0;chars.forEach(x=>bits+=x.w*codes[x.c].length);const fixed=Math.max(1,Math.ceil(Math.log2(chars.length)));
+      extra="<br>Codes: <span class=\"mono\">"+chars.map(x=>x.c+"="+codes[x.c]).join("  ")+"</span><br>Total = Σ weight × length = <b>"+bits+"</b> bits for "+total+" characters ("+(bits/total).toFixed(2)+" per character). Fixed-length "+fixed+"-bit code: "+(fixed*total)+" bits; ASCII 7-bit: "+(7*total)+" bits."+
+        "<br>This page always joins the two smallest weights; the slides' tree takes a few joins in another order, so some codes differ, but both totals are the same minimum (309 bits for Table 7-2).";}
+    log.innerHTML=msg+extra+"<br>Root weight = total weight = "+total+".";}
+  bN.onclick=()=>merge();bA.onclick=()=>{while(merge());};bR.onclick=reset;inp.addEventListener("change",reset);reset();
+}
+
+const LABS={stackops,postfix,queueops,qsim,qcat,gtree,hcalc,travlab,exprlab,hufflab,bigo,bsearch,bsfig,hash,llist,loops,matmul,seqvar,hashm,hash26,quad,getnext,append,circ,dbl,multi};
 document.querySelectorAll("[data-lab]").forEach(el=>{try{LABS[el.dataset.lab](el);}catch(e){el.textContent="Interactive figure failed to load: "+e.message;}});
 })();
 
@@ -1171,11 +1340,12 @@ if(window.EZgenw){
   EZgenw.attach({course:"Data and File Structures",subject:"data-structures",s:"dsf",pct:true,get:()=>S,save:()=>save(),blocks:[
     blk("ch3w","ch3",["ch3"],document.querySelector('[data-exam="ch3w"]'),false),
     blk("ch4w","ch4",["ch4"],document.querySelector('[data-exam="ch4w"]'),false),
-    blk("ch5w","ch5",["ch5"],document.querySelector('[data-exam="ch5w"]'),false)
+    blk("ch5w","ch5",["ch5"],document.querySelector('[data-exam="ch5w"]'),false),
+    blk("ch7w","ch7",["ch7"],document.querySelector('[data-exam="ch7w"]'),false)
   ].filter(b=>b.box)});
 /* Ch1–Ch3 written questions: show the percent labels from the page (F1 · 2%, Q1 · 5% …) on every question, answered or not.
    Only the label text changes; the stored questions and answers are left as they are. */
-["ch3w","ch4w","ch5w"].forEach(key=>{
+["ch3w","ch4w","ch5w","ch7w"].forEach(key=>{
   const box=document.querySelector('[data-exam="'+key+'"]');if(!box)return;
   const fix=()=>{box.querySelectorAll(".exq").forEach(q=>{
     const src=q.querySelector(":scope > .pts"),t=q.querySelector(".qtext .pts");

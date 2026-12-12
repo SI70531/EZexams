@@ -12,9 +12,9 @@
     "operating-systems/midterm":"2026-10-29",
     "data-structures/midterm":"2026-11-06",
     "economics/midterm":"2026-11-09",
-    "operating-systems/final":"TBA",
-    "data-structures/final":"TBA",
-    "economics/final":"TBA",
+    "operating-systems/final":"2026-12-24",
+    "data-structures/final":"2026-12-18",
+    "economics/final":"2026-12-21",
     "statistics/final":"2026-12-16",
   };
   /* "TBA" = the date is not set yet: shown as TBA, sorted after every dated exam, never counted as over */

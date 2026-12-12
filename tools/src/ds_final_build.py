@@ -15,6 +15,7 @@ CHAPTERS = [
     ("ch3", "Ch3 Lists (3-4+)", "Ch3 Linked Lists, 3-4 to 3-6", "From slide 68: the build-list program (menu, addNode, removeNode, printList), testing, append lists, array of lists, circularly, doubly and multilinked lists."),
     ("ch4", "Ch4 Stacks", "Ch4 Stacks", "Push, pop and stack top; the linked-list stack and its eight algorithms; reversing, parsing, infix to postfix, postfix evaluation, backtracking; array implementation."),
     ("ch5", "Ch5 Queues", "Ch5 Queues", "Enqueue, dequeue, queue front and rear; the linked-list queue and its eight algorithms; queuing theory; the taffy-store simulation and categorizing data."),
+    ("ch7", "Ch7 Trees", "Ch7 Introduction to Trees", "Degree, root, leaf, level, height, subtree; binary trees, height formulas and balance; preorder, inorder, postorder and breadth-first; expression trees; general trees; Huffman code."),
 ]
 IDS = [c[0] for c in CHAPTERS]
 src = open(MID + "/index.html", encoding="utf-8").read()
@@ -34,7 +35,7 @@ for c in IDS:
 # ---------- head ----------
 hi = lines.index('<section role="tabpanel" class="view" id="home">')
 head = "\n".join(lines[:hi])
-desc = "資料與檔案結構期末考衝刺：Gilberg & Forouzan Ch4 Stacks 講義、互動圖、選擇題與手寫題練習（範圍與日期未定，之後再加章節與考古題）。"
+desc = "資料與檔案結構期末考衝刺：Gilberg & Forouzan Ch3（3-4 起）、Ch4 堆疊、Ch5 佇列、Ch7 樹（Ch6 不考）講義、互動圖、選擇題與手寫題練習。"
 head = head.replace("資料結構期中衝刺｜EZexams", "資料結構期末衝刺｜EZexams")
 head = re.sub(r'(<meta (?:name|property)="(?:og:)?description" content=")[^"]*"', lambda mm: mm.group(1) + desc + '"', head)
 head = head.replace("data-structures/midterm/", "data-structures/final/")
@@ -43,10 +44,10 @@ head = re.sub(r'<script src="../../assets/ezplan.js[^"]*" defer></script>\n', ""
 cards = "\n".join('  <div class="c"><b>%s</b>%s<br><button class="btn" data-go="%s">%s</button></div>' % (t, d, i, i.capitalize()) for i, _, t, d in CHAPTERS)
 home = """<section role="tabpanel" class="view" id="home">
   <div class="vhead"><div class="pcb" data-pcb="home" role="img"></div><p class="vmeta">Final: <span data-examdate>TBA</span></p><h1>Data &amp; File Structures final prep</h1>
-  <p>Gilberg &amp; Forouzan, Data Structures: A Pseudocode Approach (Prof. Su Kun-Liang's slides). The exam scope and date are not set yet; for now the page covers the chapters below. More chapters and past exams will be added when they are available.</p></div>
+  <p>Gilberg &amp; Forouzan, Data Structures: A Pseudocode Approach (Prof. Su Kun-Liang's slides). The exam covers the chapters below: Ch3 from 3-4, Ch4, Ch5 and Ch7. <b>Ch6 is not on the exam.</b></p></div>
   <div class="countdown" id="countdown"></div>
   <div class="next" id="nextStep"></div>
-  <h3>Chapters so far</h3>
+  <h3>Exam scope</h3>
   <div class="scope">
 %s
   </div>
@@ -115,7 +116,7 @@ rep("return {state:\"running\",done:c,n:3};", "return {state:\"running\",done:c,
 sub(r'if\(window\.EZGEN\)EZGEN\.attach\(\{course:"Data Structures",s:"ds",ai:\[.*?\],fixed:\[.*?\],scope:\{.*?\},mock:\[.*?\],batch:\[.*?\],',
     'if(window.EZGEN)EZGEN.attach({course:"Data Structures",s:"dsf",ai:[' + Q(IDS) + '],')
 rep("Data and File Structures midterm exam (Gilberg & Forouzan, Data Structures: A Pseudocode Approach; chapters: introduction/pseudocode/ADT/Big-O, searching and hashing, linked lists).",
-    "Data and File Structures final exam (Gilberg & Forouzan, Data Structures: A Pseudocode Approach; chapters: linked lists (processing a list, append, array of lists, circular, doubly and multilinked lists) stacks and queues (queue algorithms, queuing theory, queue simulation, categorizing data)).")
+    "Data and File Structures final exam (Gilberg & Forouzan, Data Structures: A Pseudocode Approach; chapters: linked lists (processing a list, append, array of lists, circular, doubly and multilinked lists) stacks and queues (queue algorithms, queuing theory, queue simulation, categorizing data), introduction to trees (tree terms, binary trees, traversals, expression trees, general trees, Huffman code); chapter 6 is not on the exam).")
 rep("const days=Math.round((EXAM_DAY-today)/86400000);", "if(!EXAM_DAY){cd.innerHTML=EXAM_TAG+'<b>TBA</b><span>Exam date not announced yet</span>';}\n  const days=EXAM_DAY?Math.round((EXAM_DAY-today)/86400000):null;")
 rep("cd.innerHTML=days>0?", "if(EXAM_DAY)cd.innerHTML=days>0?")
 sub(r'\[\["ch1","Ch1 chapter exercises"\],\["ch2","Ch2 chapter exercises"\],\["ch3","Ch3 chapter exercises"\]\]',
@@ -129,6 +130,6 @@ sub(r'EZgenw\.attach\(\{course:"Data and File Structures",subject:"data-structur
 rep('["ch1w","ch2w","ch3w"].forEach(key=>{', "[" + Q([c + "w" for c in IDS]) + "].forEach(key=>{")
 # interactive figures
 labs = open(os.path.join(HERE, "ds_labs.js"), encoding="utf-8").read()
-rep("const LABS={", labs + "\nconst LABS={stackops,postfix,queueops,qsim,qcat,")
+rep("const LABS={", labs + "\nconst LABS={stackops,postfix,queueops,qsim,qcat,gtree,hcalc,travlab,exprlab,hufflab,")
 open(OUT + "/app.js", "w", encoding="utf-8").write(a)
 print("ok", len(page), len(a))

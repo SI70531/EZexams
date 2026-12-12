@@ -416,16 +416,16 @@ function llist(el){
   const clone=o=>JSON.parse(JSON.stringify(o));
   const SEARCH=["pPre = null","pLoc = list.head","loop (pLoc not null AND target > pLoc->data.key)","   pPre = pLoc","   pLoc = pLoc->link","end loop","found = (pLoc not null AND target equal pLoc->data.key)"];
   function searchSteps(s,t,acc){
-    s.pPre=null;acc.push([clone(s),0,"pPre = null"]);
-    s.pLoc=s.head;acc.push([clone(s),1,"pLoc 指向第一個節點"+(s.head?"（"+s.nodes[s.head].v+"）":"(list is empty)")]);
+    s.pPre=null;acc.push([clone(s),0,"pPre = null：pPre 記「目前節點的前一個」。一開始還沒走過任何節點，前一個不存在，所以是 null。"]);
+    s.pLoc=s.head;acc.push([clone(s),1,"pLoc = list.head："+(s.head?"從第一個節點 "+s.nodes[s.head].v+" 開始找 "+t+"。":"串列是空的，head 是 null，所以 pLoc 也是 null，迴圈一次都不會跑。")]);
     while(s.pLoc!==null&&t>s.nodes[s.pLoc].v){
-      acc.push([clone(s),2,t+" > "+s.nodes[s.pLoc].v+"，繼續往後"]);
-      s.pPre=s.pLoc;acc.push([clone(s),3,"pPre 移到 "+s.nodes[s.pPre].v]);
-      s.pLoc=s.nodes[s.pLoc].link;acc.push([clone(s),4,"pLoc 移到 "+(s.pLoc?s.nodes[s.pLoc].v:"null")]);
+      acc.push([clone(s),2,"檢查迴圈條件：pLoc 不是 null，而且 "+t+" > "+s.nodes[s.pLoc].v+"。串列由小到大排，比 "+t+" 小的節點都要跳過，"+t+" 只可能在更後面 → 繼續找。"]);
+      s.pPre=s.pLoc;acc.push([clone(s),3,"pPre = pLoc：pLoc 要往後走之前，先讓 pPre 記住目前這個節點 "+s.nodes[s.pPre].v+"。插入或刪除時要改的就是前一個節點的 link，所以一定要留著它。"]);
+      s.pLoc=s.nodes[s.pLoc].link;acc.push([clone(s),4,"pLoc = pLoc->link：pLoc 往後移一格，"+(s.pLoc?"移到 "+s.nodes[s.pLoc].v+"。":"移到 null（已經走過最後一個節點）。")]);
     }
     const found=s.pLoc!==null&&s.nodes[s.pLoc].v===t;
-    acc.push([clone(s),2,s.pLoc===null?"pLoc 是 null，迴圈結束":t+" ≤ "+s.nodes[s.pLoc].v+"，迴圈結束"]);
-    acc.push([clone(s),6,"回傳 "+found+"。pPre = "+(s.pPre?s.nodes[s.pPre].v:"null")+"，pLoc = "+(s.pLoc?s.nodes[s.pLoc].v:"null")+caseName(s,t)]);
+    acc.push([clone(s),2,s.pLoc===null?"檢查迴圈條件：pLoc 是 null，表示整串都比 "+t+" 小、已經走到尾巴，迴圈結束。":"檢查迴圈條件："+t+" ≤ "+s.nodes[s.pLoc].v+"，不用再往後找了（後面只會更大），迴圈結束。"+t+" 若存在，就是 pLoc 這個節點；不存在的話，它該插在 pPre 和 pLoc 中間。"]);
+    acc.push([clone(s),6,"found = (pLoc 不是 null 而且 pLoc 的資料等於 "+t+")："+(found?"pLoc 指的就是 "+t+" → 回傳 true（找到了）。":"pLoc "+(s.pLoc?"指的是 "+s.nodes[s.pLoc].v+"，不等於 "+t:"是 null")+" → 回傳 false（沒找到）。")+"pPre = "+(s.pPre?s.nodes[s.pPre].v:"null")+"、pLoc = "+(s.pLoc?s.nodes[s.pLoc].v:"null")+"，插入或刪除就靠這兩個指標。"+caseName(s,t)]);
     return found;
   }
   function caseName(s,t){
@@ -440,11 +440,11 @@ function llist(el){
     if(kind==="destroy"){
       const DES=["loop (list.count not zero)","   dltPtr     = list.head","   list.head  = dltPtr->link","   list.count = list.count - 1","   recycle (dltPtr)","end loop","list.pos = null"];
       code.textContent="Algorithm destroyList\n"+DES.join("\n");
-      if(!s.count)acc.push([clone(s),0,"count 已經是 0，迴圈一次都不跑"]);
-      while(s.count>0){acc.push([clone(s),0,"count = "+s.count+"，不是 0，繼續"]);const d=s.head;s.dlt=d;acc.push([clone(s),1,"dltPtr = list.head（"+s.nodes[d].v+"）：先記住要刪的第一個節點"]);
-        s.head=s.nodes[d].link;acc.push([clone(s),2,"list.head = dltPtr->link（"+(s.head?s.nodes[s.head].v:"null")+"）"]);s.count--;acc.push([clone(s),3,"count = "+s.count]);
-        delete s.nodes[d];s.dlt=null;acc.push([clone(s),4,"recycle (dltPtr)：回收記憶體"]);}
-      acc.push([clone(s),0,"count 是 0，迴圈結束"]);acc.push([clone(s),6,"list.pos = null：metadata 回到 null list 的狀態"]);
+      if(!s.count)acc.push([clone(s),0,"檢查 count：已經是 0，串列本來就是空的，迴圈一次都不跑。"]);
+      while(s.count>0){acc.push([clone(s),0,"檢查 count："+s.count+" 不是 0，還有節點沒刪，繼續刪第一個節點。"]);const d=s.head;s.dlt=d;acc.push([clone(s),1,"dltPtr = list.head：先用 dltPtr 記住第一個節點 "+s.nodes[d].v+"。下一步 head 會改掉，不先記住就找不到它來回收了。"]);
+        s.head=s.nodes[d].link;acc.push([clone(s),2,"list.head = dltPtr->link：head 改指第二個節點（"+(s.head?s.nodes[s.head].v:"null")+"），"+s.nodes[d].v+" 就不在串列裡了。"]);s.count--;acc.push([clone(s),3,"少了一個節點，count 減 1 變成 "+s.count+"。"]);
+        delete s.nodes[d];s.dlt=null;acc.push([clone(s),4,"recycle (dltPtr)：把剛拿掉的節點的記憶體還給系統，不然會變成沒人用也收不回的記憶體（memory leak）。"]);}
+      acc.push([clone(s),0,"檢查 count：0，所有節點都刪完了，迴圈結束。"]);acc.push([clone(s),6,"list.pos = null：pos 原本可能指著某個已刪掉的節點，設成 null 避免之後用到它。metadata 回到空串列的狀態（count 0、head null）。"]);
     }
     else if(kind==="search"){code.textContent="Algorithm searchList\n"+SEARCH.join("\n");searchSteps(s,t,acc);}
     else if(kind==="insert"){
@@ -452,29 +452,29 @@ function llist(el){
       const INS=["allocate (pNew); pNew->data = dataIn","if (pPre null)","   pNew->link = list.head","   list.head = pNew","else",W?"   pPre->link = pNew        ← 順序錯了":"   pNew->link = pPre->link",W?"   pNew->link = pPre->link  ← 順序錯了":"   pPre->link = pNew","list.count = list.count + 1"];
       code.textContent="Algorithm searchList\n"+SEARCH.join("\n")+"\n\nAlgorithm insertNode\n"+INS.join("\n");
       const off=SEARCH.length;
-      if(searchSteps(s,t,acc)){acc.push([clone(s),6,t+" 已經在串列裡（duplicate），不插入。"]);}
+      if(searchSteps(s,t,acc)){acc.push([clone(s),6,"searchList 回傳 true："+t+" 已經在串列裡。串列不放重複的 key，所以不插入（duplicate）。"]);}
       else{
-        const id=++nid;s.nodes[id]={v:t,link:null,fresh:1};s.pNew=id;acc.push([clone(s),off,"配置新節點 pNew，資料 "+t]);
-        if(s.pPre===null){acc.push([clone(s),off+1,"pPre 是 null → 插在最前面"]);
-          s.nodes[id].link=s.head;acc.push([clone(s),off+2,"pNew->link = list.head（先接後面）"]);
-          s.head=id;acc.push([clone(s),off+3,"list.head = pNew（再改前面）"]);}
-        else{acc.push([clone(s),off+4,"pPre 不是 null → 插在 "+s.nodes[s.pPre].v+" 後面"]);
-          if(!W){s.nodes[id].link=s.nodes[s.pPre].link;acc.push([clone(s),off+5,"pNew->link = pPre->link（先接後面）"]);
-            s.nodes[s.pPre].link=id;acc.push([clone(s),off+6,"pPre->link = pNew（再改前面）"]);}
+        const id=++nid;s.nodes[id]={v:t,link:null,fresh:1};s.pNew=id;acc.push([clone(s),off,"沒找到 "+t+"，可以插入。allocate (pNew)：配置一個新節點，把 "+t+" 放進去。它的 link 還沒設定，還沒接進串列。"]);
+        if(s.pPre===null){acc.push([clone(s),off+1,"pPre 是 null：searchList 一個節點都沒跳過，表示 "+t+" 比第一個節點小（或串列是空的），要插在最前面，改的是 head。"]);
+          s.nodes[id].link=s.head;acc.push([clone(s),off+2,"pNew->link = list.head：先讓新節點往後接到原本的第一個節點（"+(s.nodes[id].link?s.nodes[s.nodes[id].link].v:"null")+"）。要先接後面，因為下一步 head 一改，就沒有東西記得原本的第一個節點了。"]);
+          s.head=id;acc.push([clone(s),off+3,"list.head = pNew：head 改指新節點，"+t+" 成為第一個節點，原本的節點都排在它後面。"]);}
+        else{acc.push([clone(s),off+4,"pPre 不是 null：新節點要插在 "+s.nodes[s.pPre].v+" 後面，改的是 "+s.nodes[s.pPre].v+" 的 link。"]);
+          if(!W){s.nodes[id].link=s.nodes[s.pPre].link;acc.push([clone(s),off+5,"pNew->link = pPre->link：新節點先往後接到 "+s.nodes[s.pPre].v+" 原本的下一個（"+(s.nodes[id].link?s.nodes[s.nodes[id].link].v:"null")+"）。一定要先做這步：下一步會改掉 pPre->link，先改就找不到後面的節點了。"]);
+            s.nodes[s.pPre].link=id;acc.push([clone(s),off+6,"pPre->link = pNew："+s.nodes[s.pPre].v+" 往後改指新節點。從 head 往後走已經會經過 "+t+"，插入完成。"]);}
           else{s.nodes[s.pPre].link=id;acc.push([clone(s),off+5,"先改 pPre->link = pNew：原本後面那個節點的位址已經沒人記得了"]);
             s.nodes[id].link=s.nodes[s.pPre].link;acc.push([clone(s),off+6,"pNew->link = pPre->link，但 pPre->link 現在是 pNew 自己 → 指向自己，後面的節點全部弄丟"]);}}
-        s.count++;delete s.nodes[id].fresh;acc.push([clone(s),off+7,"count = "+s.count]);
+        s.count++;delete s.nodes[id].fresh;acc.push([clone(s),off+7,"多了一個節點，count 加 1 變成 "+s.count+"。"]);
       }
     }else{
       const DEL=["if (pPre null)","   list.head = pLoc->link","else","   pPre->link = pLoc->link","list.count = list.count - 1","recycle (pLoc)"];
       code.textContent="Algorithm searchList\n"+SEARCH.join("\n")+"\n\nAlgorithm deleteNode\n"+DEL.join("\n");
       const off=SEARCH.length;
-      if(!searchSteps(s,t,acc)){acc.push([clone(s),6,t+" 不在串列裡，不能刪。"]);}
+      if(!searchSteps(s,t,acc)){acc.push([clone(s),6,"searchList 回傳 false："+t+" 不在串列裡，沒有節點可以刪。"]);}
       else{
-        if(s.pPre===null){acc.push([clone(s),off,"pPre 是 null → 刪的是第一個節點"]);s.head=s.nodes[s.pLoc].link;acc.push([clone(s),off+1,"list.head = pLoc->link"]);}
-        else{acc.push([clone(s),off+2,"pPre 不是 null"]);s.nodes[s.pPre].link=s.nodes[s.pLoc].link;acc.push([clone(s),off+3,"pPre->link = pLoc->link：前一個節點跳過 "+t]);}
-        s.count--;acc.push([clone(s),off+4,"count = "+s.count]);
-        delete s.nodes[s.pLoc];s.pLoc=null;acc.push([clone(s),off+5,"recycle (pLoc)：回收記憶體"]);
+        if(s.pPre===null){acc.push([clone(s),off,"pPre 是 null："+t+" 是第一個節點，前面沒有節點可以改，要改的是 head。"]);s.head=s.nodes[s.pLoc].link;acc.push([clone(s),off+1,"list.head = pLoc->link：head 跳過 "+t+"，直接指第二個節點（"+(s.head?s.nodes[s.head].v:"null")+"）。"]);}
+        else{acc.push([clone(s),off+2,"pPre 不是 null："+t+" 前面還有節點 "+s.nodes[s.pPre].v+"，要改的是它的 link。"]);s.nodes[s.pPre].link=s.nodes[s.pLoc].link;acc.push([clone(s),off+3,"pPre->link = pLoc->link："+s.nodes[s.pPre].v+" 改指 "+t+" 的下一個（"+(s.nodes[s.pPre].link?s.nodes[s.nodes[s.pPre].link].v:"null")+"），從前往後走就跳過 "+t+" 了。"]);}
+        s.count--;acc.push([clone(s),off+4,"少了一個節點，count 減 1 變成 "+s.count+"。"]);
+        delete s.nodes[s.pLoc];s.pLoc=null;acc.push([clone(s),off+5,"recycle (pLoc)：沒有節點再指向 "+t+" 了，把它的記憶體還給系統。"]);
       }
     }
     steps=acc;si=0;log.textContent="Press Next to start.";render(st,-1);
@@ -746,10 +746,11 @@ function append(el){
   const CODE=["1 if (list1.count zero)","  1 list1.head = list2.head","2 else","  1 pLoc = list1.head","  2 loop (pLoc->link not null)","    1 pLoc = pLoc->link","  3 end loop","  4 pLoc->link = list2.head","3 end if","4 list1.count = list1.count + list2.count"];
   let L1,L2,steps,si;
   function plan(){L1=a.value.split(/[^0-9-]+/).filter(Boolean).slice(0,8);L2=b.value.split(/[^0-9-]+/).filter(Boolean).slice(0,8);steps=[];
-    if(!L1.length){steps.push({line:0,p:null,j:0,msg:"list1.count 是 0"});steps.push({line:1,p:null,j:1,msg:"list1.head = list2.head：list1 直接共用 list2 的節點"});}
-    else{steps.push({line:3,p:0,j:0,msg:"pLoc = list1.head（"+L1[0]+"）"});for(let i=0;i<L1.length-1;i++){steps.push({line:4,p:i,j:0,msg:L1[i]+" 的 link 不是 null，繼續"});steps.push({line:5,p:i+1,j:0,msg:"pLoc 移到 "+L1[i+1]});}
-      steps.push({line:4,p:L1.length-1,j:0,msg:L1[L1.length-1]+" 的 link 是 null → pLoc 停在最後一個節點"});steps.push({line:7,p:L1.length-1,j:1,msg:"pLoc->link = list2.head：最後一個節點改指 "+(L2[0]||"null")});}
-    steps.push({line:9,p:steps[steps.length-1].p,j:1,c:1,msg:"list1.count = "+L1.length+" + "+L2.length+" = "+(L1.length+L2.length)});si=0;}
+    /* each step says what the line does, with these values, and why */
+    if(!L1.length){steps.push({line:0,p:null,j:0,msg:"先檢查 list1 是不是空的：list1.count 是 0，list1 沒有任何節點，也就沒有「最後一個節點」可以接，要走特殊情況。"});steps.push({line:1,p:null,j:1,msg:"list1.head = list2.head：list1 是空的，直接讓 list1 的 head 指到 list2 的第一個節點（"+(L2[0]||"null")+"）。兩個 head 現在指到同一串節點，不用複製。"});}
+    else{steps.push({line:3,p:0,j:0,msg:"list1 不是空的，要先找到它的最後一個節點，才能把 list2 接在後面。pLoc = list1.head：從第一個節點 "+L1[0]+" 開始找。"});for(let i=0;i<L1.length-1;i++){steps.push({line:4,p:i,j:0,msg:"檢查 pLoc 的 link："+L1[i]+" 的 link 指向 "+L1[i+1]+"，不是 null，表示 "+L1[i]+" 後面還有節點，它不是最後一個，繼續往後找。"});steps.push({line:5,p:i+1,j:0,msg:"pLoc = pLoc->link：pLoc 往後移一格，從 "+L1[i]+" 移到 "+L1[i+1]+"。"});}
+      steps.push({line:4,p:L1.length-1,j:0,msg:"檢查 pLoc 的 link："+L1[L1.length-1]+" 的 link 是 null，後面沒有節點了，所以 "+L1[L1.length-1]+" 就是最後一個節點，迴圈結束。（條件用 pLoc->link not null 而不是 pLoc not null，就是要停在最後一個節點上，不能走到 null。）"});steps.push({line:7,p:L1.length-1,j:1,msg:"pLoc->link = list2.head：把最後一個節點 "+L1[L1.length-1]+" 的 link 從 null 改成指向 list2 的第一個節點（"+(L2[0]||"null")+"）。從 list1 的 head 往後走，走完 "+L1[L1.length-1]+" 就會接著走進 list2。"});}
+    steps.push({line:9,p:steps[steps.length-1].p,j:1,c:1,msg:"更新 list1 的節點數：原本 "+L1.length+" 個，加上接進來的 list2 "+L2.length+" 個，list1.count = "+L1.length+" + "+L2.length+" = "+(L1.length+L2.length)+"。list2 自己的 head 和 count 不變，兩個串列共用 list2 的節點。"});si=0;}
   function render(st){const m={};if(st&&st.p!==null)m[st.p]="pLoc";
     let h='<div class="small">list1.count = '+(st&&st.c?L1.length+L2.length:L1.length)+"</div>";
     h+=st&&st.j?rowHTML("list1.head",L1.concat(L2),m):rowHTML("list1.head",L1,m);
@@ -768,10 +769,10 @@ function circ(el){
   const CODE=["startAddress = pLoc","loop (target not equal to pLoc->data.key","  AND pLoc->link not equal to startAddress)","   pLoc = pLoc->link","end loop","found = (target equal pLoc->data.key)"];
   let p,s0,done,n;
   function render(line,hit){const m={};m[s0]="start";m[p]=(m[p]?m[p]+" ":"")+"pLoc";view.innerHTML=rowHTML("rear->link",vals,m,{tail:"↺ 指回 5",hit:hit?p:undefined});code.innerHTML=codeBox(CODE,line);}
-  function reset(){s0=+st.value;p=s0;done=false;n=0;render(0);log.textContent="pLoc = startAddress = "+vals[s0]+"。";}
+  function reset(){s0=+st.value;p=s0;done=false;n=0;render(0);log.textContent="startAddress = pLoc：先記住起點 "+vals[s0]+"。環狀串列沒有 null 結尾，要靠這個起點判斷「已經繞完一圈」，不然會一直繞下去。";}
   bN.addEventListener("click",()=>{if(done)return;const t=+tg.value;const nx=(p+1)%vals.length;
-    if(t!==vals[p]&&nx!==s0){p=nx;n++;render(3);log.textContent="Q "+n+" 步：還沒找到，下一個也不是起點 → pLoc 移到 "+vals[p]+(p===0?"（從尾巴 95 繞回開頭了）":"");}
-    else{done=true;const f=t===vals[p];render(5,f);log.innerHTML=(f?"pLoc = "+vals[p]+" 就是 target，停。<b>found</b>":"pLoc->link 是 startAddress（"+vals[s0]+"），已經繞一圈了 → 停，<b>not found</b>")+"。一共移動 "+n+" 步。";}});
+    if(t!==vals[p]&&nx!==s0){p=nx;n++;render(3);const was=vals[(p-1+vals.length)%vals.length];log.textContent="第 "+n+" 步：檢查迴圈條件。"+was+" 不是 target "+t+"，而且 "+was+" 的 link 指向 "+vals[p]+"，不是起點 "+vals[s0]+"（還沒繞完一圈），兩個條件都成立 → 繼續：pLoc = pLoc->link，移到 "+vals[p]+"。"+(p===0?"注意：95 是最後一個節點，它的 link 指回第一個節點 5，所以 pLoc 從尾巴繞回開頭了。":"");}
+    else{done=true;const f=t===vals[p];render(5,f);log.innerHTML=(f?"檢查迴圈條件：pLoc 指的 "+vals[p]+" 就等於 target，第一個條件不成立，迴圈停下。最後一行 found = (target equal pLoc->data.key) 為 true → <b>found</b>":"檢查迴圈條件："+vals[p]+" 不是 target "+t+"，但它的 link 指向起點 "+vals[s0]+"，再往前走就會回到起點、重複檢查，所以第二個條件不成立，迴圈停下。最後一行 found 為 false → <b>not found</b>（整圈都找過了，"+t+" 不在串列裡）")+"。一共移動 "+n+" 步。";}});
   bR.addEventListener("click",reset);st.addEventListener("change",reset);tg.addEventListener("change",reset);reset();
 }
 
@@ -794,22 +795,23 @@ function dbl(el){
     if(loose.length)h+='<div class="llrow side"><span class="small">還沒接上／已刪除：</span>'+loose.map(box).join("")+"</div>";
     view.innerHTML=h;code.innerHTML=codeBox(cur||INS,line);}
   function plan(kind){const t=parseInt(v.value);if(isNaN(t)){log.textContent="Please enter a number first.";return;}const s=clone(S);s.ptr={};const A=[];const P=(l,m)=>A.push([clone(s),l,m]);
-    if(kind==="ins"){cur=INS;P(0,"記憶體沒滿");const o=order(s);let pre=null,suc=null;for(const id of o){if(s.n[id].v<t)pre=id;else{suc=id;break;}}
-      s.ptr={pPre:pre,pSucc:suc};P(1,"searchList：pPre = "+name(s,pre)+"，pSucc = "+name(s,suc));
-      if(suc!=null&&s.n[suc].v===t){P(17,t+" 已經存在 → return 2（duplicate）");}
-      else{const id=++nid;s.n[id]={v:t,b:null,f:null};s.ptr.pNew=id;P(3,"配置 pNew，資料 "+t);
-        if(pre==null){P(4,"pPre 是 null → 插在最前面（或空串列）");s.n[id].b=null;P(5,"pNew->back = null");s.n[id].f=s.head;P(6,"pNew->fore = list.head（"+name(s,s.head)+"）");s.head=id;P(7,"list.head = pNew");}
-        else{P(8,"pPre 不是 null → 插在 "+s.n[pre].v+" 後面");s.n[id].f=s.n[pre].f;P(9,"pNew->fore = pPre->fore（"+name(s,s.n[pre].f)+"）");s.n[id].b=pre;P(10,"pNew->back = pPre（"+s.n[pre].v+"）");s.n[pre].f=id;P(11,"pPre->fore = pNew（修正：原本的 4.9 搬到這裡）");}
-        if(suc==null){P(12,"pSucc 是 null → 插在最後（修正：測 pSucc，不是 pPre->fore）");s.rear=id;P(13,"list.rear = pNew");}
-        else{P(14,"pSucc 不是 null → 插在中間");s.n[suc].b=id;P(15,"pSucc->back = pNew");}
-        s.count++;P(16,"count = "+s.count+"，return 1");}
+    /* each step says what the line does, with this list's values, and why it is needed */
+    if(kind==="ins"){cur=INS;P(0,"先確認還配置得到新節點。記憶體滿了就沒辦法插入，直接回傳 0（overflow）。這裡沒滿，往下走。");const o=order(s);let pre=null,suc=null;for(const id of o){if(s.n[id].v<t)pre=id;else{suc=id;break;}}
+      s.ptr={pPre:pre,pSucc:suc};P(1,"用 searchList 找 "+t+" 該放的位置：從 head 往後找，停在第一個 ≥ "+t+" 的節點。pPre 是它前一個節點（"+name(s,pre)+"），pSucc 是它本身（"+name(s,suc)+"）。新節點會夾在 pPre 和 pSucc 中間。"+(pre==null?"pPre 是 null，表示 "+t+" 比所有節點都小，要放最前面。":"")+(suc==null?"pSucc 是 null，表示 "+t+" 比所有節點都大，要放最後面。":""));
+      if(suc!=null&&s.n[suc].v===t){P(17,"searchList 找到一模一樣的 "+t+"（found 為 true）。串列不允許重複的 key，所以不插入，回傳 2（duplicate）。");}
+      else{const id=++nid;s.n[id]={v:t,b:null,f:null};s.ptr.pNew=id;P(3,"沒找到重複的 key，開始插入：配置一個新節點 pNew，把資料 "+t+" 放進去。它的 back、fore 都還沒設定，所以先放在「還沒接上」那區。");
+        if(pre==null){P(4,"pPre 是 null → 新節點前面沒有任何節點，它會成為新的第一個節點（串列本來是空的也走這條）。");s.n[id].b=null;P(5,"pNew->back = null：第一個節點前面沒有東西，所以 back 指向 null。");s.n[id].f=s.head;P(6,"pNew->fore = list.head：讓新節點往後指到原本的第一個節點（"+name(s,s.head)+"），原本的節點就排在它後面了。");s.head=id;P(7,"list.head = pNew：head 改指新節點，現在從 head 走進來第一個就是 "+t+"。");}
+        else{P(8,"pPre 不是 null → 新節點要接在 "+s.n[pre].v+" 的後面。");s.n[id].f=s.n[pre].f;P(9,"pNew->fore = pPre->fore：先讓新節點往後指到 "+s.n[pre].v+" 原本的下一個（"+name(s,s.n[pre].f)+"）。要先做這步，因為下一步會改掉 pPre->fore，先改就找不到後面的節點了。");s.n[id].b=pre;P(10,"pNew->back = pPre：新節點往前指回 "+s.n[pre].v+"。到這裡新節點兩邊都接好了，但串列本身還沒指到它。");s.n[pre].f=id;P(11,"pPre->fore = pNew："+s.n[pre].v+" 往後改指新節點 "+t+"。從 head 往後走已經會經過 "+t+"。（課本原版把這行放在 if 後面才做，那樣在 pPre->fore 已被改掉之後就錯了，修正版搬到這裡。）");}
+        if(suc==null){P(12,"檢查 pSucc：是 null，表示新節點後面沒有節點，它是新的最後一個。（修正版看 pSucc；原版看 pPre->fore，但那行此時已被改成 pNew，判斷會錯。）");s.rear=id;P(13,"list.rear = pNew：rear 要指最後一個節點，所以改指 "+t+"。");}
+        else{P(14,"檢查 pSucc：不是 null（"+s.n[suc].v+"），新節點後面還有節點，所以要讓 "+s.n[suc].v+" 往回指到新節點。");s.n[suc].b=id;P(15,"pSucc->back = pNew："+s.n[suc].v+" 的 back 原本指 "+name(s,pre)+"，改成指 "+t+"。這樣從後往前走也會經過新節點，雙向都接好了。");}
+        s.count++;P(16,"兩個方向都接好，節點數加 1：count = "+s.count+"。回傳 1 表示插入成功。");}
     }else{cur=DEL;const o=order(s);const d=o.find(id=>s.n[id].v===t);if(d==null){log.textContent=t+" 不在串列裡（deleteDbl 要求呼叫前就先找到 pDlt）。";return;}
-      s.ptr={pDlt:d};P(0,"pDlt 指向 "+t+"，不是 null");s.count--;P(1,"count = "+s.count);const b=s.n[d].b,f=s.n[d].f;
-      if(b!=null){P(2,"pDlt->back 不是 null");s.ptr.pPred=b;P(3,"pPred = pDlt->back（"+s.n[b].v+"）");s.n[b].f=f;P(4,"pPred->fore = pDlt->fore（"+name(s,f)+"）");}
-      else{P(5,"pDlt 是第一個節點");s.head=f;P(6,"list.head = pDlt->fore（"+name(s,f)+"）");}
-      if(f!=null){P(7,"pDlt->fore 不是 null");s.ptr.pSucc=f;P(8,"pSucc = pDlt->fore（"+s.n[f].v+"）");s.n[f].b=b;P(9,"pSucc->back = pDlt->back（"+name(s,b)+"）");}
-      else{P(10,"pDlt 是最後一個節點");s.rear=b;P(11,"list.rear = pDlt->back（"+name(s,b)+"）");}
-      delete s.n[d];delete s.ptr.pDlt;P(12,"recycle (pDlt)");}
+      s.ptr={pDlt:d};P(0,"deleteDbl 不自己找節點：呼叫前已經用 searchList 找到要刪的節點，pDlt 指向 "+t+"。pDlt 若是 null 代表沒找到，就中止（abort）。這裡不是 null，繼續。");s.count--;P(1,"先把 count 減 1（變成 "+s.count+"）。接下來把 "+t+" 前後兩個節點直接互相接起來，跳過它。");const b=s.n[d].b,f=s.n[d].f;
+      if(b!=null){P(2,"pDlt->back 不是 null（指向 "+s.n[b].v+"）→ "+t+" 前面還有節點，要改的是前一個節點的 fore。");s.ptr.pPred=b;P(3,"pPred = pDlt->back：用 pPred 記住前一個節點 "+s.n[b].v+"。");s.n[b].f=f;P(4,"pPred->fore = pDlt->fore："+s.n[b].v+" 往後改指 "+t+" 的下一個（"+name(s,f)+"）。從前往後走就跳過 "+t+" 了。");}
+      else{P(5,"pDlt->back 是 null → "+t+" 是第一個節點，前面沒有節點可改，要改的是 head。");s.head=f;P(6,"list.head = pDlt->fore：head 改指 "+t+" 的下一個（"+name(s,f)+"），它成為新的第一個節點。");}
+      if(f!=null){P(7,"pDlt->fore 不是 null（指向 "+s.n[f].v+"）→ "+t+" 後面還有節點，後一個節點的 back 也要改，不然從後往前走還會走回 "+t+"。");s.ptr.pSucc=f;P(8,"pSucc = pDlt->fore：用 pSucc 記住後一個節點 "+s.n[f].v+"。");s.n[f].b=b;P(9,"pSucc->back = pDlt->back："+s.n[f].v+" 往前改指 "+t+" 的前一個（"+name(s,b)+"）。現在兩個方向都跳過 "+t+"，它已經不在串列裡了（下方「已刪除」區）。");}
+      else{P(10,"pDlt->fore 是 null → "+t+" 是最後一個節點，後面沒有節點可改，要改的是 rear。");s.rear=b;P(11,"list.rear = pDlt->back：rear 改指 "+t+" 的前一個（"+name(s,b)+"），它成為新的最後一個節點。");}
+      delete s.n[d];delete s.ptr.pDlt;P(12,"recycle (pDlt)：把 "+t+" 這個節點的記憶體還給系統。前後都已經不指向它，所以釋放它不會影響串列。");}
     steps=A;si=0;render(S,-1);log.textContent="Press Next to start.";}
   bN.addEventListener("click",()=>{if(si>=steps.length){log.textContent=steps.length?"執行完畢。":"先選 insertDbl 或 deleteDbl。";return;}const [s,l,m]=steps[si++];render(s,l);log.textContent="Step "+si+" / "+steps.length+"："+m;if(si===steps.length){S=clone(s);S.ptr={};}});
   bI.addEventListener("click",()=>plan("ins"));bD.addEventListener("click",()=>plan("del"));bR.addEventListener("click",init);init();

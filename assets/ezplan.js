@@ -13,14 +13,21 @@
     function render(){
       const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
       const N=+(box.dataset.days||7),U=units.length,DAY=864e5;
-      const start=new Date(EXAM);start.setDate(start.getDate()-N); /* plan runs from exam-N to exam-1 */
-      const lab=i=>{const dd=new Date(start);dd.setDate(dd.getDate()+i);return (dd.getMonth()+1)+"/"+dd.getDate();};
+      /* plan days: the N days before the exam, counted back from exam-1, but a day on which another subject has its
+         exam is skipped (only that exam that day), so the plan starts earlier and still has N days */
+      const pad=n=>String(n).padStart(2,"0"),isoOf=dd=>dd.getFullYear()+"-"+pad(dd.getMonth()+1)+"-"+pad(dd.getDate());
+      const me=window.EZDATES&&EZDATES.here?EZDATES.here():null;
+      const busy=new Set(window.EZDATES&&EZDATES.all?Object.entries(EZDATES.all).filter(([k,v])=>k!==me&&v!=="TBA").map(([k,v])=>v):[]);
+      const days=[];const cur=new Date(EXAM);
+      while(days.length<N){cur.setDate(cur.getDate()-1);if(!busy.has(isoOf(cur)))days.unshift(new Date(cur));}
+      const start=days[0];
+      const lab=i=>(days[i].getMonth()+1)+"/"+days[i].getDate();
       /* units for each of the N days */
       const slots=[];for(let i=0;i<N;i++)slots.push([]);
       if(N>=U){for(let u=0;u<U;u++){const x=Math.floor(u*N/U),z=Math.floor((u+1)*N/U)-1;for(let i=x;i<=z;i++)slots[i].push(u);}}
       else{let k=0;for(let i=0;i<N;i++){const take=Math.floor(U/N)+(i<U%N?1:0);for(let j=0;j<take;j++)slots[i].push(k++);}}
       /* fixed plan: never reshuffled; today's box is outlined */
-      const ti=Math.round((today-start)/DAY);
+      const ti=days.findIndex(dd=>dd.getTime()===today.getTime());
       const rows=[];for(let i=0;i<N;i++){const last=rows[rows.length-1];
         if(last&&last.u.join()===slots[i].join())last.z=i;else rows.push({a:i,z:i,u:slots[i].slice()});}
       if(title)title.textContent=N+"-day study plan (exam "+(EXAM.getMonth()+1)+"/"+EXAM.getDate()+")";

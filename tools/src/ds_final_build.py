@@ -80,7 +80,6 @@ desc = "資料與檔案結構期末考衝刺：Gilberg & Forouzan Ch3（3-4 起�
 head = head.replace("資料結構期中衝刺｜EZexams", "資料結構期末衝刺｜EZexams")
 head = re.sub(r'(<meta (?:name|property)="(?:og:)?description" content=")[^"]*"', lambda mm: mm.group(1) + desc + '"', head)
 head = head.replace("data-structures/midterm/", "data-structures/final/")
-head = re.sub(r'<script src="../../assets/ezplan.js[^"]*" defer></script>\n', "", head)
 
 cards = "\n".join('  <div class="c"><b>%s</b>%s<br><button class="btn" data-go="%s">%s</button></div>' % (t, d, i, i.capitalize()) for i, _, t, d in CHAPTERS)
 home = """<section role="tabpanel" class="view" id="home">
@@ -92,7 +91,17 @@ home = """<section role="tabpanel" class="view" id="home">
   <div class="scope">
 %s
   </div>
-  <h3>Progress</h3>
+  <h3>7-day study plan</h3>
+<div class="plan" data-exam="2026-12-18">
+<div class="day"><div class="d">Day</div><div class="t">Ch3 list processing, append and array of lists (Algorithms 3-11 to 3-21): read every line-by-line explanation.<br><button class="btn" data-go="ch3">Ch3</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Ch3 doubly, circular and multilinked lists with the interactive figures, then the Ch4 stack operations (4-1 to 4-8).<br><button class="btn" data-go="ch3">Ch3</button><button class="btn" data-go="ch4">Ch4</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Ch4 applications: reversing, decimal to binary, parentheses, infix to postfix, postfix evaluation, backtracking.<br><button class="btn" data-go="ch4">Ch4</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Ch5 queues: the eight operations, the taffy-store simulation and categorizing data.<br><button class="btn" data-go="ch5">Ch5</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Ch7 trees: terms, binary-tree height and balance, the four traversals. Trace each one by hand.<br><button class="btn" data-go="ch7">Ch7</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Ch7 expression trees, general trees and the Huffman code; then the Ch7 written part.<br><button class="btn" data-go="ch7">Ch7</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Summary &amp; traps. For fill-in practice, cover a pseudocode line and say it from the explanation.<br><button class="btn" data-go="traps">Summary &amp; traps</button></div></div>
+</div>
+<h3>Progress</h3>
   <table class="prog" id="progTable"></table>
   <p class="small">Answers and scores are saved only in this device's browser. Switching devices or clearing browsing data resets them.</p>
   <h3>How to study each chapter</h3>

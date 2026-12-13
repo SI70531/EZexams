@@ -675,15 +675,14 @@ for c in CHAPTERS:
 # ---------- head ----------
 mi = lines.index("<main>")
 head = "\n".join(lines[:mi + 1])
-desc = "經濟學期末考衝刺：Mankiw Ch10 外部性、Ch11 公共財與共有資源、Ch12 稅制設計、Ch13 生產成本、Ch21 消費者選擇、Ch22 個體經濟學新領域、Ch28 失業 詳細講義（含圖形解析）、互動圖、作業原題、題解與英文選擇題。日期未定。"
+desc = "經濟學期末考衝刺：Mankiw Ch10 外部性、Ch11 公共財與共有資源、Ch12 稅制設計、Ch13 生產成本、Ch19 所得與歧視、Ch20 所得不均與貧窮、Ch21 消費者選擇、Ch22 個體經濟學新領域、Ch28 失業 詳細講義（含圖形解析）、互動圖、作業原題、題解與英文選擇題。"
 head = head.replace("<title>Economics midterm prep｜EZexams</title>", "<title>Economics final prep｜EZexams</title>")
 head = head.replace('content="Economics midterm prep｜EZexams"', 'content="Economics final prep｜EZexams"')
 head = re.sub(r'(<meta (?:name|property)="(?:og:)?description" content=")[^"]*"', lambda m: m.group(1) + desc + '"', head)
 head = head.replace("economics/midterm/", "economics/final/")
-head = re.sub(r'<script src="../../assets/ezplan.js[^"]*" defer></script>\n', "", head)
 head = head.replace("</style>", ".fg svg tspan{fill:inherit}\n</style>", 1)
 
-home = """<section role="tabpanel" class="view" id="home"><div class="vhead"><div class="pcb" data-pcb="home" role="img"></div><p class="vmeta">Final: <span data-examdate>TBA</span></p><h1>Economics final prep</h1><p>Mankiw, Principles of Economics. The page covers Ch10 Externalities, Ch11 Public Goods and Common Resources, Ch12 The Design of the Tax System, Ch13 The Costs of Production, Ch21 The Theory of Consumer Choice, Ch22 Frontiers of Microeconomics and Ch28 Unemployment; the exam date is not set yet. Each chapter follows the teacher's lecture PDF (technical terms in English, every figure explained, interactive figures where needed) and ends with the teacher's homework questions (where there is a homework sheet) plus multiple-choice practice (15 questions in all per chapter); the teacher's worked solutions are inside the chapters, in English with explanations in Chinese.</p></div>
+home = """<section role="tabpanel" class="view" id="home"><div class="vhead"><div class="pcb" data-pcb="home" role="img"></div><p class="vmeta">Final: <span data-examdate>TBA</span></p><h1>Economics final prep</h1><p>Mankiw, Principles of Economics. The page covers Ch10 Externalities, Ch11 Public Goods and Common Resources, Ch12 The Design of the Tax System, Ch13 The Costs of Production, Ch19 Earnings and Discrimination, Ch20 Income Inequality and Poverty, Ch21 The Theory of Consumer Choice, Ch22 Frontiers of Microeconomics and Ch28 Unemployment (exam scope: Ch10 to 13, 19 to 22 and 28). Each chapter follows the teacher's lecture PDF (technical terms in English, every figure explained, interactive figures where needed) and ends with the teacher's homework questions (where there is a homework sheet) plus multiple-choice practice (15 questions in all per chapter); the teacher's worked solutions are inside the chapters, in English with explanations in Chinese.</p></div>
 <div class="next" id="nextStep"></div>
 <h3>Chapters</h3>
 <div class="scope">
@@ -691,9 +690,21 @@ home = """<section role="tabpanel" class="view" id="home"><div class="vhead"><di
 <div class="c"><b>Ch11 Public Goods and Common Resources</b>Excludability and rivalry, the four kinds of goods, free riders and cost–benefit analysis, the tragedy of the commons, property rights.<br><button class="btn" data-go="ch11">Ch11</button></div>
 <div class="c"><b>Ch12 The Design of the Tax System</b>U.S. tax revenue, deadweight loss and administrative burden, average vs. marginal tax rates, lump-sum taxes, income vs. consumption taxes, benefits and ability-to-pay principles, vertical and horizontal equity, tax incidence; plus the cost formulas (TC, ATC, MC, MP).<br><button class="btn" data-go="ch12">Ch12</button></div>
 <div class="c"><b>Ch13 The Costs of Production</b>Explicit and implicit costs, economic vs. accounting profit, production function and diminishing MP, FC, VC, MC, AFC, AVC, ATC, efficient scale, economies of scale.<br><button class="btn" data-go="ch13">Ch13</button></div>
+<div class="c"><b>Ch19 Earnings and Discrimination</b>Compensating differentials, human capital, ability, effort and chance, superstars, signaling, above-equilibrium wages, measuring discrimination, and discrimination by employers, customers and governments.<br><button class="btn" data-go="ch19">Ch19</button></div>
+<div class="c"><b>Ch20 Income Inequality and Poverty</b>Income distribution and the poverty rate, problems in measuring inequality, utilitarianism, liberalism and libertarianism, minimum wages, welfare, in-kind transfers, the negative income tax and EITC, work incentives.<br><button class="btn" data-go="ch20">Ch20</button></div>
 <div class="c"><b>Ch21 The Theory of Consumer Choice</b>Budget constraint, indifference curves and MRS, the optimum, income and substitution effects, Giffen goods, labor supply and saving.<br><button class="btn" data-go="ch21">Ch21</button></div>
 <div class="c"><b>Ch22 Frontiers of Microeconomics</b>Moral hazard and the principal-agent problem, adverse selection, signaling and screening, the Condorcet paradox, Arrow's impossibility theorem, the median voter theorem, behavioral economics.<br><button class="btn" data-go="ch22">Ch22</button></div>
 <div class="c"><b>Ch28 Unemployment</b>Labor force statistics, the u-rate and its limits, duration, natural / frictional / structural / cyclical unemployment, job search, UI, minimum wages, unions, efficiency wages.<br><button class="btn" data-go="ch28">Ch28</button></div>
+</div>
+<h3>7-day study plan</h3>
+<div class="plan" data-exam="2026-12-21">
+<div class="day"><div class="d">Day</div><div class="t">Ch10 externalities and Ch11 public goods and common resources, with their homework sheets.<br><button class="btn" data-go="ch10">Ch10</button><button class="btn" data-go="ch11">Ch11</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Ch12 the tax system and Ch13 the costs of production: redraw the cost curves yourself.<br><button class="btn" data-go="ch12">Ch12</button><button class="btn" data-go="ch13">Ch13</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Ch19 earnings and discrimination and Ch20 inequality and poverty: the minimum-wage surplus and the negative income tax.<br><button class="btn" data-go="ch19">Ch19</button><button class="btn" data-go="ch20">Ch20</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Ch21 consumer choice: budget lines, indifference curves, income and substitution effects, then the homework.<br><button class="btn" data-go="ch21">Ch21</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Ch22 frontiers of microeconomics and Ch28 unemployment.<br><button class="btn" data-go="ch22">Ch22</button><button class="btn" data-go="ch28">Ch28</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Redo every homework sheet without looking at the answers; mark the ones you missed.<br><button class="btn" data-go="ch10">Ch10</button><button class="btn" data-go="ch11">Ch11</button><button class="btn" data-go="ch12">Ch12</button><button class="btn" data-go="ch21">Ch21</button><button class="btn" data-go="ch22">Ch22</button><button class="btn" data-go="ch28">Ch28</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Summary &amp; traps, then the questions you got wrong. Then sleep.<br><button class="btn" data-go="traps">Summary &amp; traps</button></div></div>
 </div>
 <h3>Progress</h3>
 <table class="prog" id="progTable"></table>

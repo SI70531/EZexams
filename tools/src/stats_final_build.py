@@ -577,7 +577,6 @@ head = head.replace("<title>Statistics midterm prep｜EZexams</title>", "<title>
 head = head.replace('content="Statistics midterm prep｜EZexams"', 'content="Statistics final prep｜EZexams"')
 head = re.sub(r'(<meta (?:name|property)="(?:og:)?description" content=")[^"]*"', lambda m: m.group(1) + desc + '"', head)
 head = head.replace("statistics/midterm/", "statistics/final/")
-head = re.sub(r'<script src="../../assets/ezplan.js[^"]*" defer></script>\n', "", head)
 extra_css = """<style>
 .scope{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0 20px}
 .scope .c{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--paper)}
@@ -619,7 +618,17 @@ home = """<section role="tabpanel" class="view" id="home">
   <div class="c"><b>Ch6 Continuous Probability Distributions</b>Area as probability, uniform, normal and standard normal (z, table look-ups both ways, reorder point), exponential, Poisson vs exponential.<br><button class="btn" data-go="ch6">Ch6</button></div>
   <div class="c"><b>Ch7 Sampling and Sampling Distributions</b>Population, sample and frame, simple random samples, point estimators, sampling distribution of x̄ (standard error, correction factor, central limit theorem) and of p̄.<br><button class="btn" data-go="ch7">Ch7</button></div>
   </div>
-  <h3>Progress</h3>
+  <h3>7-day study plan</h3>
+<div class="plan" data-exam="2026-12-16">
+<div class="day"><div class="d">Day</div><div class="t">Ch5 discrete distributions: expected value and variance, then binomial, Poisson and hypergeometric. Do the chapter questions.<br><button class="btn" data-go="ch5">Ch5</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Ch6 continuous distributions: uniform, normal and the z table (both directions), the normal approximation, exponential.<br><button class="btn" data-go="ch6">Ch6</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Ch7 sampling distributions: x̄ and p̄, standard error, the finite population correction and the central limit theorem.<br><button class="btn" data-go="ch7">Ch7</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">The 2025 final assignment under exam conditions, then check every part against the worked answers.<br><button class="btn" data-go="hw">2025 assignment</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">The 2026 final assignment the same way; note which formulas you had to look up.<br><button class="btn" data-go="hw26">2026 assignment</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Summary &amp; traps, then redo the questions you got wrong in Ch5 to Ch7.<br><button class="btn" data-go="traps">Summary &amp; traps</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Last pass: redo the assignment parts you missed and recite the formulas once more. Then sleep.<br><button class="btn" data-go="hw26">2026 assignment</button><button class="btn" data-go="hw">2025 assignment</button></div></div>
+</div>
+<h3>Progress</h3>
   <table class="prog" id="progTable"></table>
   <p class="small" id="storeNote">Scores are stored only in this device's browser. Switching devices or clearing browsing data resets them to zero.</p>
   <h3>How to use these notes</h3>

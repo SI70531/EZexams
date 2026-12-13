@@ -9,6 +9,7 @@
 <title>Operating Systems final prep｜EZexams</title>
 <style>.plansep{border:0;border-top:1px dashed var(--line);margin:10px 0}
 .chw{margin-top:48px;padding-top:28px;border-top:2px solid var(--ink)}.chw>h2{margin-top:0}.blank{letter-spacing:.05em;color:var(--brass)}</style>
+<script src="../../assets/ezplan.js?v=d1988ff1" defer></script>
 <meta name="description" content="作業系統期末考衝刺：Silberschatz 9th Ch6 to Ch8 講義（記憶體管理、虛擬記憶體、大量儲存）、每章選擇題與簡答申論，寫完直接批改。">
 <meta name="theme-color" content="#dde1e0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#11212d" media="(prefers-color-scheme: dark)">
@@ -40,8 +41,8 @@
 .algmenu[hidden],.algp[hidden]{display:none}
 .algcard{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr auto;grid-template-areas:"an sl" "t t" "z z";align-items:center;gap:8px 10px;text-align:left;padding:14px 16px 16px;border:1px solid var(--lit-rgba-255-255-255-65);border-radius:16px;background:linear-gradient(145deg,var(--lit-rgba-255-255-255-62),var(--lit-rgba-255-255-255-28));-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 6px 22px var(--lit-rgba-40-50-90-12),inset 0 1px 0 var(--lit-rgba-255-255-255-7);transition:transform .18s,border-color .18s}
 .algcard::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--indigo)}
-.algcard::after{content:"→";position:absolute;right:14px;bottom:10px;font-size:calc(18px*var(--ts,1));color:var(--indigo);opacity:0;transform:translateX(-6px);transition:opacity .18s,transform .18s}
-.algcard:hover, .algcard:focus-visible { box-shadow:0 12px 30px var(--lit-rgba-60-70-140-22),inset 0 1px 0 var(--lit-rgba-255-255-255-8); border-color:var(--indigo); outline:none; } .algcard:focus-visible { transform:translateY(-3px); } @media (hover: hover) { .algcard:hover { transform:translateY(-3px); } }
+.algcard::after{content:"→";position:absolute;right:14px;bottom:10px;font-size:calc(18px*var(--ts,1));color:var(--indigo);opacity:0;transform:translateX(-6px);transition:.18s}
+.algcard:hover,.algcard:focus-visible{transform:translateY(-3px);box-shadow:0 12px 30px var(--lit-rgba-60-70-140-22),inset 0 1px 0 var(--lit-rgba-255-255-255-8);border-color:var(--indigo);outline:none}
 .algcard:hover::after,.algcard:focus-visible::after{opacity:1;transform:none}
 .algcard:active{transform:translateY(0)}
 .algcard .an{grid-area:an;justify-self:start;font-family:var(--f-mono);font-size:calc(12px*var(--ts,1));font-weight:700;letter-spacing:.3px;color:var(--indigo);background:var(--lit-rgba-90-100-200-12);padding:3px 10px;border-radius:999px}
@@ -163,7 +164,7 @@ details.box>summary{cursor:pointer;font-weight:700}
 
 <section role="tabpanel" class="view" id="home">
   <div class="vhead"><div class="pcb" data-pcb="home" role="img"></div><p class="vmeta">Final: <span data-examdate>TBA</span></p><h1>Operating Systems final prep</h1>
-  <p>Silberschatz, Operating System Concepts 9th ed. For now the page covers the three chapters below; the exam scope and date are not set yet. Past exam 1 is under the Past exam tab; more chapters and past exams will be added when they are available.</p></div>
+  <p>Silberschatz, Operating System Concepts 9th ed. For now the page covers the three chapters below; the exam scope is not announced yet. Past exam 1 is under the Past exam tab; more chapters and past exams will be added when they are available.</p></div>
   <div class="next" id="nextStep"></div>
   <h3>Chapters so far</h3>
   <div class="scope">
@@ -171,7 +172,17 @@ details.box>summary{cursor:pointer;font-weight:700}
   <div class="c"><b>Ch7 Virtual memory</b>Demand paging, page faults, copy-on-write, FIFO / OPT / LRU, frame allocation, thrashing, working sets, buddy and slab.<br><button class="btn" data-go="ch7">Ch7</button></div>
   <div class="c"><b>Ch8 Mass storage</b>Disk timing, NAS and SAN, FCFS / SSTF / SCAN / C-SCAN / LOOK / C-LOOK, RAID levels, stable storage.<br><button class="btn" data-go="ch8">Ch8</button></div>
   </div>
-  <h3>Progress</h3>
+  <h3>7-day study plan</h3>
+<div class="plan" data-exam="2026-12-24">
+<div class="day"><div class="d">Day</div><div class="t">Ch6 part 1: address binding, swapping, first / best / worst fit and fragmentation.<br><button class="btn" data-go="ch6">Ch6</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Ch6 part 2: segmentation, paging, TLB and EAT, page-table structures. Translate a few addresses by hand.<br><button class="btn" data-go="ch6">Ch6</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Ch7 demand paging, page faults and EAT with faults, copy-on-write.<br><button class="btn" data-go="ch7">Ch7</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Ch7 page replacement (FIFO, OPT, LRU) by hand, frame allocation, thrashing and working sets.<br><button class="btn" data-go="ch7">Ch7</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Ch8 disk scheduling: work all six algorithms on one request queue; then RAID levels.<br><button class="btn" data-go="ch8">Ch8</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Past exam 1 under exam conditions, then compare with the model answers.<br><button class="btn" data-go="past">Past exam 1</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Summary &amp; traps and the questions you got wrong. Then sleep.<br><button class="btn" data-go="traps">Summary &amp; traps</button></div></div>
+</div>
+<h3>Progress</h3>
   <table class="prog" id="progTable"></table>
   <p class="small" id="storeNote">Scores are stored only in this device's browser. Switching devices or clearing browsing data resets them to zero.</p>
   <h3>How to read each chapter</h3>

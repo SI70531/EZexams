@@ -64,7 +64,6 @@ head = head.replace("<title>Operating Systems midterm prep｜EZexams</title>", "
 head = head.replace('content="Operating Systems midterm prep｜EZexams"', 'content="Operating Systems final prep｜EZexams"')
 head = re.sub(r'(<meta (?:name|property)="(?:og:)?description" content=")[^"]*"', lambda m: m.group(1) + desc + '"', head)
 head = head.replace("operating-systems/midterm/", "operating-systems/final/")
-head = head.replace('<script src="../../assets/ezplan.js?v=d1988ff1" defer></script>\n', "")
 extra_css = """<style>
 :root{--lit-rgba-255-255-255-65:rgba(255,255,255,.65);--lit-rgba-255-255-255-62:rgba(255,255,255,.62);--lit-rgba-255-255-255-28:rgba(255,255,255,.28);--lit-rgba-40-50-90-12:rgba(40,50,90,.12);--lit-rgba-255-255-255-7:rgba(255,255,255,.7);--lit-rgba-60-70-140-22:rgba(60,70,140,.22);--lit-rgba-255-255-255-8:rgba(255,255,255,.8);--lit-rgba-90-100-200-12:rgba(90,100,200,.12);--lit-rgba-255-255-255-5:rgba(255,255,255,.5)}
 .algmenu{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:14px 0 26px}
@@ -99,7 +98,7 @@ head = head.replace("</head>", extra_css + "\n</head>", 1)
 
 home = """<section role="tabpanel" class="view" id="home">
   <div class="vhead"><div class="pcb" data-pcb="home" role="img"></div><p class="vmeta">Final: <span data-examdate>TBA</span></p><h1>Operating Systems final prep</h1>
-  <p>Silberschatz, Operating System Concepts 9th ed. For now the page covers the three chapters below; the exam scope and date are not set yet. Past exam 1 is under the Past exam tab; more chapters and past exams will be added when they are available.</p></div>
+  <p>Silberschatz, Operating System Concepts 9th ed. For now the page covers the three chapters below; the exam scope is not announced yet. Past exam 1 is under the Past exam tab; more chapters and past exams will be added when they are available.</p></div>
   <div class="next" id="nextStep"></div>
   <h3>Chapters so far</h3>
   <div class="scope">
@@ -107,7 +106,17 @@ home = """<section role="tabpanel" class="view" id="home">
   <div class="c"><b>Ch7 Virtual memory</b>Demand paging, page faults, copy-on-write, FIFO / OPT / LRU, frame allocation, thrashing, working sets, buddy and slab.<br><button class="btn" data-go="ch7">Ch7</button></div>
   <div class="c"><b>Ch8 Mass storage</b>Disk timing, NAS and SAN, FCFS / SSTF / SCAN / C-SCAN / LOOK / C-LOOK, RAID levels, stable storage.<br><button class="btn" data-go="ch8">Ch8</button></div>
   </div>
-  <h3>Progress</h3>
+  <h3>7-day study plan</h3>
+<div class="plan" data-exam="2026-12-24">
+<div class="day"><div class="d">Day</div><div class="t">Ch6 part 1: address binding, swapping, first / best / worst fit and fragmentation.<br><button class="btn" data-go="ch6">Ch6</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Ch6 part 2: segmentation, paging, TLB and EAT, page-table structures. Translate a few addresses by hand.<br><button class="btn" data-go="ch6">Ch6</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Ch7 demand paging, page faults and EAT with faults, copy-on-write.<br><button class="btn" data-go="ch7">Ch7</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Ch7 page replacement (FIFO, OPT, LRU) by hand, frame allocation, thrashing and working sets.<br><button class="btn" data-go="ch7">Ch7</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Ch8 disk scheduling: work all six algorithms on one request queue; then RAID levels.<br><button class="btn" data-go="ch8">Ch8</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Past exam 1 under exam conditions, then compare with the model answers.<br><button class="btn" data-go="past">Past exam 1</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Summary &amp; traps and the questions you got wrong. Then sleep.<br><button class="btn" data-go="traps">Summary &amp; traps</button></div></div>
+</div>
+<h3>Progress</h3>
   <table class="prog" id="progTable"></table>
   <p class="small" id="storeNote">Scores are stored only in this device's browser. Switching devices or clearing browsing data resets them to zero.</p>
   <h3>How to read each chapter</h3>

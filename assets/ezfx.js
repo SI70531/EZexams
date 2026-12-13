@@ -174,12 +174,15 @@
     c.style.setProperty("--mx",x+"px");c.style.setProperty("--my",y+"px");
     if(c.classList.contains("ticket")&&matchMedia("(hover:hover)").matches){
       if(!c.querySelector(".fx-shine")){const s=document.createElement("span");s.className="fx-shine";c.appendChild(s);}
-      const rx=((y/r.height)-.5)*-16,ry=((x/r.width)-.5)*20;
+      /* the same small angle for every card: a tall card (long notes) must not swing more than a short one */
+      const rx=((y/r.height)-.5)*-6,ry=((x/r.width)-.5)*8;
       c.classList.add("fx-tilt");c.style.transform="perspective(900px) rotateX("+rx+"deg) rotateY("+ry+"deg) translate(-4px,-8px) scale(1.03)";
     }
   });
   document.addEventListener("pointermove",mv,{passive:true});
   document.addEventListener("pointerout",e=>{const c=e.target.closest&&e.target.closest(".ticket");if(c&&!c.contains(e.relatedTarget)){c.classList.remove("fx-tilt");c.style.transform="";}},true);
+  /* scrolling moves the card away from a still cursor: let it rest flat */
+  addEventListener("scroll",()=>document.querySelectorAll(".ticket.fx-tilt").forEach(c=>{c.classList.remove("fx-tilt");c.style.transform="";}),{passive:true});
 
   /* answering: pop + burst when right, shake when wrong */
   let lastPick=null;

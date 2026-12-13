@@ -281,3 +281,86 @@ HW["hw11"] = [
    "公路擁擠、海洋過度捕撈、空氣污染、野生犀牛瀕臨絕種，這些問題的共通點是？", ["政府不管的話，私人市場很容易解決", "政府大力宣導就會消失", "都是因為有價值的東西沒有明確的財產權", "都是矯正稅失靈造成的"],
    "這些都是共有資源：有價值但沒有主人（財產權不明確），沒人為使用付費 → 被過度使用（共有地的悲劇）。"),
 ]
+
+
+# ---------- CH21 homework (answers worked out from the sheet: a a c b d b c a c b) ----------
+def _plot(xmax, ymax, xl, yl, title, items, ticks):
+    """a small x–y plot: items are ('line', x1, y1, x2, y2, cls) / ('fn', f, x0, x1, label) / ('pt', x, y, label)"""
+    L, B, R, T = 46, 230, 380, 18
+    X = lambda x: L + (R - L) * x / xmax
+    Y = lambda y: B - (B - T) * y / ymax
+    s = ['<svg viewBox="0 0 420 280" role="img">',
+         '<line class="ax" x1="%d" y1="%d" x2="%d" y2="%d"/><line class="ax" x1="%d" y1="%d" x2="%d" y2="%d"/>' % (L, B, R, B, L, B, L, T),
+         '<text class="tk" x="%d" y="%d" text-anchor="end">%s</text><text class="tk" x="%d" y="%d">%s</text>' % (R, B + 34, xl, L + 4, T - 4, yl),
+         '<text class="tk" x="%d" y="%d" text-anchor="end">%s</text>' % (R, T + 10, title)]
+    for v in ticks[0]:
+        s.append('<text class="tk" x="%.1f" y="%d" text-anchor="middle">%s</text>' % (X(v), B + 15, v))
+    for v in ticks[1]:
+        s.append('<text class="tk" x="%d" y="%.1f" text-anchor="end">%s</text>' % (L - 5, Y(v) + 4, v))
+    for it in items:
+        if it[0] == "line":
+            s.append('<line class="%s" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>' % (it[5], X(it[1]), Y(it[2]), X(it[3]), Y(it[4])))
+        elif it[0] == "fn":
+            f, x0, x1, lab = it[1], it[2], it[3], it[4]
+            pts = [(x0 + (x1 - x0) * i / 60) for i in range(61)]
+            pts = [(x, f(x)) for x in pts if 0 <= f(x) <= ymax]
+            s.append('<polyline class="cv2" fill="none" points="%s"/>' % " ".join("%.1f,%.1f" % (X(x), Y(y)) for x, y in pts))
+            s.append('<text class="lb" x="%.1f" y="%.1f">%s</text>' % (X(pts[-1][0]) + 4, Y(pts[-1][1]) + 4, lab))
+        elif it[0] == "pt":
+            s.append('<circle class="dot" cx="%.1f" cy="%.1f" r="3.5"/><text class="lb" x="%.1f" y="%.1f">%s</text>' % (X(it[1]), Y(it[2]), X(it[1]) + 6, Y(it[2]) - 6, it[3]))
+    return "".join(s) + "</svg>"
+
+FIGA21 = _plot(8, 8, "X", "Y", "Figure A", [
+    ("line", 0, 8, 2, 0, "cv"), ("line", 0, 4, 4, 0, "cv"), ("line", 0, 2, 8, 0, "cv"), ("line", 0, 2, 2, 0, "cv"),
+    ("line", 0, 4, 4, 4, "gl"), ("line", 4, 0, 4, 4, "gl"), ("line", 1, 0, 1, 4, "gl"), ("line", 0, 1, 4, 1, "gl"), ("line", 0, 2, 2, 2, "gl"), ("line", 2, 0, 2, 2, "gl"),
+    ("fn", lambda x: 4 / x, 0.5, 7, "IC"), ("pt", 1, 4, "A"), ("pt", 2, 2, "B"), ("pt", 4, 1, "C"), ("pt", 1, 1, "D"), ("pt", 4, 4, "E")],
+    ([1, 2, 3, 4, 5, 6, 7, 8], [1, 2, 3, 4, 5, 6, 7, 8]))
+FIGB21 = _plot(20, 20, "Quantity of chocolate chips", "Quantity of marshmallows", "Figure B", [
+    ("line", 0, 10, 10, 0, "cv"), ("line", 0, 20, 10, 0, "cv"), ("line", 0, 20, 20, 0, "cv"),
+    ("fn", lambda x: 25 / x, 1.6, 14, "I₀"), ("fn", lambda x: 50 / x, 2.6, 14, "I₁"), ("fn", lambda x: 100 / x, 5.2, 16, "I₂"),
+    ("pt", 5, 5, "A"), ("pt", 5, 10, "B"), ("pt", 10, 10, "C"), ("pt", 8.8, 25 / 8.8, "D")],
+    ([2, 4, 6, 8, 10, 12, 14, 16, 18, 20], [2, 4, 6, 8, 10, 12, 14, 16, 18, 20]))
+
+SCEN_A = "Scenario A: the price of hot wings is $10, the price of beer is $1, and the consumer's income is $50; the budget constraint has hot wings on the horizontal axis and beer on the vertical axis. "
+HW["hw21"] = [
+ Q(SCEN_A + "Refer to Scenario A. If the price of beer doubles to $2, then the",
+   ["budget constraint intersects the vertical axis at 25 beers.", "slope of the budget constraint rises to -2.", "slope of the budget constraint falls to -4.", "budget constraint shifts inward in a parallel fashion."], 0, "Homework CH21 #1", 21,
+   "情境 A：雞翅 $10、啤酒 $1、所得 $50，雞翅在橫軸、啤酒在縱軸。啤酒價格漲一倍到 $2 時：", ["預算線和縱軸交在 25 杯啤酒", "預算線斜率升到 −2", "預算線斜率降到 −4", "預算線平行內移"],
+   "縱軸截距 = 所得 ÷ 啤酒價格 = 50 ÷ 2 = 25 杯（原本 50）。斜率 = −P雞翅 ÷ P啤酒 = −10 ÷ 2 = −5（原本 −10），不是 −2 或 −4。只有一個價格變，預算線是以橫軸截距（5 份雞翅）為軸心旋轉，不是平行移動。"),
+ Q(SCEN_A + "Refer to Scenario A. If the consumer's income rises to $60, then the budget line for hot wings and beer would",
+   ["now intersect the horizontal axis at 6 orders of hot wings and the vertical axis at 60 beers.", "not change.", "now intersect the horizontal axis at 4 orders of hot wings and the vertical axis at 16 beers.", "rotate outward along the beer axis."], 0, "Homework CH21 #2", 21,
+   "情境 A。如果所得增加到 $60，雞翅和啤酒的預算線會：", ["和橫軸交在 6 份雞翅、縱軸交在 60 杯啤酒", "不變", "和橫軸交在 4 份雞翅、縱軸交在 16 杯啤酒", "沿著啤酒軸向外旋轉"],
+   "所得變、價格不變 → 預算線平行外移。新截距：60 ÷ 10 = 6 份雞翅，60 ÷ 1 = 60 杯啤酒。斜率仍是 −10。"),
+ Q("A budget constraint illustrates the",
+   ["prices that a consumer chooses to pay for products he consumes.", "purchases made by consumers.", "consumption bundles that a consumer can afford.", "consumption bundles that give a consumer equal satisfaction."], 2, "Homework CH21 #3", 21,
+   "預算限制表示的是：", ["消費者選擇為商品支付的價格", "消費者實際買的東西", "消費者買得起的消費組合", "帶給消費者相同滿足的消費組合"],
+   "預算線上和線內的點都是買得起的組合。d 是無異曲線的定義；價格是市場給的，不是消費者選的。"),
+ Q("Suppose a consumer spends her income on two goods: music CDs and DVDs. The price of a CD is $8, and the price of a DVD is $20. If we graph the budget constraint by measuring the quantity of CDs purchased on the vertical axis and the quantity of DVDs on the horizontal axis, what is the slope of the budget constraint?",
+   ["-5.0", "-2.5", "-0.4", "The slope of the budget constraint cannot be determined without knowing the income the consumer has available to spend on the two goods."], 1, "Homework CH21 #4", 21,
+   "消費者把所得花在 CD 和 DVD 上。CD 一片 $8、DVD 一片 $20。CD 在縱軸、DVD 在橫軸時，預算線斜率是多少？", ["−5.0", "−2.5", "−0.4", "不知道所得就無法決定斜率"],
+   "斜率 = −（橫軸商品價格 ÷ 縱軸商品價格）= −20 ÷ 8 = −2.5：多買 1 片 DVD 要少買 2.5 片 CD。斜率只看相對價格，不需要所得（所得只決定截距）。−0.4 是把兩個價格放反了。"),
+ Q("Suppose Raul has budgeted $100 of his monthly income towards two goods: t-shirts and jeans. If the price of a pair of jeans is $20 and last month he spent his $100 on a bundle containing 2 pairs of jeans and 12 t-shirts, which of the following is another point on Raul's budget line?",
+   ["3 pairs of jeans and 16 t-shirts", "1 pair of jeans and 15 t-shirts", "3 pairs of jeans and 6 t-shirts", "0 pairs of jeans and 20 t-shirts"], 3, "Homework CH21 #5", 21,
+   "Raul 每月預算 $100 買 T 恤和牛仔褲。牛仔褲一件 $20；上個月他用 $100 買了 2 件牛仔褲和 12 件 T 恤。下列哪個也在他的預算線上？", ["3 件牛仔褲、16 件 T 恤", "1 件牛仔褲、15 件 T 恤", "3 件牛仔褲、6 件 T 恤", "0 件牛仔褲、20 件 T 恤"],
+   "先求 T 恤價格：100 = 2 × 20 + 12 × P → P = 60 ÷ 12 = $5。逐一檢查剛好花 $100 的：a 60 + 80 = 140；b 20 + 75 = 95；c 60 + 30 = 90；d 0 + 100 = 100 ✓。"),
+ Q("Which of the following is not correct?",
+   ["Indifference curves are downward sloping.", "Indifference curves that are closer to the origin are preferred to indifference curves that are further from the origin.", "Indifference curves are bowed in toward the origin.", "Indifference curves do not cross."], 1, "Homework CH21 #6", 21,
+   "下列何者不正確？", ["無異曲線負斜率", "離原點越近的無異曲線越被偏好", "無異曲線凸向原點", "無異曲線不相交"],
+   "無異曲線的四個性質：負斜率、不相交、凸向原點、離原點<b>越遠</b>越好（東西越多越好）。b 把方向說反了。"),
+ Q("When Ryan has an income of $2,000, he consumes 30 units of good A and 50 units of good B. After Ryan's income decreases to $1,500, he consumes 23 units of good A and 55 units of good B. Which of the following statements is correct?",
+   ["Both goods A and B are normal goods.", "Both goods A and B are inferior goods.", "Good A is a normal good, and good B is an inferior good.", "Good A is an inferior good, and good B is a normal good."], 2, "Homework CH21 #7", 21,
+   "Ryan 所得 $2,000 時消費 30 單位 A、50 單位 B。所得降到 $1,500 後消費 23 單位 A、55 單位 B。何者正確？", ["A、B 都是正常財", "A、B 都是劣等財", "A 是正常財，B 是劣等財", "A 是劣等財，B 是正常財"],
+   "所得下降：A 從 30 減到 23（和所得同方向）→ 正常財；B 從 50 增到 55（和所得反方向）→ 劣等財。"),
+ Q("Refer to Figure A. The price of X is $20, the price of Y is $5, and the consumer's income is $40. Which point represents the consumer's optimal choice?",
+   ["A", "B", "C", "D"], 0, "Homework CH21 #8", 21,
+   "看 Figure A。X 價格 $20、Y 價格 $5、所得 $40。哪一點是消費者的最適選擇？", ["A", "B", "C", "D"],
+   "預算線截距：X 軸 40 ÷ 20 = 2，Y 軸 40 ÷ 5 = 8，就是從 (0, 8) 到 (2, 0) 的線，斜率 −4。這條線和 IC 相切在 A (1, 4)：20 × 1 + 5 × 4 = 40 剛好花完。B、C 在別條預算線上；D 在線內（沒花完）；E 買不起。", FIGA21),
+ Q("Refer to Figure B. Assume that the consumer has an income of $40, the price of a bag of marshmallows is $2, and the price of a bag of chocolate chips is $2. The optimizing consumer will choose to purchase which bundle of marshmallows and chocolate chips?",
+   ["A", "B", "C", "D"], 2, "Homework CH21 #9", 21,
+   "看 Figure B。所得 $40，棉花糖一包 $2、巧克力豆一包 $2。追求最適的消費者會買哪個組合？", ["A", "B", "C", "D"],
+   "截距：40 ÷ 2 = 20 包棉花糖，40 ÷ 2 = 20 包巧克力豆，是從 (0, 20) 到 (20, 0) 那條線，和 I₂ 相切在 C (10, 10)。", FIGB21),
+ Q("Refer to Figure B. Assume that the consumer has an income of $100 and currently optimizes at bundle A. When the price of marshmallows decreases to $5, which bundle will the optimizing consumer choose?",
+   ["A", "B", "C", "D"], 1, "Homework CH21 #10", 21,
+   "看 Figure B。所得 $100，目前最適點在 A。棉花糖價格降到 $5 時，消費者會選哪個組合？", ["A", "B", "C", "D"],
+   "A 在 (0, 10)–(10, 0) 那條線上：$100 只能買 10 包，表示兩種都是 $10。棉花糖降到 $5 → 棉花糖截距變 100 ÷ 5 = 20，巧克力豆截距還是 10：新預算線 (0, 20)–(10, 0)，和 I₁ 相切在 B。", FIGB21),
+]

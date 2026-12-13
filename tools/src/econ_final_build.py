@@ -9,8 +9,8 @@ MID = REPO + "/economics/midterm"
 OUT = REPO + "/economics/final"
 os.makedirs(OUT, exist_ok=True)
 lines = open(MID + "/index.html", encoding="utf-8").read().split("\n")
-CHAPTERS = ["ch10", "ch11", "ch12", "ch13", "ch21", "ch22", "ch28"]
-TITLES = {"ch10": "Ch10 Externalities", "ch11": "Ch11 Public goods", "ch13": "Ch13 Costs", "ch21": "Ch21 Consumer choice", "ch12": "Ch12 Tax system", "ch22": "Ch22 Micro frontiers", "ch28": "Ch28 Unemployment"}
+CHAPTERS = ["ch10", "ch11", "ch12", "ch13", "ch19", "ch20", "ch21", "ch22", "ch28"]
+TITLES = {"ch10": "Ch10 Externalities", "ch11": "Ch11 Public goods", "ch13": "Ch13 Costs", "ch19": "Ch19 Earnings", "ch20": "Ch20 Inequality", "ch21": "Ch21 Consumer choice", "ch12": "Ch12 Tax system", "ch22": "Ch22 Micro frontiers", "ch28": "Ch28 Unemployment"}
 import sys, json
 sys.path.insert(0, HERE)
 from econ_final_hw import HW
@@ -572,11 +572,100 @@ def fig_subcomp():
         b.out(zh("Extra left shoes add nothing without right shoes: right-angle indifference curves; {7 left, 5 right} is as good as {5, 5}.",
                  "沒有右腳鞋，多的左腳鞋沒用：無異曲線是直角；{7 左, 5 右} 和 {5, 5} 一樣好。")) + "</div>"
 
+# ---------- Ch19 / Ch20 figures ----------
+def fig_disc():
+    """Ch19 slide 39: some employers discriminate against women; then non-discriminating firms enter."""
+    a = Fig("L men", "W", "Male workers", vb="-22 -22 362 290")
+    a.curve("cv2", 0, 0, 100, 100, "S<tspan baseline-shift='sub' font-size='10'>M</tspan>")
+    a.curve("cv", 0, 100, 100, 0, "D<tspan baseline-shift='sub' font-size='10'>M</tspan>")
+    a.guide(50, 50, "W", None)
+    a.dot(50, 50)
+    a.arrow(30, 70, 40, 80)
+    a.curve("cv3 dash", 20, 100, 100, 20, "D'<tspan baseline-shift='sub' font-size='10'>M</tspan>")
+    a.guide(60, 60, "W<tspan baseline-shift='sub' font-size='10'>M</tspan>", None, "gl2")
+    a.dot(60, 60)
+    b = Fig("L women", "W", "Female workers", vb="-22 -22 362 290")
+    b.curve("cv2", 0, 0, 100, 100, "S<tspan baseline-shift='sub' font-size='10'>F</tspan>")
+    b.curve("cv", 0, 100, 100, 0, "D<tspan baseline-shift='sub' font-size='10'>F</tspan>")
+    b.guide(50, 50, "W", None)
+    b.dot(50, 50)
+    b.arrow(70, 30, 60, 20)
+    b.curve("cv3 dash", 0, 80, 80, 0, "D'<tspan baseline-shift='sub' font-size='10'>F</tspan>")
+    b.guide(40, 40, "W<tspan baseline-shift='sub' font-size='10'>F</tspan>", None, "gl2")
+    b.dot(40, 40)
+    return '<div class="two">' + a.out(zh("Discriminating firms hire more men: demand for male workers shifts right, the male wage rises to W<sub>M</sub>.",
+                                       "歧視的廠商多雇男性：男性勞動需求右移，男性工資升到 W<sub>M</sub>。")) + \
+        b.out(zh("They hire fewer women: demand for female workers shifts left, the female wage falls to W<sub>F</sub>. The gap W<sub>M</sub> − W<sub>F</sub> is the discriminatory wage differential. Non-discriminating firms can now hire women more cheaply, earn profits and attract entry: D<sub>F</sub> moves back right, D<sub>M</sub> back left, until the wages are equal again.",
+                 "女性雇得少：女性勞動需求左移，女性工資降到 W<sub>F</sub>。W<sub>M</sub> − W<sub>F</sub> 就是歧視造成的工資差距。不歧視的廠商可以用較低工資雇女性、賺到利潤，吸引更多這種廠商進入：D<sub>F</sub> 移回右邊、D<sub>M</sub> 移回左邊，直到工資又相等。")) + "</div>"
+
+def fig_abovew():
+    a = Fig("L labor", "W", "Above-equilibrium wage", vb="-22 -22 362 290")
+    a.curve("cv", 0, 100, 100, 0, "D")
+    a.curve("cv2", 0, 0, 90, 90, "S")
+    a.guide(50, 50, "W₀", "L₀")
+    a.dot(50, 50)
+    a.hline(70, "W₁")
+    a.guide(30, 70, None, "L<tspan baseline-shift='sub' font-size='10'>D</tspan>")
+    a.guide(70, 70, None, "L<tspan baseline-shift='sub' font-size='10'>S</tspan>")
+    a.gap(30, 70, 70, "unemployment", dy=14)
+    return a.out(zh("A wage W₁ above the equilibrium W₀ (from a minimum-wage law, a union or an efficiency wage): firms hire only L<sub>D</sub>, but L<sub>S</sub> people want to work. The gap L<sub>S</sub> − L<sub>D</sub> is a surplus of labor, i.e. unemployment.",
+                    "工資 W₁ 高於均衡 W₀（來自最低工資法、工會或效率工資）：廠商只雇 L<sub>D</sub>，卻有 L<sub>S</sub> 人想工作。L<sub>S</sub> − L<sub>D</sub> 就是勞動過剩，也就是失業。"))
+
+def fig_minw():
+    """Ch20 slide 28: D: W = 10 − L/1000, S: W = L/1000; minimum wage $7."""
+    def base(t):
+        f = Fig("L (work-hours/day)", "W ($/hour)", t, vb="-22 -22 362 290")
+        return f
+    a = base("No minimum wage")
+    a.poly("csf", [(0, 100), (50, 50), (0, 50)])
+    a.poly("psf", [(0, 50), (50, 50), (0, 0)])
+    a.curve("cv", 0, 100, 100, 0, "D")
+    a.curve("cv2", 0, 0, 90, 90, "S")
+    a.guide(50, 50, "5", "5,000")
+    a.tick(p=100, lab="10")
+    a.dot(50, 50)
+    a.text(14, 62, "employer $12.5K", "start")
+    a.text(14, 36, "worker $12.5K", "start")
+    b = base("Minimum wage $7")
+    b.poly("csf", [(0, 100), (30, 70), (0, 70)])
+    b.poly("psf", [(0, 70), (30, 70), (30, 30), (0, 0)])
+    b.poly("dwlf", [(30, 70), (50, 50), (30, 30)])
+    b.curve("cv", 0, 100, 100, 0, "D")
+    b.curve("cv2", 0, 0, 90, 90, "S")
+    b.hline(70, "7")
+    b.guide(30, 30, "3", "3,000")
+    b.tick(q=50, lab="5,000")
+    b.tick(p=100, lab="10")
+    b.text(8, 80, "employer $4.5K", "start")
+    b.text(8, 48, "worker $16.5K", "start")
+    b.text(53, 62, "lost $4K", "start")
+    return '<div class="two">' + a.out(zh("Without a minimum wage: W = $5, L = 5,000. Employer surplus = ½ × 5,000 × (10 − 5) = $12.5K; worker surplus = ½ × 5,000 × 5 = $12.5K; total $25K.",
+                                       "沒有最低工資：W = $5、L = 5,000。雇主剩餘 = ½ × 5,000 × (10 − 5) = $12.5K；勞工剩餘 = ½ × 5,000 × 5 = $12.5K；總剩餘 $25K。")) + \
+        b.out(zh("Minimum wage $7: firms hire only 3,000 hours. Employer surplus = ½ × 3,000 × 3 = $4.5K; worker surplus = 3,000 × (7 − 3) + ½ × 3,000 × 3 = $16.5K; total $21K, so $4K of surplus is lost (½ × 2,000 × 4). Workers who keep their jobs gain; 2,000 hours of work disappear.",
+                 "最低工資 $7：廠商只雇 3,000 小時。雇主剩餘 = ½ × 3,000 × 3 = $4.5K；勞工剩餘 = 3,000 × (7 − 3) + ½ × 3,000 × 3 = $16.5K；總剩餘 $21K，損失 $4K（½ × 2,000 × 4）。保住工作的人得利；少了 2,000 小時的工作。")) + "</div>"
+
+def fig_nit():
+    """Ch20 slide 32: negative income tax, guarantee $8K, rate 40%, break-even $20K (units: $1,000; q = income/30*100)."""
+    a = Fig("Pre-tax income ($1,000s)", "After-tax income ($1,000s)", "Negative income tax", vb="-22 -22 362 290")
+    k = lambda v: v / 30 * 100
+    a.curve("gl", 0, 0, 88, 88, "no tax")
+    a.poly("gainf", [(0, 0), (0, k(8)), (k(20), k(20))])
+    a.curve("cv", 0, k(8), 100, k(8 + 0.6 * 30), "NIT")
+    a.guide(k(20), k(20), "20", "20")
+    a.dot(k(20), k(20))
+    a.tick(p=k(8), lab="8")
+    a.guide(k(10), k(14), "14", "10", "gl2")
+    a.text(k(1.5), k(6.2), "transfer", "start")
+    a.text(k(25), k(20), "tax", "start")
+    return a.out(zh("A family with no income receives $8,000; each extra dollar earned cuts the transfer by 40 cents, so after-tax income = 8 + 0.6 × income. Below $20,000 (the break-even income) the family receives a transfer (green area); above it the family pays tax. Earning $10,000 leaves $14,000.",
+                    "沒有收入的家庭拿到 $8,000；每多賺 1 元，補助少 0.4 元，所以稅後所得 = 8 + 0.6 × 所得。$20,000（損益兩平所得）以下拿補助（綠色區域），以上就要繳稅。賺 $10,000 時稅後有 $14,000。"))
+
 FIGS = {"FIG_LF": fig_lf, "FIG_UNAT": fig_unat, "FIG_STRUCT": fig_struct, "FIG_UNION": fig_union, "FIG_MANDATE": fig_mandate,
         "FIG_INTL": fig_intl, "FIG_PIZZA": fig_pizza, "FIG_THREE": fig_three, "FIG_CORP": fig_corp,
         "FIG_ASYM": fig_asym, "FIG_LEMON": fig_lemon, "FIG_CYCLE": fig_cycle, "FIG_MEDIAN": fig_median,
         "FIG_GAS": fig_gas, "FIG_FLU": fig_flu, "FIG_ALC": fig_alc, "FIG_PERMIT": fig_permit, "FIG_BRIDGE": fig_bridge,
-        "FIG_PROD": fig_prod, "FIG_COSTS": fig_costs, "FIG_LRATC": fig_lratc, "FIG_BUDGET": fig_budget, "FIG_OPT": fig_optimum, "FIG_PRICE": fig_price, "FIG_SUBCOMP": fig_subcomp}
+        "FIG_PROD": fig_prod, "FIG_COSTS": fig_costs, "FIG_LRATC": fig_lratc, "FIG_BUDGET": fig_budget, "FIG_OPT": fig_optimum, "FIG_PRICE": fig_price, "FIG_SUBCOMP": fig_subcomp,
+        "FIG_DISC": fig_disc, "FIG_ABOVEW": fig_abovew, "FIG_MINW": fig_minw, "FIG_NIT": fig_nit}
 chapters = []
 for c in CHAPTERS:
     t = open(os.path.join(HERE, "econ-final", c + ".html"), encoding="utf-8").read()

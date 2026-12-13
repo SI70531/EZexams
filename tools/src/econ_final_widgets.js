@@ -325,4 +325,94 @@ const nums=t=>t.split(/[ ,;]+/).map(Number).filter(x=>isFinite(x)&&x>=0);
  [I,PF,PM,A].forEach(i=>i.addEventListener("input",draw));
  $$(el,".bd-ex").forEach(b=>b.addEventListener("click",()=>{setv(I,b.dataset.i);setv(PF,b.dataset.f);setv(PM,b.dataset.m);}));draw();
 })();
+/* Ch19 discrimination by employers: share s of the demand comes from firms that hire only men.
+   Each group's supply: L = W/2 (W in model units, $ = W/5). Demand per firm group: (share)·(100 − W).
+   Non-discriminating firms hire whichever group is cheaper. */
+(function(){const el=document.getElementById("w-disc");if(!el)return;
+ const S=$(el,".dc-s"),WHO=$(el,".dc-who");let log="";
+ function eq(s){
+  if(s<=0.5)return {wm:50,wf:50,lm:25,lf:25,gap:false};  /* non-discriminating firms can absorb the extra women: one wage */
+  const wm=100*s/(s+0.5),wf=100*(1-s)/(1.5-s);return {wm,wf,lm:wm/2,lf:wf/2,gap:true};
+ }
+ function panel(x0,lab,w,l,sh){
+  const px=q=>x0+150*q/100,py=p=>190-160*p/100;
+  let g='<line class="ax" x1="'+x0+'" y1="190" x2="'+(x0+150)+'" y2="190"/><line class="ax" x1="'+x0+'" y1="190" x2="'+x0+'" y2="25"/>';
+  g+='<text x="'+(x0+150)+'" y="208" text-anchor="end">'+lab+'</text>';
+  g+='<line class="line2" x1="'+px(0)+'" y1="'+py(0)+'" x2="'+px(50)+'" y2="'+py(100)+'"/>';            /* supply L = W/2 */
+  g+='<line class="line" x1="'+px(0)+'" y1="'+py(sh)+'" x2="'+px(sh)+'" y2="'+py(0)+'"/>';                /* the demand this group faces */
+  g+='<line class="gl" x1="'+x0+'" y1="'+py(w).toFixed(1)+'" x2="'+px(l).toFixed(1)+'" y2="'+py(w).toFixed(1)+'"/>';
+  g+='<circle class="dotp" cx="'+px(l).toFixed(1)+'" cy="'+py(w).toFixed(1)+'" r="4.5"/><text class="t-seal" x="'+(px(l)+7).toFixed(1)+'" y="'+(py(w)-6).toFixed(1)+'">$'+f(w/5,2)+'</text>';
+  return g;
+ }
+ function draw(){
+  const s=(+S.value)/100,e=eq(s);
+  /* each panel's demand line is drawn through its equilibrium, so the picture matches the numbers */
+  const g='<svg viewBox="0 0 380 220" role="img">'+panel(30,"men",e.wm,e.lm,e.wm+e.lm)+panel(210,"women",e.wf,e.lf,e.wf+e.lf)+'</svg>';
+  $(el,".dc-svg").innerHTML=g;
+  const who=WHO.value;
+  let why="";
+  if(!e.gap)why="Discriminating firms are "+Math.round(s*100)+"% of the demand. The other firms still hire men and women and pay the same wage, so there is no gap: discrimination only shifts who works where.";
+  else why="Discriminating firms are "+Math.round(s*100)+"% of the demand: too many for the other firms to absorb all the women. Men earn $"+f(e.wm/5,2)+", women $"+f(e.wf/5,2)+": a gap of $"+f((e.wm-e.wf)/5,2)+" an hour.";
+  const fix=who==="emp"?"Employers: a non-discriminating firm pays women less for the same work, so it has lower costs and profits. Press “Time passes”: such firms enter and grow, the discriminating share falls and the gap closes.":
+   who==="cus"?"Customers: firms that hire the group customers prefer earn more, so the profit motive keeps the discrimination going. “Time passes” changes nothing.":
+   "Government: the law requires it (apartheid, segregation laws), so firms cannot compete it away. “Time passes” changes nothing.";
+  $(el,".dc-out").textContent=(log?log+"\n":"")+why+"\n"+fix;
+ }
+ S.addEventListener("input",()=>{log="";draw();});WHO.addEventListener("change",()=>{log="";draw();});
+ $(el,".dc-time").addEventListener("click",()=>{
+  if(WHO.value!=="emp"){log="Time passes: nothing changes, because profits do not punish this discrimination.";draw();return;}
+  const s=+S.value;if(s<=0){log="No discriminating firms left.";draw();return;}
+  setv(S,Math.max(0,s-10));log="Time passes: non-discriminating firms earned profits and entered; the discriminating share fell from "+s+"% to "+S.value+"%.";draw();});
+ draw();
+})();
+
+/* Ch20 minimum wage and total surplus: D: W = 10 − L/1000, S: W = L/1000 (slide 28) */
+(function(){const el=document.getElementById("w-minw");if(!el)return;
+ const M=$(el,".mw-w");
+ function draw(){
+  const w=+M.value,eqL=5000;let L,ws,es,dwl;
+  if(w<=5){L=eqL;es=0.5*eqL*5;ws=0.5*eqL*5;dwl=0;}
+  else{L=(10-w)*1000;const sl=L/1000;es=0.5*L*(10-w);ws=L*(w-sl)+0.5*L*sl;dwl=0.5*(eqL-L)*(w-sl);}
+  const q=v=>v/100,p=v=>v*10;
+  let g=axes("L (hours/day)","W ($/hour)");
+  if(w>5){const sl=L/1000;
+   g+='<polygon class="cs" points="'+[[0,10],[L,w],[0,w]].map(a=>X(q(a[0])).toFixed(1)+","+Y(p(a[1])).toFixed(1)).join(" ")+'"/>';
+   g+='<polygon class="rev" points="'+[[0,w],[L,w],[L,sl],[0,0]].map(a=>X(q(a[0])).toFixed(1)+","+Y(p(a[1])).toFixed(1)).join(" ")+'"/>';
+   g+='<polygon class="dwl" points="'+[[L,w],[eqL,5],[L,sl]].map(a=>X(q(a[0])).toFixed(1)+","+Y(p(a[1])).toFixed(1)).join(" ")+'"/>';
+   g+=line("gl",0,p(w),100,p(w))+txt("t-seal",1,p(w)+2,"min wage $"+f(w,2));
+  }else{
+   g+='<polygon class="cs" points="'+[[0,10],[eqL,5],[0,5]].map(a=>X(q(a[0])).toFixed(1)+","+Y(p(a[1])).toFixed(1)).join(" ")+'"/>';
+   g+='<polygon class="rev" points="'+[[0,5],[eqL,5],[0,0]].map(a=>X(q(a[0])).toFixed(1)+","+Y(p(a[1])).toFixed(1)).join(" ")+'"/>';
+  }
+  g+=line("line",0,100,100,0)+line("line2",0,0,90,90)+txt("",100,4,"D","end")+txt("",90,93,"S","end");
+  $(el,".mw-svg").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img">'+g+'</svg>';
+  const tot=es+ws;
+  $(el,".mw-out").textContent=(w<=5?"$"+f(w,2)+" is not above the equilibrium wage $5: the law does not bind. ":"")+
+   "Employment = "+L.toLocaleString("en-US")+" hours ("+(eqL-L).toLocaleString("en-US")+" hours of work lost)\n"+
+   "Employer surplus (blue) = $"+f(es/1000,2)+"K\nWorker surplus (grey) = $"+f(ws/1000,2)+"K\nTotal surplus = $"+f(tot/1000,2)+"K (was $25K) → lost (red) $"+f(dwl/1000,2)+"K\n"+
+   "Total earnings = $"+f(Math.max(w,5)*L/1000,2)+"K (was $25K)"+(w>5?(Math.max(w,5)*L>25000?": higher, because demand is inelastic enough here.":": lower: the lost hours outweigh the higher wage."):"");
+ }
+ M.addEventListener("input",draw);$$(el,".mw-ex").forEach(b=>b.addEventListener("click",()=>setv(M,b.dataset.w)));draw();
+})();
+
+/* Ch20 negative income tax: after-tax income = G + (1 − t) × income */
+(function(){const el=document.getElementById("w-nit");if(!el)return;
+ const G=$(el,".nt-g"),T=$(el,".nt-t"),I=$(el,".nt-i");
+ function draw(){
+  const g0=+G.value,t=(+T.value)/100,y=+I.value,be=t>0?g0/t:Infinity,after=g0+(1-t)*y;
+  const MX=60,q=v=>v/MX*100;
+  let g=axes("pre-tax income ($1,000s)","after-tax ($1,000s)");
+  g+=line("gl",0,0,100,100)+txt("",100,97,"no tax","end");
+  g+=line("line",0,q(g0),100,q(g0+(1-t)*MX));
+  if(be<=MX)g+='<circle class="dotp" cx="'+X(q(be)).toFixed(1)+'" cy="'+Y(q(be)).toFixed(1)+'" r="4"/>'+txt("t-seal",q(be)+2,q(be)-6,"break-even "+f(be,1));
+  g+=line("gl2",q(y),q(y),q(y),q(after))+'<circle class="dotp" cx="'+X(q(y)).toFixed(1)+'" cy="'+Y(q(after)).toFixed(1)+'" r="4.5"/>';
+  $(el,".nt-svg").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img">'+g+'</svg>';
+  const net=after-y;
+  $(el,".nt-out").textContent="After-tax income = "+f(g0,1)+" + (1 − "+f(t,2)+") × "+f(y,1)+" = $"+f(after,2)+"K\n"+
+   (net>=0?"The family receives a transfer of $"+f(net,2)+"K.":"The family pays tax of $"+f(-net,2)+"K.")+"\n"+
+   "Break-even income = G ÷ t = "+f(g0,1)+" ÷ "+f(t,2)+" = $"+(isFinite(be)?f(be,2)+"K":"∞")+"\n"+
+   "Each extra $1 earned raises after-tax income by only $"+f(1-t,2)+": an effective marginal tax rate of "+Math.round(t*100)+"%. A bigger guarantee with the same break-even needs a higher rate, which weakens the incentive to work.";
+ }
+ [G,T,I].forEach(i=>i.addEventListener("input",draw));draw();
+})();
 })();

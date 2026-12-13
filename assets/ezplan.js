@@ -13,11 +13,11 @@
     function render(){
       const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
       const N=+(box.dataset.days||7),U=units.length,DAY=864e5;
-      /* plan days: the N days before the exam, counted back from exam-1, but a day on which another subject has its
-         exam is skipped (only that exam that day), so the plan starts earlier and still has N days */
+      /* plan days: the N days before the exam, counted back from exam-1, but the day before another subject's exam is
+         skipped (that day belongs to that exam), so the plan starts earlier and still has N days */
       const pad=n=>String(n).padStart(2,"0"),isoOf=dd=>dd.getFullYear()+"-"+pad(dd.getMonth()+1)+"-"+pad(dd.getDate());
       const me=window.EZDATES&&EZDATES.here?EZDATES.here():null;
-      const busy=new Set(window.EZDATES&&EZDATES.all?Object.entries(EZDATES.all).filter(([k,v])=>k!==me&&v!=="TBA").map(([k,v])=>v):[]);
+      const busy=new Set(window.EZDATES&&EZDATES.all?Object.entries(EZDATES.all).filter(([k,v])=>k!==me&&v!=="TBA").map(([k,v])=>{const [y,m,d]=v.split("-").map(Number);return isoOf(new Date(y,m-1,d-1));}):[]);
       const days=[];const cur=new Date(EXAM);
       while(days.length<N){cur.setDate(cur.getDate()-1);if(!busy.has(isoOf(cur)))days.unshift(new Date(cur));}
       const start=days[0];

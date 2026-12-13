@@ -58,6 +58,7 @@
 @keyframes fxpts{from{transform:translate(-50%,0) scale(.4);opacity:0}20%{transform:translate(-50%,-14px) scale(1.4);opacity:1}to{transform:translate(-50%,-70px) scale(1);opacity:0}}
 .ticket.fx-tilt{transform-style:preserve-3d;will-change:transform}   /* only while tilting: a resting card stays a flat layer, so its text is drawn sharp */
 .ticket.fx-tilt{transition:transform .08s linear,box-shadow .2s}
+.ticket.fx-tilt{animation:none!important;opacity:1}   /* a short ticket also carries the scroll-in animation (fx-sv), whose transform would override the tilt */
 .ticket .fx-shine{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;opacity:0;transition:opacity .25s;
   background:radial-gradient(360px circle at var(--mx) var(--my),color-mix(in srgb,#fff 48%,transparent),transparent 60%);mix-blend-mode:soft-light}
 .ticket:hover .fx-shine{opacity:1}

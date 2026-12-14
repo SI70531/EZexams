@@ -56,8 +56,13 @@ header.wrap{padding-block:max(20px,env(safe-area-inset-top,0px)) 0}
 .hero p{margin:0;color:var(--ink70);max-width:46ch;font-size:16.5px}
 main{padding-block:36px 72px}
 main.wrap{zoom:var(--fz,1.2);max-width:calc(960px / var(--fz,1.2))}
-.subjgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 24px;align-items:start}
-.subjgrid .tickets{grid-template-columns:1fr}
+.subjgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 24px;align-items:stretch;grid-auto-rows:1fr}
+.subjgrid .tickets{grid-template-columns:1fr;flex:1;grid-auto-rows:1fr}
+/* every subject card in a term is the same size: rows share the tallest card's height, and the card fills its cell */
+.subjgrid>.exam-subj{display:flex;flex-direction:column}
+.subjgrid .ticket{height:100%}
+.subjgrid .ticket .main{display:flex;flex-direction:column;align-items:flex-start}
+.subjgrid .ticket .main .go{margin-top:auto;padding-top:14px}
 .term{margin:0 0 56px}
 .termh{font-family:var(--f-display);font-size:clamp(26px,4vw,34px);margin:0 0 24px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
 .subjgrid .empty{color:var(--muted);margin:0}

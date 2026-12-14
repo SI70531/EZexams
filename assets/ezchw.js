@@ -5,7 +5,7 @@
    - The reference answer stays in the page but is never shown: it goes to the AI as a reference only.
    - The AI grades against the chapter's notes (the section the question belongs to): it may not require or reward
      ideas that are not in the notes, and it scores the idea, not the wording of the reference answer.
-   - The AI also writes a model answer (English + 中文, the same ANSWER box as before). It appears after grading, and
+   - The AI also writes a model answer (in Chinese only, the same ANSWER box as before). It appears after grading, and
      「Show answer」 shows it without answering. Answers are saved and synced to the account (record "aians"), so they show
      on every device without being written again.
    Used by each subject's app.js (EZchw.is / EZchw.grade / EZchw.setup). Outside a chapter tab, a question's notes are
@@ -30,7 +30,7 @@
   const pick=all=>{const c={};Object.keys(all).forEach(k=>{if(k.startsWith(PG+"|"))c[k.slice(PG.length+1)]=all[k];});return c;};
   CACHE=pick(ALL);
   let synced=false;
-  const keep=(id,en,zh)=>{if(!en)return;const v={en:String(en),zh:String(zh||""),at:Date.now()};CACHE[id]=v;
+  const keep=(id,en,zh)=>{if(!en&&!zh)return;const v={en:String(en),zh:String(zh||""),at:Date.now()};CACHE[id]=v;
     try{const all=readAll();all[PG+"|"+id]=v;localStorage.setItem(SK,JSON.stringify(all));if(synced&&window.EZSync)EZSync.changed(SK);}catch(e){}};
   const mergeAns=(local,remote)=>{const out=Object.assign({},remote||{});Object.keys(local||{}).forEach(k=>{if(!out[k]||((local[k].at||0)>(out[k].at||0)))out[k]=local[k];});return out;};
   window.addEventListener("load",()=>setTimeout(()=>{
@@ -98,7 +98,7 @@
 "- Scoring procedure (apply it the same way every time): decide the key points a full answer needs, from the notes; give each an equal share of the points; each point is present and correct (full share), partly there or vague (half), or missing/wrong (0); add up and round DOWN to the nearest 0.5. No credit for length or effort.",
 "- An empty or irrelevant answer scores 0.",
 "For EACH item also write a model answer based only on the notes, the way a strong student would write it in the exam:",
-"  The model answer is the worked explanation a student reads INSTEAD of asking a teacher, so make it detailed, not a bare result. Use these parts, each on its own line, with a blank line between parts: (1) a short recap of the rules, definitions or procedure from the notes that the question relies on (2 to 6 bullet lines starting with '- '); (2) the step-by-step working: for a trace, a table, a calculation or code, go through EVERY step in order, 'Step 1: ...', 'Step 2: ...', and state the state after each step (for example the list contents, the values computed, the return value); (3) the final answer to EVERY blank or part, labelled (a), (b), (c) in order, each with one line of reason saying why that is the answer; (4) one line on the common mistake to avoid, only if there is a typical one. Use **double asterisks** for key terms and answers, and `backticks` for code and function names. Plain text otherwise, no tables, no headings with #. answer_en: in English (a plain definition question may stay short, 1-2 sentences); answer_zh: the same answer in Traditional Chinese (Taiwan), keeping technical terms in English like 中斷（interrupt）.",
+"  The model answer is the worked explanation a student reads INSTEAD of asking a teacher, so make it detailed, not a bare result. Use these parts, each on its own line, with a blank line between parts: (1) a short recap of the rules, definitions or procedure from the notes that the question relies on (2 to 6 bullet lines starting with '- '); (2) the step-by-step working: for a trace, a table, a calculation or code, go through EVERY step in order, 'Step 1: ...', 'Step 2: ...', and state the state after each step (for example the list contents, the values computed, the return value); (3) the final answer to EVERY blank or part, labelled (a), (b), (c) in order, each with one line of reason saying why that is the answer; (4) one line on the common mistake to avoid, only if there is a typical one. Use **double asterisks** for key terms and answers, and `backticks` for code and function names. Plain text otherwise, no tables, no headings with #. Write the model answer ONLY in Traditional Chinese (Taiwan) as answer_zh, keeping technical terms, code, function names and option letters in English like 中斷（interrupt）; answer_en must be an empty string "" (the student reads the explanation in Chinese only). A plain definition question may stay short, 1-2 sentences.",
 "score is a NUMBER from 0 to that item's points (e.g. 5 for a full answer worth 5 points), and it must agree with verdict: correct = full points, partial = more than 0 and less than full, wrong = 0.",
 "Reply with ONLY a JSON array: [{\"id\":\"...\",\"score\":<number>,\"verdict\":\"correct|partial|wrong\",\"feedback\":\"1-3 sentences in Traditional Chinese: what is right, what is missing or wrong\",\"missing\":[\"short English keywords the answer lacked\"],\"answer_en\":\"...\",\"answer_zh\":\"...\"}]",
 "",
@@ -128,7 +128,7 @@ context(items),
     return [
 "Write model answers to written exam questions of a university course ("+course()+").",
 "Base every answer only on the COURSE NOTES below; do not add ideas that are not in the notes. A REFERENCE answer is given for reference only; you may word and organise your answer differently.",
-"The model answer is the worked explanation a student reads INSTEAD of asking a teacher, so make it detailed, not a bare result. Use these parts, each on its own line, with a blank line between parts: (1) a short recap of the rules, definitions or procedure from the notes that the question relies on (2 to 6 bullet lines starting with '- '); (2) the step-by-step working: for a trace, a table, a calculation or code, go through EVERY step in order, 'Step 1: ...', 'Step 2: ...', and state the state after each step (for example the list contents, the values computed, the return value); (3) the final answer to EVERY blank or part, labelled (a), (b), (c) in order, each with one line of reason saying why that is the answer; (4) one line on the common mistake to avoid, only if there is a typical one. Use **double asterisks** for key terms and answers, and `backticks` for code and function names. Plain text otherwise, no tables, no headings with #. Write answer_en in English; answer_zh the same answer in Traditional Chinese (Taiwan), keeping technical terms in English like 中斷（interrupt）.",
+"The model answer is the worked explanation a student reads INSTEAD of asking a teacher, so make it detailed, not a bare result. Use these parts, each on its own line, with a blank line between parts: (1) a short recap of the rules, definitions or procedure from the notes that the question relies on (2 to 6 bullet lines starting with '- '); (2) the step-by-step working: for a trace, a table, a calculation or code, go through EVERY step in order, 'Step 1: ...', 'Step 2: ...', and state the state after each step (for example the list contents, the values computed, the return value); (3) the final answer to EVERY blank or part, labelled (a), (b), (c) in order, each with one line of reason saying why that is the answer; (4) one line on the common mistake to avoid, only if there is a typical one. Use **double asterisks** for key terms and answers, and `backticks` for code and function names. Plain text otherwise, no tables, no headings with #. Write the model answer ONLY in Traditional Chinese (Taiwan) as answer_zh, keeping technical terms, code, function names and option letters in English like 中斷（interrupt）; answer_en must be an empty string "".",
 "Reply with ONLY a JSON array: [{\"id\":\"...\",\"answer_en\":\"...\",\"answer_zh\":\"...\"}]",
 "",
 context(items),
@@ -146,7 +146,8 @@ context(items),
     const a=CACHE[q.id];let box=q.querySelector(":scope > .aians");
     if(!a){if(box)box.remove();return;}
     if(!box){box=document.createElement("div");box.className="box en aians";(q.querySelector(":scope > .gres")||q.lastElementChild).after(box);}
-    box.innerHTML='<span class="lbl">ANSWER</span>'+fmtA(a.en)+(a.zh?'<div class="zhtr"><span>Chinese</span>'+fmtA(a.zh)+'</div>':'')+'';
+    /* the explanation is shown in Chinese only; an English version (older answers) is used only when there is no Chinese one */
+    box.innerHTML='<span class="lbl">ANSWER</span>'+(a.zh?fmtA(a.zh):fmtA(a.en));
     if(open!==undefined)box.hidden=!open;
     const b=q.querySelector(".aibtn");if(b)b.textContent=box.hidden?"Show answer":"Hide answer";
   }
@@ -208,7 +209,7 @@ context(items),
         b.disabled=true;stat.textContent="Writing answer…";
         try{
           const it=info(q),r=arrOf(await S0.json(answerPrompt([it]),{modelTier:"default"})).find(x=>String(x.id)===q.id);
-          if(!r||!r.answer_en)throw Object.assign(new Error("empty"),{code:"empty_completion"});
+          if(!r||!(r.answer_en||r.answer_zh))throw Object.assign(new Error("empty"),{code:"empty_completion"});
           keep(q.id,r.answer_en,r.answer_zh);showAnswer(q,true);stat.textContent="";
         }catch(e){fail(stat,why(e)+"Please try again later.",()=>b.click());}
         finally{b.disabled=false;}

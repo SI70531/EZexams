@@ -278,8 +278,8 @@
         const r=await post("/gen/wgrade",body);
         const sc=Math.max(0,Math.min(+r.p||+q.dataset.pts,+r.score||0));
         ctx.st.grade[q.id]={score:sc,verdict:r.verdict||(sc>=(+q.dataset.pts)?"correct":sc>0?"partial":"wrong"),feedback:String(r.feedback||""),missing:Array.isArray(r.missing)?r.missing.map(String):[],ans,ai:true};
-        window.EZchw.keep(q.id,r.answer_en,r.answer_zh);
-        render(q);window.EZchw.showAnswer(q,true);
+        try{window.EZchw.keep(q.id,r.answer_en,r.answer_zh);}catch(e){}   /* a model-answer hiccup must never cost the grade */
+        render(q);try{window.EZchw.showAnswer(q,true);}catch(e){}
         done++;
       }
       save();upd();

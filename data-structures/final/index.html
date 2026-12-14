@@ -44,7 +44,7 @@
 </head>
 <body>
 <link rel="stylesheet" href="../../assets/fonts/fonts.css?v=58120fdf">
-<link rel="stylesheet" href="../../assets/ezbase.css?v=0ce7f789">
+<link rel="stylesheet" href="../../assets/ezbase.css?v=27969e83">
 <link rel="stylesheet" href="../../assets/ezglass.css?v=fabc159f">
 <style>
 /* Layout: the study guide as a linked list. Tabs run node to node; each cover carries a node card (state, progress, link to the next view). Same EZexams system as the OS page. */
@@ -1351,6 +1351,7 @@ any other queen.
 7 return
 <b>end</b> queens8
 <span class="c">Algorithm 4-15　Eight queens problem</span></pre><details class="exp" open><summary>逐行拆解　Algorithm 4-15　queens8：八皇后（回溯）</summary><div class="exh">在做什麼</div><p>在 boardSize × boardSize 的棋盤每一列放一個皇后，任兩個都不能互相吃（同行、同列、同對角線）。一列一列往下放；某一列的每一格都被攻擊時，就把上一列的皇后拿起來（pop），往右移一格再試，這就是回溯。堆疊存目前放好的每個皇后的 [row, col]。</p><div class="exh">逐行拆解</div><ul><li><code>1 createStack (stack)</code>、<code>2 set row to 1</code>、<code>3 set col to 0</code>：從第 1 列開始，col = 0 表示還沒試任何一格。</li><li><code>4 loop (row &lt;= boardSize)</code>：還有列沒放完。</li><li><code>4.1 loop (col &lt;= boardSize AND row &lt;= boardSize)</code>：在目前這一列往右試。</li><li><code>4.1.1 add 1 to col</code>：試下一格。</li><li><code>4.1.2 if (not guarded (row, col))</code>：這格沒有被已放的皇后攻擊 →</li><li><code>4.1.2.1 place queen at board [row][col]</code>：放皇后。</li><li><code>4.1.2.2 pushStack (stack, [row, col])</code>：記下位置，以後回溯要用。</li><li><code>4.1.2.3 add 1 to row</code>、<code>4.1.2.4 set col to 0</code>：換下一列，從頭開始試。</li><li><code>4.1.4 loop (col &gt;= boardSize)</code>：這一列已經試到最後一格了（整列都不行）→ 回溯：</li><li><code>4.1.4.1 popStack (stack, [row, col])</code>：拿回上一個皇后的位置，row 和 col 都變回它的值。</li><li><code>4.1.4.2 remove queen at board[row][col]</code>：把它拿起來。回到 4.1 時 col 會再加 1，也就是把那個皇后往右移一格重試。如果它也已經在最後一格，就再 pop 一次。</li><li><code>6 printBoard (stack)</code>：所有列都放好了，堆疊裡就是答案，印出棋盤。</li></ul><div class="exh">走一遍</div><p>4 × 4：第 1 列放 (1,1) → 第 2 列 (2,1)(2,2) 被攻擊，放 (2,3) → 第 3 列四格都被攻擊 → pop (2,3)，改試 (2,4) → 放 (3,2) → 第 4 列都不行 → pop (3,2)，試 (3,3)(3,4) 不行 → pop (2,4)，第 2 列沒格子了 → pop (1,1)，改放 (1,2) → (2,4) → (3,1) → (4,3)：完成。</p><div class="exh">填空重點</div><ul><li>放得下：<code>place queen</code>、<code>pushStack (stack, [row, col])</code>、<code>row + 1</code>、<code>col = 0</code>。</li><li>整列都不行：<code>loop (col &gt;= boardSize)</code> 裡 <code>popStack (stack, [row, col])</code> 和 <code>remove queen</code>。</li><li>堆疊在這裡的角色：記住每一步的選擇，才能回到上一步改選（回溯）。</li></ul></details></div>
+<div class="lab" data-lab="queens"></div>
 <div class="algback"><button class="btn" type="button" data-alg-back>↑ Back to menu</button></div>
 </div>
 
@@ -2187,7 +2188,7 @@ one of four queues.
 <script src="../../assets/ezchw.js?v=087dbe32"></script>
 <script src="../../assets/ezgen.js?v=bcdd24ba"></script>
 <script src="../../assets/ezgenw.js?v=5f1f762b"></script>
-<script src="app.js?v=c776fb1e"></script>
+<script src="app.js?v=bf0cb591"></script>
 <script src="../../assets/eztraps.js?v=d779a370" defer></script>
 <script>window.EZ_MC_PTS=40; /* MC 40 + Fill-in Questions 20 + Quiz 40 = 100, like the midterm */</script>
 <script src="../../assets/ezquiz.js?v=4555b4c8"></script>

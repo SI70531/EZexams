@@ -320,3 +320,87 @@ function hufflab(el){
     log.innerHTML=msg+extra+"<br>Root weight = total weight = "+total+".";}
   bN.onclick=()=>merge();bA.onclick=()=>{while(merge());};bR.onclick=reset;inp.addEventListener("change",reset);reset();
 }
+
+
+/* ---------- Ch4 Algorithm 4-15 queens8, step by step ---------- */
+function queens(el){
+  frame(el,"Eight queens, step by step (Algorithm 4-15)","Each step is one line of the pseudocode. Yellow = the square being tried; red line = the queen that guards it; the stack on the right holds the queens placed so far, top first. Play runs it, Next / Back go one step.");
+  const ctl=$("div","labrow");
+  const nsel=$("select","labin");[4,5,6,8].forEach(n=>{const o=$("option",null,n+" × "+n);o.value=n;nsel.appendChild(o);});nsel.setAttribute("aria-label","board size");
+  const bB=$("button","btn","Back"),bN=$("button","btn primary","Next"),bP=$("button","btn","▶ Play"),bE=$("button","btn","Jump to the end"),bR=$("button","btn","Reset");
+  [bB,bN,bP,bE,bR].forEach(b=>b.type="button");
+  const sp=$("input","labin");sp.type="range";sp.min=1;sp.max=30;sp.value=5;sp.setAttribute("aria-label","speed");
+  ctl.append($("label","small","board"),nsel,bB,bN,bP,bE,bR,$("label","small","speed"),sp);el.appendChild(ctl);
+  const wrap=$("div");wrap.style.cssText="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start";el.appendChild(wrap);
+  const boardBox=$("div");const side=$("div");side.style.cssText="flex:1;min-width:230px";wrap.append(boardBox,side);
+  const code=$("div","lablog");code.style.cssText="font-family:var(--f-mono,monospace);margin:0 0 8px";
+  const stk=$("div");side.append(code,stk);
+  const log=$("div","lablog");el.appendChild(log);
+  const LINES={"2":"2 set row to 1","3":"3 set col to 0","4.1.1":"4.1.1 add 1 to col","4.1.2":"4.1.2 if (not guarded (row, col))","4.1.2.1":"4.1.2.1 place queen at board [row][col]",
+    "4.1.2.2":"4.1.2.2 pushStack (stack, [row, col])","4.1.2.3":"4.1.2.3 add 1 to row","4.1.2.4":"4.1.2.4 set col to 0","4.1.4":"4.1.4 loop (col >= boardSize)",
+    "4.1.4.1":"4.1.4.1 popStack (stack, [row, col])","4.1.4.2":"4.1.4.2 remove queen at board[row][col]","6":"6 printBoard (stack)"};
+  let N,T,k,timer=null;
+  /* run the pseudocode once and record every step */
+  function trace(n){
+    const st=[],S=[];let row=1,col=0;
+    const snap=(line,msg,extra)=>S.push(Object.assign({line,msg,stack:st.map(q=>q.slice()),row,col},extra||{}));
+    snap("2","row = 1：從第 1 列開始放。");snap("3","col = 0：這一列還沒試任何一格（下一步加 1 才從第 1 行開始）。");
+    const guard=(r,c)=>st.find(([qr,qc])=>qc===c||Math.abs(qr-r)===Math.abs(qc-c));
+    let guardCount=0;
+    while(row<=n){
+      while(col<=n&&row<=n){
+        col++;
+        if(col>n){snap("4.1.1","col 加 1 變成 "+col+"，超過棋盤了：第 "+row+" 列每一格都試過，都不能放。");break;}
+        snap("4.1.1","col 加 1：試第 "+row+" 列第 "+col+" 行。",{tr:row,tc:col});
+        const g=guard(row,col);
+        if(g){guardCount++;snap("4.1.2","("+row+","+col+") 被 ("+g[0]+","+g[1]+") 的皇后攻擊（"+(g[1]===col?"同一行":"同一條斜線")+"），不能放 → 回到 4.1 再試下一格。",{tr:row,tc:col,att:g});continue;}
+        snap("4.1.2","("+row+","+col+") 沒有被任何皇后攻擊，可以放。",{tr:row,tc:col,ok:1});
+        st.push([row,col]);snap("4.1.2.1","在 ("+row+","+col+") 放一個皇后。",{tr:row,tc:col,ok:1});
+        snap("4.1.2.2","push [ "+row+", "+col+" ]：記下這個皇后的位置，之後走不下去時才能回到這裡改放。",{tr:row,tc:col,ok:1,pushed:1});
+        row++;snap("4.1.2.3","row 加 1：換第 "+row+" 列"+(row>n?"（已經超過最後一列：全部放好了）":"")+"。");
+        col=0;snap("4.1.2.4","col = 0：新的一列從頭開始試。");
+        if(row>n)break;
+      }
+      if(row>n)break;
+      while(col>=n){
+        snap("4.1.4","col = "+col+" ≥ "+n+"：第 "+row+" 列已經沒有格子可以試了 → 回溯（backtrack）。");
+        if(!st.length){snap("4.1.4","堆疊空了：沒有解。",{});return S;}
+        const q=st.pop();row=q[0];col=q[1];
+        snap("4.1.4.1","pop 得到 [ "+row+", "+col+" ]：row 和 col 都變回上一個皇后的位置。",{tr:row,tc:col,popped:1});
+        snap("4.1.4.2","把 ("+row+","+col+") 的皇后拿起來。回到 4.1 時 col 會加 1，也就是把它往右移一格重試"+(col>=n?"；但它已經在最後一行，所以還要再 pop 一次":"")+"。",{tr:row,tc:col});
+      }
+    }
+    snap("6","全部 "+n+" 列都放好了：堆疊裡就是答案，印出棋盤（一共 "+(S.length+1)+" 步）。",{done:1});
+    return S;
+  }
+  function draw(){
+    const s=T[k],n=N,C=Math.min(60,Math.floor(400/n)),W=n*C+40;
+    /* plain wrapper (not .fig): it is redrawn every step, so it must not replay the self-drawing animation (dark mode: see .qboard in ezbase.css) */
+    let g='<div class="qboard" style="margin:0"><svg viewBox="0 0 '+W+' '+(n*C+40)+'" width="'+W+'" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Liberation Sans, sans-serif">';
+    for(let r=1;r<=n;r++){g+='<text x="14" y="'+(30+(r-.5)*C+4)+'" font-size="11" fill="#8a93a6" text-anchor="middle">'+r+'</text>';
+      for(let c=1;c<=n;c++){const x=30+(c-1)*C,y=30+(r-1)*C;let f=(r+c)%2?"#e7ecf5":"#ffffff";
+        if(s.tr===r&&s.tc===c)f=s.att?"#fbd5cf":s.ok?"#cfe9d4":"#ffe39a";
+        g+='<rect x="'+x+'" y="'+y+'" width="'+C+'" height="'+C+'" fill="'+f+'" stroke="#1d2433" stroke-width=".8"/>';}}
+    for(let c=1;c<=n;c++)g+='<text x="'+(30+(c-.5)*C)+'" y="20" font-size="11" fill="#8a93a6" text-anchor="middle">'+c+'</text>';
+    if(s.row<=n&&!s.done)g+='<rect x="28" y="'+(28+(s.row-1)*C)+'" width="'+(n*C+4)+'" height="'+(C+4)+'" fill="none" stroke="#2a6fd6" stroke-width="2" stroke-dasharray="5 4"/>';
+    s.stack.forEach(([r,c],i)=>{const top=i===s.stack.length-1;g+='<text x="'+(30+(c-.5)*C)+'" y="'+(30+(r-.5)*C+C*.22)+'" font-size="'+Math.round(C*.62)+'" text-anchor="middle" font-weight="700" fill="'+(top&&s.pushed?"#2f8a5b":"#d64933")+'">Q</text>';});
+    if(s.att){const [ar,ac]=s.att;g+='<line x1="'+(30+(ac-.5)*C)+'" y1="'+(30+(ar-.5)*C)+'" x2="'+(30+(s.tc-.5)*C)+'" y2="'+(30+(s.tr-.5)*C)+'" stroke="#d64933" stroke-width="2.5"/>';}
+    if(s.popped)g+='<text x="'+(30+(s.tc-.5)*C)+'" y="'+(30+(s.tr-.5)*C+C*.22)+'" font-size="'+Math.round(C*.62)+'" text-anchor="middle" font-weight="700" fill="#d64933" opacity=".35">Q</text>';
+    boardBox.innerHTML=g+'</svg></div>';
+    code.innerHTML="<b>"+esc(LINES[s.line]||s.line)+"</b><br>row = "+s.row+"，col = "+s.col;
+    let h='<div class="small">stack (top first)</div><div style="display:flex;flex-direction:column;gap:4px;margin-top:4px">';
+    if(!s.stack.length)h+='<div class="small">(empty)</div>';
+    s.stack.slice().reverse().forEach((q,i)=>{h+='<div style="font-family:var(--f-mono,monospace);border:1px solid var(--line);border-radius:6px;padding:3px 10px;'+(i===0?'background:var(--seal-soft);border-color:var(--seal-line);font-weight:700':'')+'">[ '+q[0]+', '+q[1]+' ]'+(i===0?'  ← top':'')+'</div>';});
+    stk.innerHTML=h+'</div>';
+    log.innerHTML="Step "+(k+1)+" / "+T.length+"："+esc(s.msg);
+    bB.disabled=k===0;bN.disabled=k===T.length-1;
+  }
+  function stop(){if(timer){clearInterval(timer);timer=null;bP.textContent="▶ Play";}}
+  function play(){if(timer){stop();return;}if(k>=T.length-1)k=0;bP.textContent="❚❚ Pause";
+    timer=setInterval(()=>{if(k>=T.length-1){stop();return;}k++;draw();},Math.round(1400/ +sp.value));}
+  function reset(){stop();N=+nsel.value;T=trace(N);k=0;draw();}
+  bN.onclick=()=>{stop();if(k<T.length-1){k++;draw();}};bB.onclick=()=>{stop();if(k>0){k--;draw();}};
+  bE.onclick=()=>{stop();k=T.length-1;draw();};bR.onclick=reset;bP.onclick=play;nsel.onchange=reset;
+  sp.oninput=()=>{if(timer){stop();play();}};
+  reset();
+}

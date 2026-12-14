@@ -421,7 +421,9 @@
     attach(cfg){
       C=cfg;keepRender();
       const S=C.get();S.gen=S.gen||{};
-      Object.keys(S.gen).forEach(k=>Object.keys(S.gen[k]||{}).forEach(i=>{if(S.gen[k][i]&&S.gen[k][i].p)delete S.gen[k][i];}));   /* leftovers of an interrupted mock-exam run */
+      /* leftovers of an interrupted mock-exam run: only the placeholders this file reserves ({p:1,sec,v}, no id yet).
+         A written question (ezgenw.js, kind "w") also has p, its points, and must never be touched here. */
+      Object.keys(S.gen).forEach(k=>Object.keys(S.gen[k]||{}).forEach(i=>{const g=S.gen[k][i];if(g&&g.p&&!g.id&&g.kind!=="w")delete S.gen[k][i];}));
       [...C.ai,...(C.fixed||[])].forEach(fill);
       C.ai.forEach(k=>{const box=document.querySelector('[data-quiz="'+k+'"]');if(box)box.dataset.gen="1";});
       hydrateSoon();

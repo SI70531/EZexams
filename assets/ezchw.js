@@ -40,6 +40,8 @@
         document.querySelectorAll(".aiw .exq").forEach(q=>{if(CACHE[q.id]&&!q.querySelector(":scope > .aians"))showAnswer(q,true);});}});
     synced=true;
   },450));
+  /* answer text: line breaks, **bold** and `code` */
+  const fmtA=t=>esc(t).replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\n/g,"<br>");
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const txt=el=>{if(!el)return "";const c=el.cloneNode(true);c.querySelectorAll("svg,script,style,button,canvas,input,select").forEach(x=>x.remove());
     c.querySelectorAll("br,p,div,li,tr,h3,h4").forEach(x=>x.append("\n"));return c.textContent.replace(/[ \t]+/g," ").replace(/\n\s*\n+/g,"\n").trim();};
@@ -96,7 +98,7 @@
 "- Scoring procedure (apply it the same way every time): decide the key points a full answer needs, from the notes; give each an equal share of the points; each point is present and correct (full share), partly there or vague (half), or missing/wrong (0); add up and round DOWN to the nearest 0.5. No credit for length or effort.",
 "- An empty or irrelevant answer scores 0.",
 "For EACH item also write a model answer based only on the notes, the way a strong student would write it in the exam:",
-"  answer_en: in English, as long as the question needs (a definition: 1-2 sentences; an essay: a short paragraph or list); answer_zh: the same answer in Traditional Chinese (Taiwan), keeping technical terms in English like 中斷（interrupt）.",
+"  The model answer is the worked explanation a student reads INSTEAD of asking a teacher, so make it detailed, not a bare result. Use these parts, each on its own line, with a blank line between parts: (1) a short recap of the rules, definitions or procedure from the notes that the question relies on (2 to 6 bullet lines starting with '- '); (2) the step-by-step working: for a trace, a table, a calculation or code, go through EVERY step in order, 'Step 1: ...', 'Step 2: ...', and state the state after each step (for example the list contents, the values computed, the return value); (3) the final answer to EVERY blank or part, labelled (a), (b), (c) in order, each with one line of reason saying why that is the answer; (4) one line on the common mistake to avoid, only if there is a typical one. Use **double asterisks** for key terms and answers, and `backticks` for code and function names. Plain text otherwise, no tables, no headings with #. answer_en: in English (a plain definition question may stay short, 1-2 sentences); answer_zh: the same answer in Traditional Chinese (Taiwan), keeping technical terms in English like 中斷（interrupt）.",
 "score is a NUMBER from 0 to that item's points (e.g. 5 for a full answer worth 5 points), and it must agree with verdict: correct = full points, partial = more than 0 and less than full, wrong = 0.",
 "Reply with ONLY a JSON array: [{\"id\":\"...\",\"score\":<number>,\"verdict\":\"correct|partial|wrong\",\"feedback\":\"1-3 sentences in Traditional Chinese: what is right, what is missing or wrong\",\"missing\":[\"short English keywords the answer lacked\"],\"answer_en\":\"...\",\"answer_zh\":\"...\"}]",
 "",
@@ -126,7 +128,7 @@ context(items),
     return [
 "Write model answers to written exam questions of a university course ("+course()+").",
 "Base every answer only on the COURSE NOTES below; do not add ideas that are not in the notes. A REFERENCE answer is given for reference only; you may word and organise your answer differently.",
-"Write the way a strong student would in the exam: answer_en in English, as long as the question needs; answer_zh the same answer in Traditional Chinese (Taiwan), keeping technical terms in English like 中斷（interrupt）.",
+"The model answer is the worked explanation a student reads INSTEAD of asking a teacher, so make it detailed, not a bare result. Use these parts, each on its own line, with a blank line between parts: (1) a short recap of the rules, definitions or procedure from the notes that the question relies on (2 to 6 bullet lines starting with '- '); (2) the step-by-step working: for a trace, a table, a calculation or code, go through EVERY step in order, 'Step 1: ...', 'Step 2: ...', and state the state after each step (for example the list contents, the values computed, the return value); (3) the final answer to EVERY blank or part, labelled (a), (b), (c) in order, each with one line of reason saying why that is the answer; (4) one line on the common mistake to avoid, only if there is a typical one. Use **double asterisks** for key terms and answers, and `backticks` for code and function names. Plain text otherwise, no tables, no headings with #. Write answer_en in English; answer_zh the same answer in Traditional Chinese (Taiwan), keeping technical terms in English like 中斷（interrupt）.",
 "Reply with ONLY a JSON array: [{\"id\":\"...\",\"answer_en\":\"...\",\"answer_zh\":\"...\"}]",
 "",
 context(items),
@@ -144,7 +146,7 @@ context(items),
     const a=CACHE[q.id];let box=q.querySelector(":scope > .aians");
     if(!a){if(box)box.remove();return;}
     if(!box){box=document.createElement("div");box.className="box en aians";(q.querySelector(":scope > .gres")||q.lastElementChild).after(box);}
-    box.innerHTML='<span class="lbl">ANSWER</span>'+esc(a.en)+(a.zh?'<div class="zhtr"><span>Chinese</span>'+esc(a.zh)+'</div>':'')+'';
+    box.innerHTML='<span class="lbl">ANSWER</span>'+fmtA(a.en)+(a.zh?'<div class="zhtr"><span>Chinese</span>'+fmtA(a.zh)+'</div>':'')+'';
     if(open!==undefined)box.hidden=!open;
     const b=q.querySelector(".aibtn");if(b)b.textContent=box.hidden?"Show answer":"Hide answer";
   }

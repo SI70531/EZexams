@@ -95,7 +95,7 @@
       ce.innerHTML="";
       /* answered before, text not here yet: keep the slot shown and fetch the text */
       q.hidden=!answeredQ(B,q);
-      if(!q.hidden&&!ce.innerHTML)ce.innerHTML='<p class="q"><span class="pts">'+esc(q.querySelector(".pts")?q.querySelector(".pts").textContent:"")+'</span>'+(LERR[B.key]?'Could not load this question. '+esc(LERR[B.key])+' <button type="button" class="btn ghost" data-retryq="'+esc(B.key)+'">Try again</button>':'(loading the question…)')+'</p>';
+      if(!q.hidden&&!ce.innerHTML)ce.innerHTML='<p class="q"><span class="pts">'+esc(q.querySelector(".pts")?q.querySelector(".pts").textContent:"")+'</span>'+(LERR[B.key]?(LERR[B.key].gone?esc(LERR[B.key].t):'Could not load this question. '+esc(LERR[B.key].t)+' <button type="button" class="btn ghost" data-retryq="'+esc(B.key)+'">Try again</button>'):'(loading the question…)')+'</p>';
     });
     drawBar(B);
   }
@@ -127,7 +127,10 @@
     if(!need.length)return;
     let r;
     try{r=await post("/bank/wopen",{s:C.s,key:B.key,slots:need});}
-    catch(e){LERR[B.key]=errText(e);paint(B);throw e;}
+    catch(e){
+      /* the set is not on the server any more: retrying cannot help; clearing the answer frees the slot for a new question */
+      LERR[B.key]=/unknown question set/i.test(String(e&&e.message))?{gone:1,t:"This older question is no longer on the server. Press Clear answer below, then make a new question."}:{t:errText(e)};
+      paint(B);throw e;}
     delete LERR[B.key];
     CACHE[B.key]=CACHE[B.key]||{};
     Object.keys(r.items||{}).forEach(i=>{CACHE[B.key][i]=r.items[i];});
@@ -135,7 +138,7 @@
   }
   /* load again by itself a few times, then wait for the button */
   function loadText(B,n){
-    fetchLegacy(B).catch(()=>{if((n||0)<3)setTimeout(()=>loadText(B,(n||0)+1),(n||0)*4000+3000);});
+    fetchLegacy(B).catch(()=>{if((n||0)<3&&!(LERR[B.key]&&LERR[B.key].gone))setTimeout(()=>loadText(B,(n||0)+1),(n||0)*4000+3000);});
   }
   async function token(force){const S=window.EZSync;if(!S||!S.session)return null;try{return await S.session(!!force);}catch(e){return null;}}
   const fail=(code,msg,extra)=>Object.assign(new Error(msg||code),{code},extra||{});

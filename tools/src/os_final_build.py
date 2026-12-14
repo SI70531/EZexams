@@ -106,9 +106,9 @@ home = """<section role="tabpanel" class="view" id="home">
 <div class="day"><div class="d">Day</div><div class="t">Ch6 part 2: segmentation, paging, TLB and EAT, page-table structures. Translate a few addresses by hand.<br><button class="btn" data-go="ch6">Ch6</button></div></div>
 <div class="day"><div class="d">Day</div><div class="t">Ch7 demand paging, page faults and EAT with faults, copy-on-write.<br><button class="btn" data-go="ch7">Ch7</button></div></div>
 <div class="day"><div class="d">Day</div><div class="t">Ch7 page replacement (FIFO, OPT, LRU) by hand, frame allocation, thrashing and working sets.<br><button class="btn" data-go="ch7">Ch7</button></div></div>
-<div class="day"><div class="d">Day</div><div class="t">Ch8 disk scheduling: work all six algorithms on one request queue; then RAID levels.<br><button class="btn" data-go="ch8">Ch8</button></div></div>
-<div class="day"><div class="d">Day</div><div class="t">Past exam 1 under exam conditions, then compare with the model answers.<br><button class="btn" data-go="past">Past exam 1</button></div></div>
-<div class="day"><div class="d">Day</div><div class="t">Summary &amp; traps and the questions you got wrong. Then sleep.<br><button class="btn" data-go="traps">Summary &amp; traps</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Ch8 disk scheduling (all six algorithms on one queue) and RAID; then Past exam 1 and compare with the model answers.<br><button class="btn" data-go="ch8">Ch8</button><button class="btn" data-go="past">Past exam 1</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Mock exam A (110 minutes, hard): 7 short answers and 8 essays. Check each one and redo the calculations you missed.<br><button class="btn" data-go="fma">Mock A</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Mock exam B (110 minutes, hard), then Summary &amp; traps. Then sleep.<br><button class="btn" data-go="fmb">Mock B</button><button class="btn" data-go="traps">Summary &amp; traps</button></div></div>
 </div>
 <h3>Progress</h3>
   <table class="prog" id="progTable"></table>
@@ -150,6 +150,9 @@ tail = "\n".join(lines[tail_i:])
 tail = tail.replace('data-key="os-midterm-v1"', 'data-key="os-final-v1"')
 
 page = head + "\n\n" + home + "\n" + "\n".join(chapters) + "\n" + traps + "\n" + past_section() + "\n\n" + tail
+import re as _re  # ready-made mock exams (tools/src/mocks/emit.py writes mocks.js; assets/ezmock.js shows them)
+page, _n = _re.subn(r'(<script src="app\.js[^"]*"></script>)', r'<script src="mocks.js"></script>\n\1\n<script src="../../assets/ezmock.js"></script>', page, count=1)
+assert _n == 1, "app.js script tag not found"
 open(OUT + "/index.html", "w", encoding="utf-8").write(page)
 
 # ---------- quiz.js ----------

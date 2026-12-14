@@ -95,7 +95,7 @@
       ce.innerHTML="";
       /* answered before, text not here yet: keep the slot shown and fetch the text */
       q.hidden=!answeredQ(B,q);
-      if(!q.hidden&&!ce.innerHTML)ce.innerHTML='<p class="q"><span class="pts">'+esc(q.querySelector(".pts")?q.querySelector(".pts").textContent:"")+'</span>(loading the question…)</p>';
+      if(!q.hidden&&!ce.innerHTML)ce.innerHTML='<p class="q"><span class="pts">'+esc(q.querySelector(".pts")?q.querySelector(".pts").textContent:"")+'</span>'+(LERR[B.key]?'Could not load this question. '+esc(LERR[B.key])+' <button type="button" class="btn ghost" data-retryq="'+esc(B.key)+'">Try again</button>':'(loading the question…)')+'</p>';
     });
     drawBar(B);
   }
@@ -118,16 +118,24 @@
     }catch(err){if(err&&["login","rate","network","timeout"].includes(err.code))throw err;NOADOPT=true;}
   }
   /* the bank's text for legacy slots that were answered: fetched once, kept in this browser */
+  const LERR={};   /* why a slot's text could not be loaded, per block */
   async function fetchLegacy(B){
-    await adoptLegacy(B);
+    try{await adoptLegacy(B);}catch(e){}   /* moving to the account store is optional: the text below must still load */
     if(B.static)return;
     const slots=slotsOf(B);
     const need=[];slots.forEach((q,i)=>{if(!rec(B,i)&&answeredQ(B,q)&&!(CACHE[B.key]&&CACHE[B.key][i]))need.push(i);});
     if(!need.length)return;
-    const r=await post("/bank/wopen",{s:C.s,key:B.key,slots:need});
+    let r;
+    try{r=await post("/bank/wopen",{s:C.s,key:B.key,slots:need});}
+    catch(e){LERR[B.key]=errText(e);paint(B);throw e;}
+    delete LERR[B.key];
     CACHE[B.key]=CACHE[B.key]||{};
     Object.keys(r.items||{}).forEach(i=>{CACHE[B.key][i]=r.items[i];});
     saveCache();paint(B);
+  }
+  /* load again by itself a few times, then wait for the button */
+  function loadText(B,n){
+    fetchLegacy(B).catch(()=>{if((n||0)<3)setTimeout(()=>loadText(B,(n||0)+1),(n||0)*4000+3000);});
   }
   async function token(force){const S=window.EZSync;if(!S||!S.session)return null;try{return await S.session(!!force);}catch(e){return null;}}
   const fail=(code,msg,extra)=>Object.assign(new Error(msg||code),{code},extra||{});
@@ -294,7 +302,8 @@
       C=cfg;const S=C.get();S.gen=S.gen||{};
       C.blocks.forEach(B=>{BLOCKS[B.key]=B;B.box.dataset.gen="1";B.box.dataset.w=B.key;
         if(B.static)[...B.box.querySelectorAll(".exq")].forEach((q,i)=>{if(q.dataset.slot===undefined)q.dataset.slot=i;});});
-      C.blocks.forEach(B=>{paint(B);fetchLegacy(B).catch(()=>{});});
+      C.blocks.forEach(B=>{paint(B);loadText(B,0);});
+      document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-retryq]");if(!b)return;const B=BLOCKS[b.dataset.retryq];if(!B)return;delete LERR[B.key];paint(B);loadText(B,0);});
     },
     owns,grade,paint,notesFor:q=>notesFor(BLOCKS[q.dataset.w],q),
     sectionAnswered,redoSection,

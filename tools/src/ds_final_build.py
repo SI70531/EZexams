@@ -87,10 +87,6 @@ home = """<section role="tabpanel" class="view" id="home">
   <p>Gilberg &amp; Forouzan, Data Structures: A Pseudocode Approach (Prof. Su Kun-Liang's slides). The exam covers the chapters below: Ch3 from 3-4, Ch4, Ch5 and Ch7. <b>Ch6 is not on the exam.</b></p></div>
   <div class="countdown" id="countdown"></div>
   <div class="next" id="nextStep"></div>
-  <h3>Exam scope</h3>
-  <div class="scope">
-%s
-  </div>
   <h3>7-day study plan</h3>
 <div class="plan" data-exam="2026-12-18">
 <div class="day"><div class="d">Day</div><div class="t">Ch3 list processing, append and array of lists (Algorithms 3-11 to 3-21): read every line-by-line explanation.<br><button class="btn" data-go="ch3">Ch3</button></div></div>
@@ -111,7 +107,7 @@ home = """<section role="tabpanel" class="view" id="home">
   <li>For infix to postfix and postfix evaluation, write the stack after every token; the trace earns partial credit even if the final answer is wrong.</li>
   <li>Write pointer fill-ins with <code>-&gt;</code>, and in pushStack link the new node to the old top before moving top.</li></ul></div>
 </section>
-""" % cards
+"""
 
 traps = '<section role="tabpanel" class="view" id="traps" hidden><div class="vhead"><h1>Summary &amp; Common Traps<span class="zhn">各章總結與易錯點</span></h1><p>Every chapter\'s summary and common traps on one page, in chapter order. Read this the night before.<span class="zhn">把每一章的總結和易錯點集中在同一頁，照章節順序排列。考前一晚看這頁。</span></p></div><div id="trapsBody"></div></section>'
 

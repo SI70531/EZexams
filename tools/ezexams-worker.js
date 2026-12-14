@@ -54,7 +54,7 @@ const AI_HOUR = 600, AI_DAY = 3000;
 const GLOBAL_FAIL_MAX = 200, GLOBAL_FAIL_WIN = 60 * 60 * 1000;
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin") || "";
     const ok = ALLOWED.includes(origin);
     const cors = {
@@ -168,9 +168,10 @@ export default {
     }
 
     /* ---------- AI practice: one question at a time, answers kept here ---------- */
-    if (url.pathname === "/gen/next" && req.method === "POST") return genNext(env, acct, who, bodyText, json, fail);
-    if (url.pathname === "/gen/wnext" && req.method === "POST") return wgenNext(env, acct, who, bodyText, json, fail);
-    if (url.pathname === "/gen/wgrade" && req.method === "POST") return wgrade(env, acct, who, bodyText, json, fail);
+    /* the three AI calls run once per request id (rid): see once() */
+    if (url.pathname === "/gen/next" && req.method === "POST") return once(env, ctx, acct, bodyText, json, () => genNext(env, acct, who, bodyText, json, fail));
+    if (url.pathname === "/gen/wnext" && req.method === "POST") return once(env, ctx, acct, bodyText, json, () => wgenNext(env, acct, who, bodyText, json, fail));
+    if (url.pathname === "/gen/wgrade" && req.method === "POST") return once(env, ctx, acct, bodyText, json, () => wgrade(env, acct, who, bodyText, json, fail));
     if (url.pathname === "/bank/wopen" && req.method === "POST") return wbankOpen(env, who, bodyText, json, fail);
     if (url.pathname === "/gen/answer" && req.method === "POST") return genAnswer(env, acct, who, bodyText, json, fail);
     if (url.pathname === "/gen/adopt" && req.method === "POST") return genAdopt(env, acct, who, bodyText, json, fail);
@@ -354,8 +355,58 @@ Guard.prototype.gen = async function (op, req) {
     return Response.json({ ok: true });
   }
   if (op === "gen-get") return Response.json({ rec: (await st.get("g:" + String(b.id))) || null });
+  /* request ids of the AI calls (see once()): r:<rid> = {at, done, status, body}, kept 15 minutes */
+  if (op.startsWith("gen-rid-")) {
+    const k = "r:" + String(b.rid || "").slice(0, 40), now = Date.now();
+    if (op === "gen-rid-get") { const rec = await st.get(k); return Response.json({ rec: rec && now - rec.at < 15 * 60000 ? rec : null }); }
+    if (op === "gen-rid-start") { await st.put(k, { at: now }); return Response.json({ ok: true }); }
+    if (op === "gen-rid-del") { await st.delete(k); return Response.json({ ok: true }); }
+    if (op === "gen-rid-put") {
+      await st.put(k, { at: now, done: true, status: b.status || 200, body: String(b.body || "") });
+      const old = await st.list({ prefix: "r:" });
+      for (const [kk, v] of old) if (now - (v.at || 0) > 15 * 60000) await st.delete(kk);
+      return Response.json({ ok: true });
+    }
+  }
   return Response.json({ ok: false });
 };
+/* ---------- one AI call per request id ----------
+   A phone that switches to another app while a question is being made drops the connection. The page sends a request id
+   (rid) that stays the same when it asks again, and here:
+   - the work runs under ctx.waitUntil, so it finishes even after the page has gone away, and its result is kept 15 minutes;
+   - a repeat of a finished rid gets that result back (no second question, no second use of the hourly limit);
+   - a repeat of a rid that is still being worked on waits for it (up to about 50 s, then answers PENDING and the page asks again).
+   Errors are not kept: the next try runs again. */
+async function ridStore(env, uid, op, body) {
+  const r = await env.GUARD.get(env.GUARD.idFromName("gen:" + uid)).fetch("https://guard/gen-rid-" + op, { method: "POST", body: JSON.stringify(body || {}) });
+  return r.json();
+}
+async function once(env, ctx, acct, bodyText, json, run) {
+  let rid = ""; try { rid = String(JSON.parse(bodyText).rid || ""); } catch (e) {}
+  if (!/^[0-9a-z]{16,40}$/.test(rid) || !env.GUARD) return run();
+  const done = x => json(JSON.parse(x.body), x.status || 200);
+  let x = await ridStore(env, acct.id, "get", { rid });
+  if (x.rec && x.rec.done) return done(x.rec);
+  if (x.rec && Date.now() - x.rec.at < 150000) {
+    for (let i = 0; i < 33; i++) {
+      await new Promise(r => setTimeout(r, 1500));
+      x = await ridStore(env, acct.id, "get", { rid });
+      if (!x.rec) break;                       /* the first try failed: run it again below */
+      if (x.rec.done) return done(x.rec);
+    }
+    if (x.rec) return json({ error: { code: 503, status: "PENDING", message: "Still working on it" } }, 503, { "Retry-After": "2" });
+  }
+  await ridStore(env, acct.id, "start", { rid });
+  const p = (async () => {
+    let res;
+    try { res = await run(); } catch (e) { await ridStore(env, acct.id, "del", { rid }); throw e; }
+    if (res.ok) await ridStore(env, acct.id, "put", { rid, status: res.status, body: await res.clone().text() });
+    else await ridStore(env, acct.id, "del", { rid });
+    return res;
+  })();
+  if (ctx && ctx.waitUntil) ctx.waitUntil(p.catch(() => {}));
+  return p;
+}
 const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
 function permutation(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 /* the JSON in a Gemini reply, even when it comes wrapped in a code fence or has trailing commas */

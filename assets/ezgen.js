@@ -67,26 +67,44 @@
     try{return await S.session(!!force);}catch(e){return null;}
   }
   const fail=(code,msg,extra)=>Object.assign(new Error(msg||code),{code},extra||{});
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const whenVisible=()=>document.hidden?new Promise(r=>{const f=()=>{if(!document.hidden){document.removeEventListener("visibilitychange",f);r();}};document.addEventListener("visibilitychange",f);}):Promise.resolve();
   async function post(path,body,retry){
-    /* a rate-limited call waits for the server's time and tries again by itself (up to 8 times) */
+    /* One request id (rid) for the whole call, kept on every retry: the Worker finishes the work even if the page goes away
+       and hands the same result back to a repeat (no second question, no second use of the limit).
+       - rate-limited: wait the server's time and try again (up to 8 times);
+       - PENDING: the server is still on this rid, ask again shortly;
+       - the connection dropped or timed out while the page was in the background (another app or tab): wait until the
+         page is visible again and ask again (once more if it failed in the foreground). */
+    if(!body.rid)body=Object.assign({},body,{rid:Date.now().toString(36)+Math.random().toString(36).slice(2,12)});
     for(let i=0;;i++){
+      let away=document.hidden;const mark=()=>{if(document.hidden)away=true;};document.addEventListener("visibilitychange",mark);
       try{return await postOnce(path,body,retry);}
-      catch(e){if(e&&e.code==="rate"&&i<8){await new Promise(r=>setTimeout(r,(e.wait||60)*1000));continue;}throw e;}
+      catch(e){
+        const c=e&&e.code;
+        if(c==="rate"&&i<8){await sleep((e.wait||60)*1000);continue;}
+        if(c==="pending"&&i<40){await sleep(1500);continue;}
+        if((c==="network"||c==="timeout")&&i<8&&(away||document.hidden)){await whenVisible();await sleep(300);continue;}
+        if((c==="network"||c==="timeout")&&i<1){await sleep(1500);continue;}
+        throw e;
+      }finally{document.removeEventListener("visibilitychange",mark);}
     }
   }
   async function postOnce(path,body,retry){
     const t=await token(retry);if(!t)throw fail("login","Sign in to generate questions");
-    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),70000);
+    /* the 70 s limit counts only the time the page is visible: a phone in another app pauses it */
+    let seen=0;const ac=new AbortController(),to=setInterval(()=>{if(!document.hidden)seen+=1000;if(seen>=70000)ac.abort();},1000);
     let r;
     try{r=await fetch(WORKER+path,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify(Object.assign({t},body)),signal:ac.signal});}
     catch(e){throw fail(e&&e.name==="AbortError"?"timeout":"network","Can't reach the server");}
-    finally{clearTimeout(to);}
+    finally{clearInterval(to);}
     let j=null;try{j=await r.json();}catch(e){}
     if(r.ok&&j)return j;
     if(r.status===401&&!retry)return post(path,body,true);
     const er=(j&&j.error)||{},msg=er.message||("HTTP "+r.status);
     if(r.status===401)throw fail("login","Your sign-in has expired. Please sign in again.");
     if(r.status===429)throw fail("rate",msg,{wait:+r.headers.get("retry-after")||60});
+    if(r.status===503&&er.status==="PENDING")throw fail("pending",msg);
     if(r.status===404&&er.status==="GONE")throw fail("gone",msg);
     throw fail("http",msg);
   }

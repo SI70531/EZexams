@@ -633,7 +633,6 @@ home = """<section role="tabpanel" class="view" id="home">
   <li>The z-table gives the area to the left. Right tail = 1 − table value; to find z from an area, look the area up inside the table.</li>
   <li>Round a reorder point (or any “at most 5%” cut-off) up, not down.</li>
   <li>Sampling distributions: check n/N (≤ .05 → σ/√n, otherwise use the correction factor), then z = e / standard error.</li></ul></div>
-  <p><button class="btn zhbtn" type="button"></button></p>
 </section>"""
 
 traps = '<section role="tabpanel" class="view" id="traps" hidden><div class="vhead"><h1>Summary &amp; Common Traps<span class="zhn">各章總結與易錯點</span></h1><p>Every chapter\'s summary and common traps on one page, in chapter order. Read this the night before.<span class="zhn">把每一章的總結和易錯點集中在同一頁，照章節順序排列，考前一晚看這頁。</span></p></div><div id="trapsBody"></div></section>'

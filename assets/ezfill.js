@@ -52,6 +52,7 @@
     st.textContent=`
 .ezfill .parts{margin:.4em 0 .6em;padding-left:1.4em}
 .ezfill .parts>li{margin:.6em 0}
+.ezfill .parts.one{list-style:none;padding-left:0}
 .ezfill .fl{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:4px}
 .ezfill .fd{display:flex;align-items:center;gap:6px;font-size:.92em;max-width:100%}
 .ezfill .fd.wide{flex:1 1 100%}
@@ -78,9 +79,10 @@
     addCss();
     g.a=g.a||{};g.k=g.k||{};
     el.classList.add("ezfill");
-    let h=(q.title||q.intro?'<div class="qb"><p>'+(q.title?'<b>'+q.title+'.</b> ':'')+(q.intro||"")+'</p></div>':(q.q?'<div class="qb">'+q.q+'</div>':""))+'<ol class="parts">';
+    const one=q.parts.length===1&&!q.parts[0].t;   /* a single unnamed part: just its boxes, no numbering */
+    let h=(q.title||q.intro?'<div class="qb"><p>'+(q.title?'<b>'+q.title+'.</b> ':'')+(q.intro||"")+'</p></div>':(q.q?'<div class="qb">'+q.q+'</div>':""))+'<ol class="parts'+(one?' one':'')+'">';
     q.parts.forEach((p,pi)=>{
-      h+='<li>'+p.t+(p.pts?' <span class="small" style="color:var(--muted)">('+p.pts+' pts)</span>':'')+'<div class="fl">';
+      h+='<li>'+p.t+(p.pts&&!one?' <span class="small" style="color:var(--muted)">('+p.pts+' pts)</span>':'')+'<div class="fl">';
       p.f.forEach((f,fi)=>{const k=kind(f),key=pi+"-"+fi;
         if(k==="ex")h+='<div class="fd ex" data-k="'+key+'"><label>'+esc(f.l||"")+'</label><textarea placeholder="Explain in a few lines (English or Chinese)"></textarea><ul class="rub" hidden></ul></div>';
         else h+='<span class="fd'+(k==="tx"&&(f.s||"").length>10?" wide":"")+'" data-k="'+key+'"><label>'+esc(f.l||"")+'</label>'+

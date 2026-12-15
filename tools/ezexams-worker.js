@@ -595,6 +595,29 @@ async function bankOpen(env, who, bodyText, json, fail) {
    /gen/wgrade {id | s,key,slot} + {ans, notes} → {score, verdict, feedback, missing, answer_en, answer_zh}
                grades against the kept reference (or the bank's, for the fixed written parts) and writes a model answer
    /bank/wopen {s, key, slots:[..]} → {items:{slot:{l,q,p}}}   question text of fixed written slots, never the reference */
+/* answer boxes of a made question (see wPrompt): [{l, t: "n"|"t"|"e", a, tol, alt, pts}] or null when unusable */
+function cleanBoxes(x) {
+  if (!Array.isArray(x) || !x.length || x.length > 16) return null;
+  const out = [];
+  for (const b of x) {
+    if (!b || typeof b !== "object") return null;
+    const type = String(b.type || "").toLowerCase(), l = clip(String(b.label || ""), 60), a = String(b.answer == null ? "" : b.answer).trim();
+    if (type === "explain") {
+      const pts = (Array.isArray(b.points) ? b.points : []).map(p => clip(String(p || ""), 200)).filter(Boolean).slice(0, 4);
+      if (!pts.length) return null;
+      out.push({ l, t: "e", pts });
+    } else if (type === "number") {
+      const v = Number(a.replace(/[,$%\s]/g, ""));
+      if (!a || !isFinite(v)) return null;
+      const tol = Math.max(0, Math.min(Math.abs(v) * 0.05 + 1, Number(b.tol) || 0));
+      out.push({ l, t: "n", a: v, tol: Math.max(tol, Number.isInteger(v) ? 0 : 0.0015) });
+    } else if (type === "text") {
+      if (!a || a.length > 160) return null;
+      out.push({ l, t: "t", a: clip(a, 160), alt: (Array.isArray(b.alt) ? b.alt : []).map(v => clip(String(v || ""), 160)).filter(Boolean).slice(0, 6) });
+    } else return null;
+  }
+  return out;
+}
 function wPrompt(b) {
   return [
 "You are writing ONE written exam question for a university exam. Course: " + b.subject + ". Chapter: " + b.chapter + ".",
@@ -609,7 +632,9 @@ function wPrompt(b) {
 "Do not give the answer away in the question. For a fill-in style use one or two blanks written as ______.",
 "ref must give the answer to EVERY blank or part, in the same order (for example \"(a) 4 (b) 11\"), short, based only on the notes. It is kept secret and used for grading.",
 "ref lists ONLY the words that go INTO the blanks. Never repeat words that are already printed in the question around a blank: if the sentence reads 'identified by the ______ condition', ref is 'return', not 'return condition'. Each blank has exactly one correct answer, and the words around it must make that answer unambiguous.",
-"Reply with ONLY a JSON object: {\"q\":\"...\",\"ref\":\"...\"}",
+"ANSWER BOXES: the student works on paper and types only the final answers, one box per answer. List every answer the question asks for in boxes, in order: one box for each blank, each part, each value asked, and each empty cell of a table (label it by row and column, e.g. 'k=27, Probe 1'). type is 'number' when the answer is a number (answer as a plain decimal number without units or commas, rounded to three decimal places unless it is exact; tol is the allowed error, e.g. 0.0015 for a rounded value, 0 for an exact count), 'text' when it is a term, a short sequence (a traversal, a postfix expression, a list of keys) or a code statement (answer as the shortest correct form; alt lists other correct ways to write it), and 'explain' ONLY when the part asks for an explanation in sentences (points then lists 1 to 3 short key points the explanation must contain). Prefer number and text boxes; use at most 16 boxes.",
+"sol_zh is the worked solution in Traditional Chinese (Taiwan), step by step, technical terms, code and function names kept in English, ending with the final answers.",
+"Reply with ONLY a JSON object: {\"q\":\"...\",\"ref\":\"...\",\"boxes\":[{\"label\":\"(a)\",\"type\":\"number|text|explain\",\"answer\":\"...\",\"tol\":0,\"alt\":[],\"points\":[]}],\"sol_zh\":\"...\"}",
 b.asked.length ? "Already asked in this set (do NOT repeat these ideas): \n- " + b.asked.join("\n- ") : "",
 "This is question " + b.n + " of " + b.total + " in this set.",
 "",
@@ -638,7 +663,7 @@ async function wgenNext(env, acct, who, bodyText, json, fail) {
     if (g.error) { err = g.error; if (g.error.status === 429 || ![404, 500, 502, 503, 504].includes(g.error.status)) break; continue; }   /* 429: every model was already tried */
     const o = parseJson(g.text);
     if (o && typeof o.q === "string" && o.q.trim().length > 12 && !CJK.test(o.q) && !NOTE_REF.test(o.q) && !NOTES_WORDS.test(o.q) && typeof o.ref === "string" && o.ref.trim().length > 2) {
-      made = { q: clip(o.q.trim(), 1600), ref: clip(o.ref.trim(), 1500) };
+      made = { q: clip(o.q.trim(), 1600), ref: clip(o.ref.trim(), 1500), boxes: cleanBoxes(o.boxes), sol: clip(String(o.sol_zh || ""), 3000) };
     } else err = { status: 502, bad: true };
   }
   if (!made) {
@@ -647,8 +672,10 @@ async function wgenNext(env, acct, who, bodyText, json, fail) {
   }
   const id = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, "0")).join("");
   const rec = { kind: "w", q: made.q, ref: made.ref, p: b.pts, l: b.label, sec: b.sec.k, at: Date.now() };
+  if (made.boxes && made.sol) { rec.boxes = made.boxes; rec.sol = made.sol; }
   await genStore(env, acct.id, "put", { id, rec });
-  return json({ id, q: rec.q, l: rec.l, p: rec.p, sec: rec.sec });
+  /* boxes and sol go to the page: it checks each box itself (one box per answer), so a box question needs no grading call */
+  return json({ id, q: rec.q, l: rec.l, p: rec.p, sec: rec.sec, boxes: rec.boxes || null, sol: rec.sol || null });
 }
 function wGradePrompt(item, notes, ans) {
   return [

@@ -83,6 +83,7 @@
           ce.innerHTML='<p class="q"><span class="pts">'+esc(lab(r.l))+'</span>'+nl(r.q)+'</p>';
           const ta=q.querySelector("textarea");if(ta)ta.placeholder="Your answer (English or Chinese is fine)";
         }
+        if(r.boxes&&r.sol&&window.EZfill)fillSlot(B,q,r);
         q.hidden=false;
         return;
       }
@@ -98,6 +99,35 @@
       if(!q.hidden&&!ce.innerHTML)ce.innerHTML='<p class="q"><span class="pts">'+esc(q.querySelector(".pts")?q.querySelector(".pts").textContent:"")+'</span>'+(LERR[B.key]?(LERR[B.key].gone?esc(LERR[B.key].t):'Could not load this question. '+esc(LERR[B.key].t)+' <button type="button" class="btn ghost" data-retryq="'+esc(B.key)+'">Try again</button>'):'(loading the question…)')+'</p>';
     });
     drawBar(B);
+  }
+  /* a made question with answer boxes: one box per answer, checked here (assets/ezfill.js), the worked solution shown after
+     Check; no grading call. Its boxes are kept in S.ex2[exam].ans["fill:"+id] (synced per question); the grade goes where
+     the page's own scoring reads it, and the hidden text box holds a one-line summary so the page counts it as answered. */
+  function fillSlot(B,q,r){
+    if(q.dataset.fill===r.id)return;
+    q.dataset.fill=r.id;
+    q.querySelectorAll(":scope > label, :scope > textarea, :scope > .gradebar, :scope > .gres, :scope > details.qa, :scope > .chwans").forEach(x=>x.hidden=true);
+    let host=q.querySelector(":scope > .ezfillhost");
+    if(!host){host=document.createElement("div");host.className="ezfillhost";(q.querySelector(".qtext")||q).after(host);}
+    const p=+r.p||+q.dataset.pts||2,boxes=r.boxes,share=p/boxes.length;
+    const fields=boxes.map(b=>b.t==="n"?{l:b.l,v:+b.a,tol:+b.tol||0}:b.t==="t"?{l:b.l,s:b.a,alt:b.alt||[]}
+      :{l:b.l,rub:(b.pts||[]).map(t=>[Math.round(share/(b.pts.length||1)*100)/100,esc(t),""])});
+    const exMax=fields.filter(f=>f.rub).reduce((a,f)=>a+f.rub.reduce((x,y)=>x+y[0],0),0);
+    const qo={parts:[{t:"",pts:Math.round((exMax+(p-exMax))*100)/100,f:fields}],ans:nl(r.sol)};
+    const S=st(),eid=exId(B);S.ex2=S.ex2||{};const X=S.ex2[eid]=S.ex2[eid]||{ans:{},grade:{}};X.ans=X.ans||{};X.grade=X.grade||{};
+    let g=X.ans["fill:"+q.id];if(!g||typeof g!=="object")g={};
+    if(!q._ezfillClear){const old=q._ezclear;q._ezfillClear=1;   /* 清除作答 also empties the boxes */
+      q._ezclear=()=>{const S=st(),X=S.ex2&&S.ex2[eid];if(X&&X.ans)delete X.ans["fill:"+q.id];if(old)old();delete q.dataset.fill;paint(B);};}
+    window.EZfill.mount(host,qo,g,()=>{
+      const S=st(),X=S.ex2[eid]=S.ex2[eid]||{ans:{},grade:{}};X.ans=X.ans||{};X.grade=X.grade||{};
+      X.ans["fill:"+q.id]=g;
+      const sum=fields.map((f,i)=>(f.l?f.l+" ":"")+((g.a||{})["0-"+i]||"")).join(" | ").trim();
+      X.ans[q.id]=sum;const ta=q.querySelector(":scope > textarea");if(ta)ta.value=sum;
+      if(g.c){const sc=window.EZfill.score(qo,g);X.grade[q.id]={score:sc,verdict:sc>=p?"correct":sc>0?"partial":"wrong",feedback:"",missing:[],ans:sum,ai:true,fill:1};}
+      if(X.at)X.at[q.id]=now();
+      C.save();
+      try{if(typeof EX!=="undefined"&&EX[eid]&&EX[eid].upd)EX[eid].upd();}catch(e){}
+    });
   }
   /* answered slots that still show a bank question are moved into the account's store (/gen/adopt): the same question, the
      reference stays on the Worker, and from then on the slot is an ordinary made question that syncs with the progress.
@@ -210,6 +240,7 @@
     const r=await post("/gen/wnext",{subject:C.subject,chapter:B.title,style,pts:p,label:L,sec:{k:sec.key,title:sec.title,text:sec._t},n:slot+1,total:slotsOf(B).length,asked:askedList(B)});
     const S=st();S.gen=S.gen||{};S.gen[B.key]=S.gen[B.key]||{};
     S.gen[B.key][slot]={id:r.id,q:r.q,l:L,p:r.p||p,sec:r.sec||sec.key,g:now(),kind:"w"};
+    if(Array.isArray(r.boxes)&&r.boxes.length&&r.sol){S.gen[B.key][slot].boxes=r.boxes;S.gen[B.key][slot].sol=r.sol;}
     C.save();paint(B);
     return slot;
   }
@@ -284,7 +315,7 @@
   /* grade the answers of a list of written questions; ctx = {st, render, upd, save, btns, stat} from app.js */
   async function grade(qsEls,ctx){
     const {render,upd,save,btns,stat}=ctx;
-    const list=qsEls.filter(q=>q.querySelector("textarea")&&(ctx.blank||q.querySelector("textarea").value.trim()));
+    const list=qsEls.filter(q=>!q.dataset.fill&&q.querySelector("textarea")&&(ctx.blank||q.querySelector("textarea").value.trim()));   /* box questions check themselves */
     if(!list.length){stat.textContent="Nothing answered yet.";return;}
     btns.forEach(b=>b.disabled=true);stat.textContent="Grading…";
     let done=0;

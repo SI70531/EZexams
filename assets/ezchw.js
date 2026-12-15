@@ -169,6 +169,8 @@ context(items),
     info,
     /* grade a list of questions (DOM elements) of one chapter-end block; ctx: {st, render, upd, save, btns, stat} */
     async grade(qsEls,ctx){
+      qsEls=qsEls.filter(q=>!q.dataset.fill);   /* questions with answer boxes are checked by their own Check button (ezfill.js) */
+      if(!qsEls.length){if(ctx&&ctx.stat)ctx.stat.textContent="Box questions are checked with their own Check button.";return;}
       if(window.EZgenw&&qsEls.length&&qsEls.every(q=>EZgenw.owns(q)))return EZgenw.grade(qsEls,ctx);
       const {st,render,upd,save,btns,stat}=ctx;
       const list=qsEls.map(info).filter(it=>it.ans||ctx.blank);   /* ctx.blank: the single-question button grades a blank answer too */

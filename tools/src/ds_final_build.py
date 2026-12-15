@@ -94,8 +94,8 @@ home = """<section role="tabpanel" class="view" id="home">
 <div class="day"><div class="d">Day</div><div class="t">Ch4 applications: reversing, decimal to binary, parentheses, infix to postfix, postfix evaluation, backtracking.<br><button class="btn" data-go="ch4">Ch4</button></div></div>
 <div class="day"><div class="d">Day</div><div class="t">Ch5 queues: the eight operations, the taffy-store simulation and categorizing data.<br><button class="btn" data-go="ch5">Ch5</button></div></div>
 <div class="day"><div class="d">Day</div><div class="t">Ch7 trees: terms, binary-tree height and balance, the four traversals. Trace each one by hand.<br><button class="btn" data-go="ch7">Ch7</button></div></div>
-<div class="day"><div class="d">Day</div><div class="t">Ch7 expression trees, general trees and the Huffman code. Then Mock exam A (110 minutes, hard): check every answer and reread the chapters you lost points on.<br><button class="btn" data-go="ch7">Ch7</button><button class="btn" data-go="fma">Mock A</button></div></div>
-<div class="day"><div class="d">Day</div><div class="t">Mock exam B (110 minutes, hard), then Summary &amp; traps. For fill-in practice, cover a pseudocode line and say it from the explanation.<br><button class="btn" data-go="fmb">Mock B</button><button class="btn" data-go="traps">Summary &amp; traps</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Ch7 expression trees, general trees and the Huffman code. Then Mock exam A in the side panel (110 minutes, hard): check every answer and reread the chapters you lost points on.<br><button class="btn" data-go="ch7">Ch7</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Mock exam B in the side panel (110 minutes, hard), then Summary &amp; traps. For fill-in practice, cover a pseudocode line and say it from the explanation.<br><button class="btn" data-go="traps">Summary &amp; traps</button></div></div>
 </div>
 <h3>Progress</h3>
   <table class="prog" id="progTable"></table>
@@ -125,8 +125,8 @@ tail = tail.replace('data-key="ds-midterm-v1"', 'data-key="ds-final-v1"')
 tail = tail.replace("MC 40 + Fill-in Questions 20 + Quiz 40 = 100, like the exam", "MC 40 + Fill-in Questions 20 + Quiz 40 = 100, like the midterm")
 
 page = head + "\n" + home + "\n" + "\n".join(chapters) + "\n" + traps + "\n\n" + tail
-import re as _re  # ready-made mock exams (tools/src/mocks/emit.py writes mocks.js; assets/ezmock.js shows them)
-page, _n = _re.subn(r'(<script src="app\.js[^"]*"></script>)', r'<script src="../../assets/ezfill.js"></script>\n<script src="mocks.js"></script>\n\1\n<script src="../../assets/ezmock.js"></script>', page, count=1)
+import re as _re  # answer boxes of the AI written questions (assets/ezfill.js); the mock exams are side-panel pages now
+page, _n = _re.subn(r'(<script src="app\.js[^"]*"></script>)', r'<script src="../../assets/ezfill.js"></script>\n\1', page, count=1)
 assert _n == 1, "app.js script tag not found"
 open(OUT + "/index.html", "w", encoding="utf-8").write(page)
 

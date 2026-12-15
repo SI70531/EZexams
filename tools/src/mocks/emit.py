@@ -64,7 +64,14 @@ def main():
     for mod, out in TARGETS:
         if not os.path.exists(os.path.join(HERE, mod + ".py")):
             continue
-        M = __import__(mod).MOCKS
+        # the mock exams themselves live in side-panel pages now (made from these same modules); the site keeps only
+        # what the user was given in class (the statistics 2025 / 2026 assignments)
+        M = [m for m in __import__(mod).MOCKS if m["id"] not in ("fma", "fmb", "fm1", "fm2")]
+        dst = os.path.join(ROOT, out, "mocks.js")
+        if not M:
+            if os.path.exists(dst):
+                os.remove(dst)
+            continue
         spread(M, mod)
         check(M, mod)
         js = ("/* Ready-made mock exams for this subject (built by tools/src/mocks/emit.py from tools/src/mocks/%s.py; do not edit here).\n"

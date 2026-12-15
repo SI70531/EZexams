@@ -620,7 +620,7 @@ home = """<section role="tabpanel" class="view" id="home">
 <div class="day"><div class="d">Day</div><div class="t">The 2025 final assignment under exam conditions, then check every part against the worked answers.<br><button class="btn" data-go="hw">2025 assignment</button></div></div>
 <div class="day"><div class="d">Day</div><div class="t">The 2026 final assignment the same way; note which formulas you had to look up.<br><button class="btn" data-go="hw26">2026 assignment</button></div></div>
 <div class="day"><div class="d">Day</div><div class="t">Summary &amp; traps, then redo the questions you got wrong in Ch5 to Ch7.<br><button class="btn" data-go="traps">Summary &amp; traps</button></div></div>
-<div class="day"><div class="d">Day</div><div class="t">Last pass: redo the assignment parts you missed and recite the formulas once more. Then sleep.<br><button class="btn" data-go="hw26">2026 assignment</button><button class="btn" data-go="hw">2025 assignment</button></div></div>
+<div class="day"><div class="d">Day</div><div class="t">Mock 1 and Mock 2 (16 questions each, written like the final assignments): check every part, redo the ones you missed and recite the formulas once more. Then sleep.<br><button class="btn" data-go="fm1">Mock 1</button><button class="btn" data-go="fm2">Mock 2</button></div></div>
 </div>
 <h3>Progress</h3>
   <table class="prog" id="progTable"></table>
@@ -641,6 +641,9 @@ ti = lines.index("</main>")
 tail = "\n".join(lines[ti:]).replace('data-key="stats-midterm-v1"', 'data-key="stats-final-v1"')
 assert 'data-key="stats-final-v1"' in tail
 page = head + "\n" + home + "\n" + "\n".join(chapters) + "\n" + traps + "\n" + hw_view("hw26", HW26, "2026 final assignment", "今年（2026）的期末作業") + "\n" + hw_view("hw", HW, "Last year’s final assignment (2025)", "去年的期末作業", Q9_NOTE) + "\n" + tail
+import re as _re  # ready-made mock assignments (tools/src/mocks/emit.py writes mocks.js; assets/ezmock.js shows them)
+page, _n = _re.subn(r'(<script src="app\.js[^"]*"></script>)', r'<script src="mocks.js"></script>\n\1\n<script src="../../assets/ezmock.js"></script>', page, count=1)
+assert _n == 1, "app.js script tag not found"
 open(OUT + "/index.html", "w", encoding="utf-8").write(page)
 
 # ---------- quiz.js ----------

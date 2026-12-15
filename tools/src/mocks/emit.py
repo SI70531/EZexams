@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, HERE)
 
-TARGETS = [("ds", "data-structures/final"), ("econ", "economics/final"), ("opsys", "operating-systems/final")]
+TARGETS = [("stats", "statistics/final"), ("ds", "data-structures/final"), ("econ", "economics/final"), ("opsys", "operating-systems/final")]
 
 
 def check(mocks, name):

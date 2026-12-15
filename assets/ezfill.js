@@ -22,7 +22,7 @@
     m=t.match(/^(-?\d*\.?\d+)%$/);if(m)return +m[1]/100;
     return /^-?\d*\.?\d+(e-?\d+)?$/i.test(t)?+t:null;
   }
-  const norm=t=>String(t==null?"":t).toLowerCase().replace(/[−–—]/g,"-").replace(/[×✕]/g,"*").replace(/÷/g,"/").replace(/[\s,，、;；→]+/g,"").replace(/^0x/,"");
+  const norm=t=>String(t==null?"":t).toLowerCase().replace(/[−–—]/g,"-").replace(/[×✕]/g,"*").replace(/÷/g,"/").replace(/->|→/g,".").replace(/[\s,，、;；{}"'`。]+/g,"").replace(/^0x/,"");
   const kind=f=>f.rub?"ex":f.opts?"ch":f.s!=null?"tx":"nu";
   function right(f,a){
     const k=kind(f);

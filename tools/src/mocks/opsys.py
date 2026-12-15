@@ -131,6 +131,78 @@ B_ES = [
 ]
 
 
+# ---------------------------------------------------------------- one box per answer
+from fillkit import num, tx, ch, ex, P, fill
+
+TRAP = ("trap", "invalid", "page fault", "fault", "trap to os", "addressing error", "error")
+A_SA = [
+    fill(A_SA[0], P(1, "Define internal and external fragmentation.", ex([1, "內部 / 外部碎片定義", r"internal|內部|external|外部"])),
+                  P(1, "Which does each suffer from?", ch("paging", ["internal fragmentation", "external fragmentation"], 0), ch("variable partitions", ["internal fragmentation", "external fragmentation"], 1)),
+                  P(2, "A remedy for external fragmentation and its condition.", tx("remedy", "compaction"), ch("address binding needed", ["compile time", "load time", "execution time"], 2))),
+    fill(A_SA[1], P(1, "The TLB is a small, fast ___ memory.", tx("kind", "associative")),
+                  P(2, "Why store an ASID in each entry?", ex([2, "ASID 標示行程、同時存多個行程、保護", r"process|行程|protect|保護"])),
+                  P(1, "Without ASIDs, on a context switch the OS must ___ the TLB.", tx("action", "flush", "flush the tlb", "clear", "清空"))),
+    fill(A_SA[2], P(2, "With copy-on-write, a shared page is copied", ch("", ["at fork()", "when either process writes to it", "when either process reads it"], 1)),
+                  P(2, "Explain why this makes fork() fast and what happens on the write.", ex([2, "父子先共用頁，不複製整個位址空間；寫入時才複製那一頁", r"share|共用|共享|write|寫"]))),
+    fill(A_SA[3], P(1, "What is Belady's anomaly?", ex([1, "frame 增加，fault 反而增加", r"increas|增加|更多"])),
+                  P(1, "Which algorithm can show it?", ch("", ["FIFO", "LRU", "OPT"], 0)),
+                  P(2, "Why can the other two not?", ex([2, "LRU、OPT 是 stack algorithm（子集性質）", r"stack|堆疊|subset|子集"]))),
+    fill(A_SA[4], P(4, "Explain.", ex(*A_SA[4]["rub"]))),
+    fill(A_SA[5], P(4, "Explain.", ex(*A_SA[5]["rub"]))),
+    fill(A_SA[6], P(2, "Usable capacity with six 2 TB disks.", num("RAID 1 (TB)", 6, 0), num("RAID 5 (TB)", 10, 0)),
+                  P(1, "Better for small random writes.", ch("", ["RAID 1", "RAID 5"], 0)),
+                  P(1, "How does each provide redundancy?", ex([1, "RAID 1 鏡像；RAID 5 分散式 parity", r"mirror|鏡像|parity|同位"]))),
+]
+A_ES = [
+    fill(A_ES[0], P(4, "(a) Entries and size of the page table.", num("entries", 1048576, 0), num("size (MB)", 4, 0)),
+                  P(2, "(b) Frames and physical-address bits.", num("frames", 262144, 0), num("bits", 30, 0)),
+                  P(3, "(c) Bit split.", num("p1", 10, 0), num("p2", 10, 0), num("d", 12, 0))),
+    fill(A_ES[1], P(9, "Physical address, or type trap.", num("500", 5620, 0), num("1500", 2524, 0), num("2100", 7220, 0), tx("3500", *TRAP))),
+    fill(A_ES[2], P(9, "Physical address, or type trap.", num("(0, 430)", 649, 0), num("(1, 10)", 2310, 0), tx("(2, 500)", *TRAP),
+                    num("(3, 400)", 1727, 0), tx("(4, 112)", *TRAP))),
+    fill(A_ES[3], P(3, "(a) EAT at 85% (ns).", num("EAT", 135, .05)), P(3, "(b) Hit ratio needed.", num("α", .95)), P(3, "(c) Two-level EAT (ns).", num("EAT", 150, .05))),
+    fill(A_ES[4], P(9, "Page faults.", num("FIFO, 3 frames", 16, 0), num("LRU, 3 frames", 15, 0), num("OPT, 3 frames", 11, 0),
+                    num("FIFO, 4 frames", 14, 0), num("LRU, 4 frames", 10, 0), num("OPT, 4 frames", 8, 0))),
+    fill(A_ES[5], P(3, "(a) EAT = 200 + k·p (ns): k =", num("k", 7999800, 1)), P(3, "(b) EAT for p = 0.001 (ns).", num("EAT", 8199.8, 1)),
+                  P(3, "(c) Largest p for a slowdown under 10%.", num("p", .0000025, .0000002))),
+    fill(A_ES[6], P(9, "Total head movement (C-SCAN and C-LOOK including the return jump).", num("FCFS", 807, 0), num("SSTF", 241, 0), num("SCAN", 275, 0),
+                    num("LOOK", 251, 0), num("C-SCAN", 387, 0), num("C-LOOK", 317, 0))),
+    fill(A_ES[7], P(3, "(a) Average rotational latency (ms).", num("ms", 4.17, .01)), P(3, "(b) Average I/O time (ms).", num("ms", 9.30, .03)),
+                  P(3, "(c) Which part dominates, and what it means for scheduling.", ex([3, "seek 和旋轉延遲為主，排程要減少 seek", r"seek|尋"]))),
+]
+B_SA = [
+    fill(B_SA[0], P(2, "Best fit: the partition (KB) each process goes into.", num("212", 300, 0), num("417", 500, 0), num("112", 200, 0), num("426", 600, 0)),
+                  P(2, "First fit: which process has to wait?", num("process (KB)", 426, 0))),
+    fill(B_SA[1], P(1, "An inverted page table has one entry per", ch("", ["page of each process", "physical frame", "process"], 1)),
+                  P(2, "Its main advantage and cost.", ex([1, "優點：省記憶體", r"memory|記憶體|space|空間"], [1, "缺點：要搜尋，慢", r"search|搜尋|slow|慢"])),
+                  P(1, "The search is made shorter with a", tx("structure", "hash table", "hash", "hashed page table", "雜湊表"))),
+    fill(B_SA[2], P(1, "Working set after the 5th reference.", tx("WS", "1 2 3")), P(2, "Working set after the 10th reference.", tx("WS", "3 4 5")),
+                  P(1, "What the working-set size tells the OS.", ex([1, "WSS 代表 locality / 需要的 frame 數", r"locality|frame|需要|需求"]))),
+    fill(B_SA[3], P(4, "List the steps.", ex(*B_SA[3]["rub"]))),
+    fill(B_SA[4], P(2, "Frames for each process.", num("equal, each", 31, 0), num("proportional, 10 pages", 4, 0), num("proportional, 127 pages", 57, 0)),
+                  P(2, "Global vs local replacement.", ex([2, "global vs local 的差別", r"global|全域|local|區域"]))),
+    fill(B_SA[5], P(4, "Choose for each.", ch("NAS shares", ["files", "blocks"], 0), ch("NAS runs over", ["the ordinary LAN (TCP/IP)", "a separate storage network"], 0),
+                    ch("SAN shares", ["files", "blocks"], 1), ch("SAN runs over", ["the ordinary LAN (TCP/IP)", "a separate storage network"], 1))),
+    fill(B_SA[6], P(4, "Explain.", ex(*B_SA[6]["rub"]))),
+]
+B_ES = [
+    fill(B_ES[0], P(3, "(a) Address bits.", num("logical", 17, 0), num("physical", 18, 0)), P(4, "(b) Pages and internal fragmentation.", num("pages", 36, 0), num("bytes wasted", 962, 0)),
+                  P(2, "(c) Why powers of 2?", ex([2, "2 的次方：直接切位元", r"bit|位|split|切|除"]))),
+    fill(B_ES[1], P(3, "(a) EAT at 98% (ns).", num("EAT", 124, .05)), P(3, "(b) Without a TLB (ns).", num("EAT", 300, .05)),
+                  P(3, "(c) Why hashed or inverted tables for 64 bits?", ex([3, "層數太多、存取太多次", r"level|層|hash|雜湊|invert|反轉"]))),
+    fill(B_ES[2], P(9, "Physical address in hex, or type trap.", tx("0x1A2C", "0x7A2C", "7A2C"), tx("0x2010", "0x1010", "1010"), tx("0x5FFF", "0x2FFF", "2FFF"), tx("0x3004", *TRAP))),
+    fill(B_ES[3], P(6, "Page faults.", num("FIFO, 3 frames", 9, 0), num("LRU, 3 frames", 10, 0), num("OPT, 3 frames", 7, 0),
+                    num("FIFO, 4 frames", 10, 0), num("LRU, 4 frames", 8, 0), num("OPT, 4 frames", 6, 0)),
+                  P(3, "Which algorithm shows Belady's anomaly here?", ch("", ["FIFO", "LRU", "OPT"], 0))),
+    fill(B_ES[4], P(3, "Average page-fault service time (ms).", num("ms", 16.4, .01)), P(6, "Largest p.", num("p", .0000061, .0000002))),
+    fill(B_ES[5], P(9, "Explain.", ex(*B_ES[5]["rub"]))),
+    fill(B_ES[6], P(9, "Total head movement (C-SCAN and C-LOOK including the return jump).", num("FCFS", 7081, 0), num("SSTF", 1745, 0), num("SCAN", 9769, 0),
+                    num("LOOK", 3319, 0), num("C-SCAN", 9985, 0), num("C-LOOK", 3363, 0))),
+    fill(B_ES[7], P(6, "Usable capacity (TB).", num("RAID 0", 12, 0), num("RAID 1", 6, 0), num("RAID 1+0", 6, 0), num("RAID 5", 10, 0), num("RAID 6", 8, 0), num("failures RAID 6 always survives", 2, 0)),
+                  P(3, "RAID 0+1 vs RAID 1+0.", ex([3, "0+1 先 stripe 再 mirror；1+0 先 mirror 再 stripe", r"stripe|條帶|mirror|鏡像"]))),
+]
+
+
 def mock(mid, title, sa, es):
     return {"id": mid, "title": title, "tab": title.replace("Mock exam", "Mock"), "kind": "Hard mock exam", "mins": 110, "intro": INTRO,
             "parts": [{"t": "w", "title": "Part I. Short Answer", "qs": sa}, {"t": "w", "title": "Part II. Essay Questions", "qs": es}]}

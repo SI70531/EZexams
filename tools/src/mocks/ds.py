@@ -300,6 +300,79 @@ B_ES = [
 ]
 
 
+# ---------------------------------------------------------------- one box per answer
+from fillkit import num, tx, ch, ex, P, fill
+
+STRUCT = ["reversing", "parsing", "postponement", "backtracking"]
+A_SA = [
+    fill(A_SA[0],
+         P(1, "Name the pointer to the previous node and the pointer to the next node.", tx("previous", "back"), tx("next", "fore")),
+         P(1, "Besides count, which two pointers does the metadata hold?", tx("first node", "head", "list.head"), tx("last node", "rear", "list.rear")),
+         P(2, "Give one operation that is easier than in a singly linked list, and why.", ex(*A_SA[0]["rub"][2:]))),
+    fill(A_SA[1],
+         P(4, "Write the category of each algorithm (reversing, parsing, postponement or backtracking).",
+           tx("decimalToBinary", "reversing"), tx("parseParens", "parsing"), tx("inToPostFix", "postponement"), tx("queens8", "backtracking"))),
+    fill(A_SA[2],
+         P(2, "Response time =", ch("", ["queue time + service time", "queue time − service time", "service time only", "arrival rate × service time"], 0)),
+         P(2, "The two factors (define each in your notes).", tx("about the customers coming in", "arrival rate"), tx("about serving them", "service time", "average service time"))),
+    fill(A_SA[3],
+         P(2, "Which data structure does each one use?", tx("depth-first", "stack", "recursion"), tx("breadth-first", "queue")),
+         P(2, "How does each one proceed?", ex([1, "深度優先：先走完一個孩子的所有子孫", r"descendant|子孫|往下|depth"], [1, "廣度優先：一層一層", r"level|層"]))),
+    fill(A_SA[4],
+         P(3, "Define a complete tree and a nearly complete tree.", ex([1, "complete：節點數最多、最後一層滿", r"maximum|最多|滿|full"], [2, "nearly complete：高度最小、最後一層靠左", r"left|靠左|左邊"])),
+         P(1, "Nodes in a complete tree of height 5.", num("N", 31, 0))),
+]
+A_ES = [
+    fill(A_ES[0], P(5, "Fill in the five blanks.", tx("(a)", "list.head", "head"), tx("(b)", "pPre->fore"), tx("(c)", "pPre->fore"),
+                    tx("(d)", "pSucc null", "pSucc is null", "pSucc == null", "pSucc = null", "pSucc null pointer"), tx("(e)", "pSucc->back"))),
+    fill(A_ES[1], P(3, "Postfix expression.", tx("postfix", "A B + C * D E - F G + / -")), P(2, "Its value.", num("value", 18, 0))),
+    fill(A_ES[2], P(4, "Results of the operators.", num("6 − 5 =", 1, 0), num("8 / 2 =", 4, 0), num("3 + 4 =", 7, 0), num("final result", 7, 0)),
+                  P(1, "The first value popped for an operator is", ch("", ["operand1 (the left operand)", "operand2 (the right operand)"], 1))),
+    fill(A_ES[3], P(5, "Fill in the five blanks.", tx("(a)", "queue.front"), tx("(b)", "queue.rear->next"), tx("(c)", "queue.front->data"),
+                    tx("(d)", "queue.rear"), tx("(e)", "queue.front->next"))),
+    fill(A_ES[4], P(5, "Give each value.", num("x", 10, 0), num("second dequeue", 20, 0), num("y", 30, 0),
+                    tx("final contents, front → rear", "30 15 40"), num("count", 3, 0))),
+    fill(A_ES[5], P(2, "Preorder.", tx("preorder", "A B D H E I C F J G")), P(2, "Breadth-first order.", tx("breadth-first", "A B C D E F G H I J")),
+                  P(1, "Height.", num("height", 4, 0))),
+    fill(A_ES[6], P(2, "Total number of bits.", num("bits", 146, 0)), P(2, "Code lengths.", num("length of e", 2, 0), num("length of n", 5, 0)),
+                  P(1, "Bits saved compared with a 3-bit code.", num("saved", 28, 0))),
+    fill(A_ES[7], P(2, "(a) Parenthetical notation.", tx("notation", "A (B (C D) E F (G H I))")),
+                  P(2, "(b) In the binary tree:", tx("right child of B", "E"), tx("left child of F", "G")),
+                  P(1, "(c) Which traversal gives the general tree's preorder?", ch("", ["preorder", "inorder", "postorder"], 0))),
+]
+B_SA = [
+    fill(B_SA[0], P(2, "Which pointer gives the node before pDlt?", tx("predecessor", "pDlt->back")),
+                  P(2, "When pDlt is the first / the last node:", tx("list.head =", "pDlt->fore"), tx("list.rear =", "pDlt->back"))),
+    fill(B_SA[1], P(4, "Give each value.", num("top after createStack", -1, 0), num("count after createStack", 0, 0),
+                    tx("full when count equals", "stackMax", "stack.stackMax"), num("top after three pushes", 2, 0))),
+    fill(B_SA[2], P(3, "The three things done each minute.", ex(*B_SA[2]["rub"][:3])),
+                  P(1, "A customer starts at minute 12 with a service time of 4: at which minute is the service complete?", num("minute", 15, 0))),
+    fill(B_SA[3], P(2, "Define degree, internal node and siblings.", ex(*B_SA[3]["rub"][:2])),
+                  P(2, "Give each number.", num("height of a root-only tree", 1, 0), num("branches in a tree of 15 nodes", 14, 0))),
+    fill(B_SA[4], P(4, "Explain.", ex(*B_SA[4]["rub"]))),
+]
+B_ES = [
+    fill(B_ES[0], P(5, "Fill in the five blanks.", tx("(a)", "list.count - 1", "list.count-1", "count - 1"), tx("(b)", "pDlt->fore"), tx("(c)", "pDlt->fore"),
+                    tx("(d)", "pSucc->back"), tx("(e)", "pDlt->back"))),
+    fill(B_ES[1], P(2, "(a) Where pLoc stops, and the new link.", num("pLoc stops at the node with key", 15, 0), num("its link now points to the node with key", 7, 0)),
+                  P(2, "(b) list1 and the counts.", tx("list1", "5 10 15 7 12"), num("list1.count", 5, 0), num("list2.count", 2, 0)),
+                  P(1, "(c) Is list1 still in key order?", ch("", ["Yes", "No"], 1))),
+    fill(B_ES[2], P(3, "Postfix expression.", tx("postfix", "A B C D * + * E F G - / H * -")), P(2, "Its value.", num("value", 18, 0))),
+    fill(B_ES[3], P(1, "At the first backtrack, the row-2 queen is in column", num("column", 3, 0)),
+                  P(2, "First solution (columns of rows 1 to 4).", tx("solution", "2 4 1 3")),
+                  P(2, "Explain the backtracking.", ex([2, "說明回溯：pop 上一列、往右移", r"pop|回溯|backtrack"]))),
+    fill(B_ES[4], P(4, "Fill in (a) to (d).", tx("(a)", "deleteLoc"), tx("(b)", "queue.count 1", "queue.count is 1", "queue.count == 1", "queue.count = 1", "count 1"),
+                    tx("(c)", "queue.front->next"), tx("(d)", "queue.count - 1", "queue.count-1", "count - 1")),
+                  P(1, "(e) and why rear is set to null.", ex([1, "說明 rear 要設 null 的原因", r"rear|dangling|回收"]))),
+    fill(B_ES[5], P(4, "Each queue, front → rear.", tx("0–9", "7 9 3"), tx("10–19", "14 18 12"), tx("20–29", "26 22 20"), tx("30 and over", "31 40 35")),
+                  P(1, "Why a queue and not a stack?", ex([1, "保留讀入順序（FIFO）", r"order|順序|fifo|先進先出"]))),
+    fill(B_ES[6], P(1, "Postorder.", tx("postorder", "A C E D B H I G F")), P(1, "Breadth-first order.", tx("breadth-first", "F B G A D I C E H")),
+                  P(2, "Balance factors.", num("node G", -2, 0), num("node B", -1, 0)), P(1, "Is the tree balanced?", ch("", ["Yes", "No"], 1))),
+    fill(B_ES[7], P(1, "Root of the tree.", tx("root", "*")), P(2, "Output of Algorithm 7-6.", tx("infix", "(((a - b) / c) * (d + (e * f)))")),
+                  P(1, "Prefix.", tx("prefix", "* / - a b c + d * e f")), P(1, "Postfix.", tx("postfix", "a b - c / d e f * + *"))),
+]
+
+
 def mock(mid, title, mc, sa, es):
     return {"id": mid, "title": title, "tab": title.replace("Mock exam", "Mock"), "kind": "Hard mock exam", "mins": 110, "intro": INTRO,
             "parts": [{"t": "mc", "title": "Part I. Multiple Choice", "pts": 1.6, "qs": mc},

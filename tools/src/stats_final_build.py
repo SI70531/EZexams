@@ -642,7 +642,7 @@ tail = "\n".join(lines[ti:]).replace('data-key="stats-midterm-v1"', 'data-key="s
 assert 'data-key="stats-final-v1"' in tail
 page = head + "\n" + home + "\n" + "\n".join(chapters) + "\n" + traps + "\n" + hw_view("hw26", HW26, "2026 final assignment", "今年（2026）的期末作業") + "\n" + hw_view("hw", HW, "Last year’s final assignment (2025)", "去年的期末作業", Q9_NOTE) + "\n" + tail
 import re as _re  # ready-made mock assignments (tools/src/mocks/emit.py writes mocks.js; assets/ezmock.js shows them)
-page, _n = _re.subn(r'(<script src="app\.js[^"]*"></script>)', r'<script src="mocks.js"></script>\n\1\n<script src="../../assets/ezmock.js"></script>', page, count=1)
+page, _n = _re.subn(r'(<script src="app\.js[^"]*"></script>)', r'<script src="mocks.js"></script>\n\1\n<script src="../../assets/ezfill.js"></script>\n<script src="../../assets/ezmock.js"></script>', page, count=1)
 assert _n == 1, "app.js script tag not found"
 open(OUT + "/index.html", "w", encoding="utf-8").write(page)
 

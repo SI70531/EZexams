@@ -126,7 +126,7 @@ tail = tail.replace("MC 40 + Fill-in Questions 20 + Quiz 40 = 100, like the exam
 
 page = head + "\n" + home + "\n" + "\n".join(chapters) + "\n" + traps + "\n\n" + tail
 import re as _re  # ready-made mock exams (tools/src/mocks/emit.py writes mocks.js; assets/ezmock.js shows them)
-page, _n = _re.subn(r'(<script src="app\.js[^"]*"></script>)', r'<script src="mocks.js"></script>\n\1\n<script src="../../assets/ezmock.js"></script>', page, count=1)
+page, _n = _re.subn(r'(<script src="app\.js[^"]*"></script>)', r'<script src="mocks.js"></script>\n\1\n<script src="../../assets/ezfill.js"></script>\n<script src="../../assets/ezmock.js"></script>', page, count=1)
 assert _n == 1, "app.js script tag not found"
 open(OUT + "/index.html", "w", encoding="utf-8").write(page)
 

@@ -70,7 +70,8 @@
     h+='<div class="fmbar"><span class="score"></span><span class="timer"></span><button class="btn tbtn" type="button">Start timer</button><button class="btn reset" type="button">Clear answers</button></div>';
     const hasMC=m.parts.some(p=>p.t==="mc"),hasW=m.parts.some(p=>p.t!=="mc");
     h+='<p class="box tip"><span class="lbl">How it works</span>'+(hasMC?'選擇題點一個選項就鎖定，馬上顯示對錯和中文解析。':'')+
-      (hasW?'問答題先寫完再按「Check」：會出現參考答案和評分要點，你的答案已經寫到的要點會先幫你勾起來（關鍵字比對，不是 AI），再自己對照參考答案調整勾選，分數跟著勾選算。':'')+
+      (m.parts.some(p=>p.qs.some(q=>q.parts))?'計算寫在自己的紙或平板上，每個答案填一格（數字取到小數第三位），按「Check」逐格對答案，錯的格子會顯示正確答案，下面附解析；說明題寫在文字框，按 Check 後對照評分要點自己勾。':'')+
+      (hasW&&!m.parts.some(p=>p.qs.some(q=>q.parts))?'問答題先寫完再按「Check」：會出現參考答案和評分要點，你的答案已經寫到的要點會先幫你勾起來（關鍵字比對，不是 AI），再自己對照參考答案調整勾選，分數跟著勾選算。':'')+
       '全部題目、答案和解析都是事先寫好的，不需要連線產生。</p>';
     m.parts.forEach((p,pi)=>{
       const pts=p.t==="mc"?(p.pts||1)*p.qs.length:p.qs.reduce((a,q)=>a+q.pts,0);
@@ -81,6 +82,8 @@
           h+='<div class="fmq qitem" data-k="'+key+'"><p class="qh">Q'+no+' · '+(p.pts||1)+' pts · '+esc(q.ch||"")+'</p><div class="qb">'+q.q+'</div><div class="opts">'+
             q.o.map((o,oi)=>'<button type="button" class="opt" data-oi="'+oi+'"><b>('+L[oi].toLowerCase()+')</b> '+o+'</button>').join("")+
             '</div><div class="expl" hidden></div></div>';
+        }else if(q.parts){
+          h+='<div class="fmq fill" data-k="'+key+'"><p class="qh">Q'+no+' · '+q.pts+' pts · '+esc(q.ch||"")+'</p><div class="fbody"></div></div>';
         }else{
           h+='<div class="fmq" data-k="'+key+'"><p class="qh">Q'+no+' · '+q.pts+' pts · '+esc(q.ch||"")+'</p><div class="qb">'+q.q+'</div>'+
             '<textarea placeholder="Write your answer (English or Chinese is fine)"></textarea>'+
@@ -117,8 +120,17 @@
         const X=x(),G=X.grade[o.key];if(!G)return;G.chk[+cb.dataset.i]=cb.checked?1:0;G.score=score(o,G.chk);X.at[o.key]=now();save();
         gs.textContent=G.score+" / "+o.q.pts+" pts";upd();}));
     }
+    /* fill-in question (assets/ezfill.js): ans[key] holds its boxes {a, k, c}, grade[key] its score once checked */
+    function showF(el,o){
+      const X=x();let g=X.ans[o.key];if(!g||typeof g!=="object")g={};
+      window.EZfill.mount(el.querySelector(".fbody"),o.q,g,()=>{
+        const X=x();X.ans[o.key]=g;X.at[o.key]=now();
+        if(g.c)X.grade[o.key]={score:window.EZfill.score(o.q,g)};
+        save();if(g.c)upd();});
+    }
     sec.querySelectorAll(".fmq").forEach(el=>{
       const o=Q[el.dataset.k];
+      if(el.classList.contains("fill")){showF(el,o);return;}
       if(o.p.t==="mc"){
         el.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{
           const X=x();if(X.ans[o.key]!==undefined)return;X.ans[o.key]=+b.dataset.oi;X.at[o.key]=now();save();showMC(el,o);upd();}));
@@ -137,7 +149,7 @@
     const rb=sec.querySelector(".reset");
     rb.addEventListener("click",()=>{
       const go=()=>{const X=x(),t=now();Object.keys(Object.assign({},X.ans,X.grade)).forEach(k=>X.clr[k]=t);X.ans={};X.grade={};save();
-        sec.querySelectorAll(".fmq").forEach(el=>{const o=Q[el.dataset.k];if(o.p.t==="mc")showMC(el,o);else{el.querySelector("textarea").value="";showW(el,o);}});upd();window.scrollTo(0,0);};
+        sec.querySelectorAll(".fmq").forEach(el=>{const o=Q[el.dataset.k];if(el.classList.contains("fill"))showF(el,o);else if(o.p.t==="mc")showMC(el,o);else{el.querySelector("textarea").value="";showW(el,o);}});upd();window.scrollTo(0,0);};
       if(window.EZundo)EZundo("All answers in "+m.title,go,null,rb);
       else if(rb.dataset.armed){rb.dataset.armed="";rb.textContent="Clear answers";go();}
       else{rb.dataset.armed="1";rb.textContent="Press again to clear";setTimeout(()=>{rb.dataset.armed="";rb.textContent="Clear answers";},3000);}
@@ -168,7 +180,7 @@
       try{refreshPCB();}catch(e){}
     }
     upd();
-    sec._upd=()=>{sec.querySelectorAll(".fmq").forEach(el=>{const o=Q[el.dataset.k];if(o.p.t==="mc")showMC(el,o);else showW(el,o);});upd();};
+    sec._upd=()=>{sec.querySelectorAll(".fmq").forEach(el=>{const o=Q[el.dataset.k];if(el.classList.contains("fill"))showF(el,o);else if(o.p.t==="mc")showMC(el,o);else showW(el,o);});upd();};
   }
 
   M.forEach(build);

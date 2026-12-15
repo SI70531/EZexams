@@ -22,6 +22,14 @@ def check(mocks, name):
                 if p["t"] == "mc":
                     assert len(q["o"]) == 4 and 0 <= q["a"] < 4 and q["e"] and q["ch"], tag
                     assert len(set(q["o"])) == 4, tag + " duplicate options"
+                elif "parts" in q:
+                    assert abs(sum(x["pts"] for x in q["parts"]) - q["pts"]) < 1e-9, tag
+                    for x in q["parts"]:
+                        assert x["f"], tag
+                        for f in x["f"]:
+                            if "rub" in f:
+                                for r in f["rub"]:
+                                    re.compile(r[2])
                 else:
                     tot = sum(r[0] for r in q["rub"])
                     assert abs(tot - q["pts"]) < 1e-9, "%s rubric adds to %s, not %s" % (tag, tot, q["pts"])

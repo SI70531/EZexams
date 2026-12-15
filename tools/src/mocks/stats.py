@@ -18,7 +18,8 @@ def numre(s):
 def Q(ch, title, intro, parts, ans):
     """parts: [(pts, question text, rubric point, regex)]"""
     q = "<p><b>%s.</b> %s</p><ol>" % (title, intro) + "".join("<li>%s (%s points)</li>" % (p[1], p[0]) for p in parts) + "</ol>"
-    return {"ch": ch, "pts": sum(p[0] for p in parts), "q": q, "ans": ans,
+    return {"ch": ch, "pts": sum(p[0] for p in parts), "q": q, "ans": ans, "title": title, "intro": intro,
+            "_parts": [{"t": p[1], "pts": p[0]} for p in parts],
             "rub": [[p[0], "%d) %s" % (i + 1, p[2]), p[3]] for i, p in enumerate(parts)]}
 
 
@@ -28,8 +29,7 @@ def table(head, rows):
 
 
 INTRO = ("Written in the style and difficulty of the 2025 and 2026 final assignments: 16 questions on Ch5 to Ch7. "
-         "Round probabilities to four decimal places unless a question says otherwise, and use the z table (z to two decimals). "
-         "Write every step, then press Check on each question.")
+         "Work on paper, then type each final answer in its box, rounded to three decimal places; use the z table (z to two decimals).")
 
 M1 = [
     Q("Ch5", "Service calls", "A technician repairs copiers. Depending on the fault, a service call takes 1, 2, 3, 4 or 5 hours, and the five faults occur about equally often.", [
@@ -181,6 +181,84 @@ M2 = [
         (2, "What is the probability that p̄ is within ±0.1% of the population proportion?", "z = 1.27 → .7960", dec(".7960") + "|" + dec(".796"))],
       "1) E(p̄) = <b>.052</b>；σ_p̄ = √(.052 × .948 / 80,000) = <b>.000785</b>。np = 4,160、n(1 − p) = 75,840 都 ≥ 5 → <b>近似常態</b>。<br>2) z = .001 / .000785 = 1.27：P = .8980 − .1020 = <b>.7960</b>。"),
 ]
+
+# ---- one box per answer (fill-in), every answer to three decimal places
+def N(l, v, tol=.0015):
+    return {"l": l, "v": v, "tol": tol}
+
+
+def C(l, opts, v):
+    return {"l": l, "opts": opts, "v": v}
+
+
+F1 = [
+    [[N("f(x) for each x", .2), N("Σ f(x)", 1)], [N("P", .2)], [N("P", .6)]],
+    [[N("f(150)", .10)], [N("P", .55)], [N("E(x) (thousand $)", 30, .01)]],
+    [[N("E(x)", 1.590)], [N("Var(x)", 1.002)], [N("E(y)", 1.807)]],
+    [[N("E(x)", 29.6, .01)], [N("Var", 18.648), N("σ", 4.318)]],
+    [[N("P", .1755)], [N("P", .5595)]],
+    [[N("P", .2743)], [N("P", .4114)], [N("P", .2215)], [N("P", .7785)]],
+    [[N("P", .4)], [N("P", .4)], [N("E(x) (min)", 57.5, .01)]],
+    [[N("P", .1003)], [N("P", .4536)], [N("income ($)", 100060, 1)]],
+    [[N("P", .0375)], [N("P", .5552)], [N("P", 0)]],
+    [[N("μ in f(x) = (1/μ)e^(−x/μ)", 45, .01)], [N("P", .2498)], [N("P", .0695)]],
+    [[N("x̄", 82, .01)], [N("s", 8.995, .01)]],
+    [[N("with FPC", 1.2204), N("without FPC", 1.2264)], [C("Use the FPC?", ["Yes, n/N > .05", "No, n/N ≤ .05"], 1)], [N("P", .8968)]],
+    [[N("E(p̄)", .20), N("σ(p̄)", .02)], [N("P", .8664)]],
+    [[N("P", .0375)]],
+    [[N("E(p̄)", .12), N("σ(p̄)", .0206)], [N("P", .8558)]],
+    [[N("E(p̄)", .028, .0001), N("σ(p̄)", .000476, .000002)], [N("P", .9642)]],
+]
+F2 = [
+    [[N("f(x) for each x", .25), N("Σ f(x)", 1)], [N("P", .25)], [N("P", .5)]],
+    [[N("E(x)", 1.750)], [N("Var(x)", 1.4075)], [N("E(y)", 2.059)]],
+    [[C("Riskier fund", ["Fund 1", "Fund 2"], 0)], [N("ρ", -.5)], [N("E (%)", 7.35, .01), N("σ", 2.646)]],
+    [[N("E(x)", 12.6, .01)], [N("Var", 9.072), N("σ", 3.012)]],
+    [[N("P", .1954)], [N("P", .7619)]],
+    [[N("P", .2509)], [N("P", .4220)], [N("P", .2532)], [N("P", .7468)]],
+    [[N("P", .5)], [N("P", .3333)], [N("E(x) (min)", 105, .01)]],
+    [[N("P", .1492)], [N("P", .3123)], [N("income ($)", 120156, 1)]],
+    [[N("P", .0475)], [N("P", .4768)], [N("P", 0)]],
+    [[N("μ in f(x) = (1/μ)e^(−x/μ)", 40, .01)], [N("P", .3834)], [N("P", .0498)]],
+    [[N("x̄", 80.667, .01)], [N("s", 9.029, .01)]],
+    [[N("with FPC", .6491), N("without FPC", .6746)], [C("Use the FPC?", ["Yes, n/N > .05", "No, n/N ≤ .05"], 0)], [N("P", .8764)]],
+    [[N("E(p̄)", .22), N("σ(p̄)", .0221)], [N("P", .9298)]],
+    [[N("P", .0516)]],
+    [[N("E(p̄)", .09), N("σ(p̄)", .0165)], [N("P", .7738)]],
+    [[N("E(p̄)", .052, .0001), N("σ(p̄)", .000785, .000002)], [N("P", .7960)]],
+]
+
+
+def r3(v):
+    return v if 0 < abs(v) < .001 else round(v, 3)
+
+
+def bold3(m):
+    x = m.group(2)
+    v = float(x)
+    if len(x.split(".")[1]) <= 3 or 0 < abs(v) < .001:
+        return m.group(0)
+    return m.group(1) + (("%.3f" % v).lstrip("0") if abs(v) < 1 else "%.3f" % v) + m.group(3)
+
+
+def fill(qs, F):
+    assert len(qs) == len(F)
+    out = []
+    for q, fs in zip(qs, F):
+        assert len(fs) == len(q["_parts"]), q["title"]
+        parts = []
+        for p, f in zip(q["_parts"], fs):
+            for x in f:
+                if "v" in x and "opts" not in x and not 0 < abs(x["v"]) < .001:
+                    x["v"] = r3(x["v"])
+            parts.append({"t": p["t"], "pts": p["pts"], "f": f})
+        intro = re.sub(r"\s*Round (your answers |probabilities )?to (three|four) decimal places\.", "", q["intro"]) + " Round your answers to three decimal places."
+        out.append({"ch": q["ch"], "pts": q["pts"], "title": q["title"], "intro": intro, "parts": parts,
+                    "ans": re.sub(r"(<b>\$?)(\d*\.\d+)(</b>)", bold3, q["ans"])})
+    return out
+
+
+M1, M2 = fill(M1, F1), fill(M2, F2)
 
 MOCKS = [
     {"id": "fm1", "title": "Mock 1", "tab": "Mock 1", "kind": "Mock final assignment", "mins": 120, "intro": INTRO,

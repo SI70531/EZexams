@@ -17,7 +17,7 @@
   const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const L="ABCDEFGH";
   const BY={};M.forEach(m=>BY[m.id]=m);
-  const st=id=>{S.ex2=S.ex2||{};const x=S.ex2[id]=S.ex2[id]||{ans:{},grade:{}};x.ans=x.ans||{};x.grade=x.grade||{};x.at=x.at||{};x.clr=x.clr||{};return x;};
+  const st=id=>{S.ex2=S.ex2||{};id=(BY[id]&&BY[id].sk)||id;const x=S.ex2[id]=S.ex2[id]||{ans:{},grade:{}};x.ans=x.ans||{};x.grade=x.grade||{};x.at=x.at||{};x.clr=x.clr||{};return x;};
   const now=()=>Date.now();
   const allQ=m=>{const r=[];m.parts.forEach((p,pi)=>p.qs.forEach((q,qi)=>r.push({p,pi,q,qi,key:(p.t==="mc"?"mc-":"w-")+pi+"-"+qi})));return r;};
   function stat(id){
@@ -64,7 +64,8 @@
   /* ---- one mock ---- */
   function build(m){
     let sec=document.getElementById(m.id);
-    if(!sec){sec=document.createElement("section");sec.setAttribute("role","tabpanel");sec.className="view fm";sec.id=m.id;sec.hidden=true;main.appendChild(sec);}
+    if(!sec){sec=document.createElement("section");sec.setAttribute("role","tabpanel");sec.id=m.id;sec.hidden=true;main.appendChild(sec);}
+    sec.className="view fm";   /* an existing tab (e.g. an assignment) is taken over: its old answers stay in the page state under its own key */
     const total=Math.round(10*m.parts.reduce((s,p)=>s+(p.t==="mc"?(p.pts||1)*p.qs.length:p.qs.reduce((a,q)=>a+q.pts,0)),0))/10;
     let h='<div class="vhead"><div class="pcb" data-pcb="'+m.id+'" role="img"></div><p class="vmeta">'+esc(m.kind||"Mock exam")+' · '+m.mins+' min · '+total+' pts</p><h1>'+esc(m.title)+'</h1><p>'+m.intro+'</p></div>';
     h+='<div class="fmbar"><span class="score"></span><span class="timer"></span><button class="btn tbtn" type="button">Start timer</button><button class="btn reset" type="button">Clear answers</button></div>';

@@ -267,3 +267,5 @@ MOCKS = [
      "parts": [{"t": "w", "title": "Problems", "qs": M2}]},
 ]
 assert len(M1) == 16 and len(M2) == 16
+from stats_hw import HWMOCKS
+MOCKS = HWMOCKS + MOCKS

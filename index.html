@@ -216,7 +216,8 @@
   const terms=document.getElementById("terms");if(!terms)return;
   const done=[];
   terms.querySelectorAll(".term").forEach(t=>{const g=t.querySelector(".subjgrid");const all=[...g.querySelectorAll(":scope>.exam-subj")];
-    all.forEach(el=>el.classList.toggle("past",el.dataset.date<today));
+    /* a subject is finished from 12:00 on its exam day (the exam is over by then); the day before it is still upcoming */
+    all.forEach(el=>el.classList.toggle("past",el.dataset.date<today||(el.dataset.date===today&&now.getHours()>=12)));
     all.sort((a,b)=>(a.classList.contains("past")-b.classList.contains("past"))||(a.classList.contains("past")?b.dataset.date.localeCompare(a.dataset.date):a.dataset.date.localeCompare(b.dataset.date))).forEach(el=>g.appendChild(el));
     if(all.length&&all.every(el=>el.classList.contains("past")))done.push(t);
     /* finished exams fold into one closed box at the bottom of the term */

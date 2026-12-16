@@ -124,7 +124,7 @@
   function arm(root){
     const vh=innerHeight,scope=root===document?[...document.querySelectorAll("section.view:not([hidden])")]:[root];
     const roots=scope.length?scope:[document];
-    if(CSS.supports&&CSS.supports("animation-timeline:view()")){      /* every block fades in and out as it crosses the screen edges while scrolling (only blocks that fit on screen; nested ones fade with their parent) */
+    if(false){   /* scroll-position fade (view() timeline) disabled: with the page zoom it could leave blocks stuck invisible mid-screen */      /* every block fades in and out as it crosses the screen edges while scrolling (only blocks that fit on screen; nested ones fade with their parent) */
       const cand=[];roots.forEach(r=>r.querySelectorAll(SEL).forEach(el=>{if(!el.dataset.fxSv&&el.tagName!=="PRE"&&!el.closest("#ezgate,.ezs-panel,.wcard,details:not([open])"))cand.push(el);   /* code blocks (pre) are never revealed: they show in full at once */}));
       const rc=cand.map(el=>el.getBoundingClientRect());
       cand.forEach((el,i)=>{if(!rc[i].height)return;el.dataset.fxSv=1;if(rc[i].height<vh*.7&&!el.parentElement.closest(".fx-sv"))el.classList.add("fx-sv");});

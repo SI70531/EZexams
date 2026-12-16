@@ -240,7 +240,7 @@
     const pend=[];
     for(let e=box;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){
       if(e.classList.contains("fx-rv")&&!e.classList.contains("fx-in"))pend.push(new Promise(r=>setTimeout(r,140)));
-      if(e!==box)e.getAnimations().forEach(a=>{try{if(a.playState==="running"&&isFinite(a.effect.getComputedTiming().endTime))pend.push(a.finished.catch(()=>0));}catch(x){}});
+      if(e!==box)e.getAnimations().forEach(a=>{try{if(a.timeline&&a.timeline!==document.timeline)return;if(a.playState==="running"&&isFinite(a.effect.getComputedTiming().endTime))pend.push(Promise.race([a.finished.catch(()=>0),new Promise(r=>setTimeout(r,1500))]));}catch(x){}});
     }
     if(pend.length&&(tries||0)<12){Promise.all(pend).then(()=>setTimeout(()=>drawIn(box,(tries||0)+1),40));return;}
     drawNow(box);

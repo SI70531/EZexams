@@ -230,8 +230,8 @@
     const els=[...box.querySelectorAll(":scope > figcaption, :scope > .cap")];
     let n=box.nextElementSibling;
     for(let i=0;n&&i<2&&n.matches(".box,.note");i++,n=n.nextElementSibling)els.push(n);
-    let t=at;
-    els.forEach(e=>{try{e.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:480,delay:t,easing:"cubic-bezier(.2,.9,.3,1)",fill:"backwards"});t+=260;}catch(x){}});
+    let t=Math.min(at,1600);
+    els.forEach(e=>{try{e.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:420,delay:t,easing:"cubic-bezier(.2,.9,.3,1)",fill:"backwards"});t+=140;}catch(x){}});
     return els.length?t+300:at;
   }
   /* measure and play only when the block has stopped sliding in (the tab switch and the page's reveal move it with a transform, which would skew every distance) */
@@ -359,8 +359,12 @@
         const r=e.target.getBoundingClientRect();
         if(r.bottom<0||r.top>innerHeight)done.delete(e.target);
       }
-      else if(e.intersectionRatio>=.3&&!done.has(e.target)){done.add(e.target);drawIn(e.target);}
-    }),{threshold:[0,.3]});
+      else if((e.intersectionRatio>=.3||e.intersectionRect.height>=Math.min(e.boundingClientRect.height*.3,innerHeight*.25))&&!done.has(e.target)){done.add(e.target);drawIn(e.target);}
+    }),{threshold:[0,.05,.15,.3]});
+    /* safety net: a figure that is mostly in view but was never drawn (missed callback, very tall box, layout shift) is drawn now */
+    const vis=b=>{const r=b.getBoundingClientRect();if(!r.height)return false;const h=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);return h>=Math.min(r.height*.3,innerHeight*.25);};
+    const sweepFig=()=>{if(document.hidden)return;boxes.forEach(b=>{if(!done.has(b)&&b.isConnected&&vis(b)){done.add(b);drawIn(b);}});};
+    setInterval(sweepFig,800);addEventListener("scroll",()=>{clearTimeout(sweepFig.t);sweepFig.t=setTimeout(sweepFig,250);},{passive:true});
   }
   gather();
   let gt=0;new MutationObserver(()=>{clearTimeout(gt);gt=setTimeout(gather,120);}).observe(document.body,{childList:true,subtree:true});

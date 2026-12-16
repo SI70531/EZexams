@@ -79,7 +79,7 @@
   addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);
   /* safety net: anything armed for reveal that is on screen (or already scrolled past) but was never revealed by the
      observer (tab switches, layout shifts, iOS pausing observers) is shown, so notes never stay blank */
-  const sweep=()=>{const vh=innerHeight;document.querySelectorAll(".fx-rv:not(.fx-in)").forEach(el=>{const r=el.getBoundingClientRect();if(!r.height&&!r.width)return;if(r.top<vh*0.98){el.classList.add("fx-in");try{io&&io.unobserve(el);}catch(e){}}});};
+  const sweep=()=>{const vh=innerHeight;document.querySelectorAll(".fx-sv").forEach(el=>{if(el.getBoundingClientRect().height>=vh*.7)el.classList.remove("fx-sv");});document.querySelectorAll(".fx-rv:not(.fx-in)").forEach(el=>{const r=el.getBoundingClientRect();if(!r.height&&!r.width)return;if(r.top<vh*0.98){el.classList.add("fx-in");try{io&&io.unobserve(el);}catch(e){}}});};
   addEventListener("scroll",raf(sweep),{passive:true});addEventListener("pageshow",sweep);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sweep();});
   setInterval(sweep,1500);
 

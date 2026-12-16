@@ -1288,6 +1288,63 @@ function hufflab(el){
 }
 
 
+/* 5b. the slides' Huffman tree (Figures 7-21 to 7-23), exactly the slides' 13 joins, with Back */
+function huffslide(el){
+  frame(el,"The slides' Huffman tree, one join at a time (Figures 7-21 to 7-23)","Back / Next walk through the 13 joins drawn in the slides. The yellow node is the one just made; the row under the picture lists the weights still waiting to be joined.");
+  const W={E:15,T:12,A:10,O:8,R:7,N:6,S:5,U:5,I:4,D:4,M:3,C:3,G:2,K:2},ORDER="E T A O R N S U I D M C G K".split(" ");
+  const NAME={n1:"GK",n2:"MC",n3:"ID",n4:"SU",n5:"MCGK",n6:"RN",n7:"AO",n8:"SUID",n9:"MCGKT",n10:"ERN",n11:"AOSUID",n12:"ERNMCGKT",n13:"ROOT"};
+  const MG=[
+    ["n1","G","K","最小的兩個是 G（2）和 K（2），合成 <b>4</b>。從這一步開始，新節點的權重是兩個孩子的和。"],
+    ["n2","M","C","剩下最小的是 M（3）和 C（3），合成 <b>6</b>。"],
+    ["n3","I","D","現在有三個 4：I、D 和剛做出的 GK。投影片選 I 和 D，合成 <b>8</b>（權重一樣時選哪個都行，只要最後的總位元一樣）。"],
+    ["n4","S","U","S（5）和 U（5）合成 <b>10</b>。<br>注意：投影片這一步合 S + U；如果嚴格每次都取最小的兩個，這時最小是 GK（4）和 S（5）= 9，順序會不同，但最後的總位元一樣是 309。考試照投影片的圖畫。"],
+    ["n5","n2","n1","MC（6）和 GK（4）合成 <b>10</b>。這個 10 的左邊是 M C、右邊是 G K。"],
+    ["n6","R","N","R（7）和 N（6）合成 <b>13</b>。"],
+    ["n7","A","O","A（10）和 O（8）合成 <b>18</b>。"],
+    ["n8","n4","n3","SU（10）和 ID（8）合成 <b>18</b>。"],
+    ["n9","n5","T","MCGK（10）和 T（12）合成 <b>22</b>。"],
+    ["n10","E","n6","E（15）和 RN（13）合成 <b>28</b>。"],
+    ["n11","n7","n8","AO（18）和 SUID（18）合成 <b>36</b>。"],
+    ["n12","n10","n9","ERN（28）和 MCGKT（22）合成 <b>50</b>。"],
+    ["n13","n11","n12","36 和 50 合成 <b>86</b>，也就是所有權重的和：只剩一棵樹，完成。"]];
+  const ctl=$("div","labrow");const bB=$("button","btn","Back"),bN=$("button","btn primary","Next join"),bP=$("button","btn","▶ Play"),bE=$("button","btn","Jump to the end"),bR=$("button","btn","Reset");
+  [bB,bN,bP,bE,bR].forEach(b=>b.type="button");ctl.append(bB,bN,bP,bE,bR);el.appendChild(ctl);
+  const view=$("div");el.appendChild(view);const log=$("div","lablog");el.appendChild(log);
+  let k=0,timer=null;
+  function forestAt(n){
+    const F=ORDER.map(c=>({id:c,ch:c,w:W[c]}));
+    for(let i=0;i<n;i++){const [id,l,r]=MG[i];const il=F.findIndex(t=>t.id===l),ir=F.findIndex(t=>t.id===r);
+      const node={id,ch:null,w:F[il].w+F[ir].w,l:F[il],r:F[ir]};const at=Math.min(il,ir);F[at]=node;F.splice(Math.max(il,ir),1);}
+    return F;}
+  const leavesOf=n=>n.ch?[n.ch]:leavesOf(n.l).concat(leavesOf(n.r));
+  function draw(){
+    const F=forestAt(k);let x=0;const nodes=[],edges=[];
+    const depth=n=>n.ch?0:1+Math.max(depth(n.l),depth(n.r));const maxD=Math.max(...F.map(depth));
+    const last=k>0?MG[k-1][0]:null;
+    function lay(n){if(n.ch){n.x=24+x*40;x++;}else{lay(n.l);lay(n.r);n.x=(n.l.x+n.r.x)/2;}}
+    F.forEach(lay);
+    const fin=F.length===1;
+    F.forEach(function coll(n){nodes.push({id:n.id,label:n.ch||String(n.w),x:n.x,y:20+(maxD-depth(n))*44,shape:"circle",cls:n.id===last?"cur":(n.ch?"op":"hf"),sub:n.ch?String(n.w):""});
+      if(!n.ch){edges.push([n.id,n.l.id,fin?"0":""],[n.id,n.r.id,fin?"1":""]);coll(n.l);coll(n.r);}});
+    view.innerHTML=treeSvg(nodes,edges,Math.max(200,x*40+10),maxD*44+62);
+    const row=F.map(t=>({w:t.w,l:t.ch||"("+leavesOf(t).join("")+")"})).sort((a,b)=>a.w-b.w).map(t=>t.l+" "+t.w).join("　");
+    let msg;
+    if(k===0)msg="第 1 步（圖 7-21 最上面一列）：把所有字元排成一列，依權重由高到低：E15 T12 A10 O8 R7 N6 S5 U5 I4 D4 M3 C3 G2 K2。接著按「Next join」，每次把<b>權重最小的兩個節點</b>合成一個新節點。";
+    else msg="第 "+k+" / 13 次合併："+MG[k-1][3];
+    let extra="";
+    if(fin){const codes={};(function go(n,c){if(n.ch){codes[n.ch]=c;return;}go(n.l,c+"0");go(n.r,c+"1");})(F[0],"");
+      let bits=0;Object.keys(W).forEach(c=>bits+=W[c]*codes[c].length);
+      extra="<br>左分支 0、右分支 1（圖 7-24）：<span class=\"mono\">"+"A O S U I D E R N M C G K T".split(" ").map(c=>c+"="+codes[c]).join("  ")+"</span><br>總位元 = Σ 權重 × 碼長 = <b>"+bits+"</b>；也等於 13 個新節點的權重加起來（4+6+8+10+10+13+18+18+22+28+36+50+86 = "+(4+6+8+10+10+13+18+18+22+28+36+50+86)+"）。";}
+    log.innerHTML=msg+(fin?"":"<br>目前還沒合併的節點（由小到大）：<span class=\"mono\">"+row+"</span>")+extra;
+    bB.disabled=k===0;bN.disabled=k===MG.length;
+  }
+  function stop(){if(timer){clearInterval(timer);timer=null;bP.textContent="▶ Play";}}
+  bN.onclick=()=>{stop();if(k<MG.length){k++;draw();}};bB.onclick=()=>{stop();if(k>0){k--;draw();}};
+  bE.onclick=()=>{stop();k=MG.length;draw();};bR.onclick=()=>{stop();k=0;draw();};
+  bP.onclick=()=>{if(timer){stop();return;}if(k>=MG.length)k=0;draw();bP.textContent="⏸ Pause";timer=setInterval(()=>{if(k>=MG.length){stop();return;}k++;draw();},1400);};
+  draw();
+}
+
 /* ---------- Ch4 Algorithm 4-15 queens8, step by step ---------- */
 function queens(el){
   frame(el,"Eight queens, step by step (Algorithm 4-15)","Each step is one line of the pseudocode. Yellow = the square being tried; red line = the queen that guards it; the stack on the right holds the queens placed so far, top first. Play runs it, Next / Back go one step.");
@@ -1371,7 +1428,7 @@ function queens(el){
   reset();
 }
 
-const LABS={stackops,postfix,queueops,qsim,qcat,gtree,hcalc,travlab,exprlab,hufflab,queens,bigo,bsearch,bsfig,hash,llist,loops,matmul,seqvar,hashm,hash26,quad,getnext,append,circ,dbl,multi};
+const LABS={stackops,postfix,queueops,qsim,qcat,gtree,hcalc,travlab,exprlab,hufflab,huffslide,queens,bigo,bsearch,bsfig,hash,llist,loops,matmul,seqvar,hashm,hash26,quad,getnext,append,circ,dbl,multi};
 document.querySelectorAll("[data-lab]").forEach(el=>{try{LABS[el.dataset.lab](el);}catch(e){el.textContent="Interactive figure failed to load: "+e.message;}});
 })();
 

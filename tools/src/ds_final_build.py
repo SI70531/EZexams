@@ -180,6 +180,6 @@ sub(r'EZgenw\.attach\(\{course:"Data and File Structures",subject:"data-structur
 rep('["ch1w","ch2w","ch3w"].forEach(key=>{', "[" + Q([c + "w" for c in IDS]) + "].forEach(key=>{")
 # interactive figures
 labs = open(os.path.join(HERE, "ds_labs.js"), encoding="utf-8").read()
-rep("const LABS={", labs + "\nconst LABS={stackops,postfix,queueops,qsim,qcat,gtree,hcalc,travlab,exprlab,hufflab,queens,")
+rep("const LABS={", labs + "\nconst LABS={stackops,postfix,queueops,qsim,qcat,gtree,hcalc,travlab,exprlab,hufflab,huffslide,queens,")
 open(OUT + "/app.js", "w", encoding="utf-8").write(a)
 print("ok", len(page), len(a))

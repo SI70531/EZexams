@@ -586,6 +586,7 @@ add('<p><b>Building the tree</b> (Figures 7-21 to 7-23):' + zh("建樹（圖 7-2
     '<li>Organize the whole character set into a row, ordered by frequency (highest to lowest, or the reverse).' + zh("把所有字元排成一列，依頻率由高到低（或反過來）。") + '</li>'
     '<li><mark>Find the two nodes with the smallest combined weights and join them into a third node</mark>, whose weight is the sum of the two.' + zh("找出權重最小的兩個節點，合併成一個新節點，新節點的權重是兩者相加。") + '</li>'
     '<li>Repeat step 2 until all nodes are combined into a single tree (the root weighs 86, the sum of all weights).' + zh("重複第 2 步，直到全部合成一棵樹（根的權重 86 = 所有權重的和）。") + '</li></ol>')
+add('<div class="lab" data-lab="huffslide"></div>')
 add('<div class="calc">G+K = 4 → M+C = 6 → I+D = 8 → S+U = 10 → (M C)+(G K) = 10 → R+N = 13 → A+O = 18 → (S U)+(I D) = 18 → (M C G K)+T = 22 → E+(R N) = 28 → (A O)+(S U I D) = 36 → (E R N)+(M C G K T) = 50 → 36+50 = 86</div>')
 add(fig_huff())
 add('<p><b>Assigning the codes</b> (Figure 7-24): <mark>0 on the left branch, 1 on the right branch</mark>, at every node. A character\'s code is the bits on the path from the root to it: <b>A = 000</b>, <b>G = 11010</b>.'

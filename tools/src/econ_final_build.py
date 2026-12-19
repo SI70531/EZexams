@@ -360,23 +360,46 @@ def fig_gas():
                     "每加侖傷害旁人 $1，所以社會成本在供給上方 $1。市場停在 25（D = S），社會最適是 20（D = 社會成本）。紅色三角形是多出 5 加侖的無謂損失：每一加侖對社會的成本都高於它的價值。每加侖課 $1 稅，供給上移到社會成本，市場就回到 20。"))
 
 def fig_flu():
-    """flu shots (p17–22): D P = 40 − Q, S P = Q, social value = D + $10 (Q 0–40 → 0–96, P 0–50 → 0–90)"""
+    """flu shots (p17–22): D P = 40 − Q, S P = Q, social value = D + $10 (Q 0–40 → 0–96, P 0–50 → 0–90).
+    (a) the market: CS = PS = $200 at Q = 20; (b) with the $10 subsidy: Pc = 15, Ps = 25 at Q = 25, CS = PS = $312.50"""
     q = lambda Q: Q * 2.4
     pp = lambda P: P * 1.8
-    a = Fig("Q (shots)", "P", "The market for flu shots")
+    # (a) no subsidy
+    a = Fig("Q (shots)", "P", "(a) No subsidy: the market")
+    a.poly("csf", [(q(0), pp(40)), (q(20), pp(20)), (q(0), pp(20))])
+    a.poly("psf", [(q(0), pp(20)), (q(20), pp(20)), (q(0), pp(0))])
+    a.poly("dwlf", [(q(20), pp(20)), (q(20), pp(30)), (q(25), pp(25))])
     a.curve("cv", q(0), pp(40), q(40), pp(0), "D")
     a.curve("cv2", q(0), pp(0), q(40), pp(40), "S")
     a.curve("cv3", q(0), pp(50), q(40), pp(10), "SV")
-    a.poly("dwlf", [(q(20), pp(20)), (q(20), pp(30)), (q(25), pp(25))])
     a.guide(q(20), pp(20), "$20", "20")
     a.guide(q(25), pp(25), "$25", "25", "gl2")
     a.dot(q(20), pp(20)); a.dot(q(25), pp(25))
     a.tick(p=pp(50), lab="$50"); a.tick(p=pp(40), lab="$40")
-    a.text(q(4), pp(54), "external benefit = $10", "start")
+    a.text(q(2), pp(27), "CS", "start")
+    a.text(q(2), pp(14), "PS", "start")
+    a.text(q(39.5), pp(46), "CS = ½×20×20 = $200", "end")
+    a.text(q(39.5), pp(41.5), "PS = ½×20×20 = $200", "end")
     a.text(q(27), pp(17), "DWL $25", "start")
-    a.text(q(39), pp(3), "SV = social value", "end")
-    return a.out(zh("Each shot also protects others by $10, so social value lies $10 above demand. The market gives 20 shots; the optimum is 25 (social value = S). The triangle is the $25 deadweight loss from the 5 missing shots (½ × 5 × 10). A $10 subsidy per shot moves the market to 25.",
-                    "每打一劑也保護旁人 $10，所以社會價值在需求上方 $10。市場只打 20 劑，社會最適是 25（社會價值 = S）。三角形是少打 5 劑的無謂損失 $25（½ × 5 × 10）。每劑補貼 $10，市場就到 25。"))
+    a.text(q(4), pp(54), "external benefit = $10", "start")
+    # (b) $10 subsidy: consumers pay 15, producers get 25
+    b = Fig("Q (shots)", "P", "(b) $10 subsidy: Q = 25")
+    b.poly("csf", [(q(0), pp(40)), (q(25), pp(15)), (q(0), pp(15))])
+    b.poly("psf", [(q(0), pp(25)), (q(25), pp(25)), (q(0), pp(0))])
+    b.curve("cv", q(0), pp(40), q(40), pp(0), "D")
+    b.curve("cv2", q(0), pp(0), q(40), pp(40), "S")
+    b.curve("cv3", q(0), pp(50), q(40), pp(10), "SV")
+    b.guide(q(25), pp(15), "$15 (P<tspan baseline-shift='sub' font-size='9'>c</tspan>)", "25")
+    b.guide(q(25), pp(25), "$25 (P<tspan baseline-shift='sub' font-size='9'>s</tspan>)", None, "gl2")
+    b.dot(q(25), pp(15)); b.dot(q(25), pp(25))
+    b.text(q(2), pp(32), "CS", "start")
+    b.text(q(2), pp(5), "PS", "start")
+    b.text(q(39.5), pp(46), "CS = ½×25×25 = $312.50", "end")
+    b.text(q(39.5), pp(41.5), "PS = ½×25×25 = $312.50", "end")
+    return '<div class="two">' + a.out(zh("SV is social value (demand + $10 external benefit). Without a subsidy the market gives 20 shots at $20. Consumer surplus is the triangle below D and above the price: ½ × 20 × 20 = $200. Producer surplus is the triangle above S and below the price: ½ × 20 × 20 = $200. The small triangle is the $25 deadweight loss from the 5 missing shots (½ × 5 × 10); the social optimum is 25 (social value = S).",
+                                        "SV 是社會價值（需求 + $10 外部效益）。沒補貼時，市場以 $20 打 20 劑。消費者剩餘是 D 下方、價格上方的三角形：½ × 20 × 20 = $200。生產者剩餘是 S 上方、價格下方的三角形：½ × 20 × 20 = $200。小三角形是少打 5 劑的無謂損失 $25（½ × 5 × 10）；社會最適是 25（社會價值 = S）。")) + \
+        b.out(zh("A $10 subsidy moves the market to 25 shots. Consumers now pay P<sub>c</sub> = $15 and producers receive P<sub>s</sub> = $25. CS = ½ × 25 × (40 − 15) = $312.50; PS = ½ × 25 × 25 = $312.50. The two shaded areas overlap in the band between $15 and $25: that band is the $250 subsidy (25 × $10), paid by the government.",
+                 "補貼 $10 之後，市場到 25 劑。消費者付 P<sub>c</sub> = $15，生產者收到 P<sub>s</sub> = $25。CS = ½ × 25 × (40 − 15) = $312.50；PS = ½ × 25 × 25 = $312.50。兩塊色塊在 $15 到 $25 之間重疊，這一帶就是 $250 的補貼（25 × $10），由政府支付。")) + "</div>"
 
 def fig_alc():
     """alcohol (p13, the teacher's worked answer): social value = demand (p = 90 − q), supply p = 10 + 0.8q, social cost p = 30 + 0.8q"""

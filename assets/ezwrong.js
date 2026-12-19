@@ -238,7 +238,7 @@ h3.allseen .missbadge{background:#5b6cd6}
       if(performance.now()-t0>2500){stop();return;}
       const el=get();
       if(el&&el.isConnected&&el.getClientRects().length){
-        const want=Math.max(0,pageTop(el)-(stickyBottom()+12));
+        const want=Math.max(0,el.getBoundingClientRect().top+scrollY-(stickyBottom()+12));   /* rect, not offsetTop: offsetTop was thousands of px off on the long CH13 sheet */
         if(Math.abs(scrollY-want)>1)window.scrollTo({top:want,behavior:"instant"});
       }
       requestAnimationFrame(step);

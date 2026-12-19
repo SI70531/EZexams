@@ -9,7 +9,10 @@
    Load after the page's main script and ezai.js.
    Pages without QUIZ (e.g. toeic/) use the same markup (.quiz[data-quiz] … .qitem[data-i], .opt[data-oi] with an .ab
    letter, an .expl box) and hand over each question with window.EZQ={question:(key,i,item)=>({q,o,a,e,ctx})};
-   ctx is optional context (a passage or a transcript) that goes into the prompt. */
+   ctx is optional context (a passage or a transcript) that goes into the prompt.
+   Pre-written explanations (no AI): a question with w = [why option 0, why option 1, …] (by original option
+   position) and pt = key point is explained from those, never sent to Gemini; a wrong pick shows its own "why" on top.
+   A page that sets window.EZ_NOAI = true never asks Gemini for any question (the page's own text stays). */
 (function(){
   if(typeof QUIZ==="undefined"&&!(window.EZQ&&EZQ.question))return;
   const css=`.aiexp{margin-top:10px;padding:10px 12px;border:1px solid var(--line,#ccc);border-radius:8px;background:var(--paper,#fff);font-size:.95em;line-height:1.6}
@@ -95,7 +98,9 @@ x.q.e?"TEACHER'S SHORT NOTE (use it as the ground truth): "+x.q.e:"",
   /* one request at a time, at most about 9 a minute (the free tier allows about 10);
      a question you just answered jumps to the front of the line */
   const Q=[],QD=new Set();let running=false,lastStart=0;
+  const fixed=x=>!!(x&&x.q&&Array.isArray(x.q.w)&&x.q.w.length);
   function enqueue(it,x,front){
+    if(fixed(x)||window.EZ_NOAI)return;
     if(CACHE[x.id]||PEND[x.id]||ERR[x.id])return;
     const i=Q.findIndex(j=>j.x.id===x.id);
     if(i>=0){if(!front)return;Q.splice(i,1);}
@@ -152,20 +157,20 @@ x.q.e?"TEACHER'S SHORT NOTE (use it as the ground truth): "+x.q.e:"",
   function draw(it,x){
     const ex=it.querySelector(".expl");if(!ex||ex.hidden)return;
     wrapOrig(ex);
-    const c=CACHE[x.id];
+    const c=fixed(x)?{mistake:x.ok?"":String(x.q.w[x.pick]||"").replace(/^錯[：:]\s*/,""),opts:Object.fromEntries(x.q.w.map((w,i)=>[String(i),{why:w}])),point:x.q.pt||"",fixed:1}:CACHE[x.id];
     let sig,html;
     if(c){
       const os=[...it.querySelectorAll(".opt[data-oi]")];
       sig="r2:"+x.id+":"+os.map(o=>o.dataset.oi+o.querySelector(".ab").textContent).join("");
       html='<div class="aih">Explanation</div>'+(c.mistake?'<p class="aimis"><b>Your choice ('+letterOf(it,x.pick)+') is wrong:</b>'+tx(c.mistake)+'</p>':'')+
         /* right or wrong comes from the answer key, not from the AI's own "correct" flag (it sometimes gets it wrong) */
-        '<ul>'+os.map(o=>{const a=c.opts[o.dataset.oi];if(!a)return "";const L=o.querySelector(".ab").textContent.trim(),ok=o.dataset.oi===String(x.q.a);
+        '<ul>'+os.map(o=>{const a=c.opts[o.dataset.oi];if(!a)return "";if(c.fixed&&c.mistake&&o.dataset.oi===String(x.pick))return "";const L=o.querySelector(".ab").textContent.trim(),ok=o.dataset.oi===String(x.q.a);
           return '<li class="'+(ok?"ok":"no")+(o.dataset.oi===String(x.pick)?" mine":"")+'"><span class="ab">'+L+'</span><span>'+(ok?"<b>Correct.</b>":"")+tx(a.why)+'</span></li>';}).join("")+'</ul>'+
         (c.point?'<p class="aipt">Key point: '+tx(c.point)+'</p>':'');
     }else if(PEND[x.id]){sig="p:"+x.id;html='<div class="aih">Explanation</div><span class="aimsg">Analyzing…</span>';}
     else if(QD.has(x.id)){const m=WAITMSG&&Q[0]&&Q[0].x.id===x.id?WAITMSG:"Queued. This question is next after the ones ahead.";sig="q:"+x.id+m;html='<div class="aih">Explanation</div><span class="aimsg">'+m+'</span>';}
     else if(ERR[x.id]){sig="e:"+x.id+ERR[x.id];html='<div class="aih">Explanation</div><span class="aimsg">'+esc(ERR[x.id])+'</span> <button class="btn aigo" type="button">Try again</button>';}
-    else if(!x.ok){sig="h:"+x.id;html='<span class="aimsg">Set up a free Gemini key on the <a href="../../#ai">home page</a>, and this area will explain why you were wrong and why each of the four options is right or wrong.</span>';}
+    else if(!x.ok&&!window.EZ_NOAI){sig="h:"+x.id;html='<span class="aimsg">Set up a free Gemini key on the <a href="../../#ai">home page</a>, and this area will explain why you were wrong and why each of the four options is right or wrong.</span>';}
     else{const old=ex.querySelector(":scope > .aiexp");if(old)old.remove();ex.classList.remove("hasai");return;}
     let box=ex.querySelector(":scope > .aiexp");
     if(box&&box.dataset.sig===sig)return;

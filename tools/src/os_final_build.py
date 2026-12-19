@@ -7,6 +7,7 @@ sys.path.insert(0, HERE)
 from written import W
 sys.path.insert(0, os.path.join(HERE, "os-final"))
 from past1 import PAST, TOPICS
+from mc import MC
 
 REPO = os.path.dirname(os.path.dirname(HERE))
 MID = REPO + "/operating-systems/midterm"
@@ -157,14 +158,11 @@ open(OUT + "/index.html", "w", encoding="utf-8").write(page)
 
 # ---------- quiz.js ----------
 quiz = """/* operating-systems final question bank (QUIZ).
-   The chapter exercises are AI practice: questions are made one at a time from the chapter notes by the Worker and each answer is
-   revealed only after you answer. Here each set only keeps how many slots it has (progress is saved by slot position, so these
-   counts must not change). */
-const EZSTUB=n=>Array.from({length:n},()=>({}));
+   Fixed chapter questions (20 per chapter, tools/src/os-final/mc.py): each option has a written explanation (w) and a
+   key point (pt), shown by assets/ezexplain.js. No AI questions, no AI explanations, no AI grading on this page. */
+window.EZ_NOAI=true;
 const QUIZ = {
- "ch6":EZSTUB(20),
- "ch7":EZSTUB(20),
- "ch8":EZSTUB(20)
+""" + ",\n".join(' "%s":%s' % (c, json.dumps(MC[c], ensure_ascii=False)) for c in ("ch6", "ch7", "ch8")) + """
 };
 
 /* Keyword rules for each chapter's Short Answer and Essay questions (used when Gemini grading is not available). */
@@ -191,7 +189,7 @@ rep('const KEY="os-midterm-v1";', 'const KEY="os-final-v1";')
 a = re.sub(r"/\* 2026-10-26: some ch1/ch2/ch5.*?\n\(function\(\)\{const MIG=.*?\n.*?save\(\);\}\)\(\);\n", "", a, count=1, flags=re.S)
 rep('const PID={home:0,ch1:1,ch2:2,ch3:3,ch4:4,ch5:5,past:6,"mock-a":7,"mock-b":8,review:9};', 'const PID={home:0,ch6:6,ch7:7,ch8:8,traps:9,past:11,review:10};')
 rep('const c=["ch1","ch2","ch3","ch4","ch5"].filter(c=>procState(c).state==="terminated").length;return {state:"running",done:c,n:5};', 'const c=["ch6","ch7","ch8"].filter(c=>procState(c).state==="terminated").length;return {state:"running",done:c,n:3};')
-rep('EZGEN.attach({course:"Operating Systems",s:"os",ai:["ch1","ch2","ch3","ch4","ch5"]', 'EZGEN.attach({course:"Operating Systems",s:"osf",ai:["ch6","ch7","ch8"]')
+rep('if(window.EZGEN)EZGEN.attach({course:"Operating Systems",s:"os",ai:["ch1","ch2","ch3","ch4","ch5"]', '/* 2026-12-19: the AI chapter questions were replaced by fixed ones; answers saved for the old AI slots are cleared once */\nif(!S.noAi1219){["ch6","ch7","ch8"].forEach(c=>{if(S.quiz)delete S.quiz[c];if(S.gen)delete S.gen[c];});S.noAi1219=1;try{save();}catch(e){}}\nif(window.EZGEN)EZGEN.attach({course:"Operating Systems",s:"osf",ai:[]')
 rep('window.EZLAST={ch:"ch5",label:"Start past exam",go:"past"};', 'window.EZLAST={ch:"ch8",label:"Summary & traps",go:"traps"};')
 a = re.sub(r"const KEYS=\{\n.*?\n\};\n", "const KEYS={};\n", a, count=1, flags=re.S)
 rep("Operating Systems midterm exam", "Operating Systems final exam")
@@ -211,5 +209,51 @@ a = re.sub(r'EZgenw\.attach\(\{course:"Operating Systems",subject:"operating-sys
            '    blk("ch6w","ch6",["ch6"],document.querySelector(\'[data-exam="ch6w"]\')),\n'
            '    blk("ch7w","ch7",["ch7"],document.querySelector(\'[data-exam="ch7w"]\')),\n'
            '    blk("ch8w","ch8",["ch8"],document.querySelector(\'[data-exam="ch8w"]\'))\n  ].filter', a, count=1, flags=re.S)
+# ---------- no AI (2026-12-19): fixed questions with written explanations; written answers are self-checked ----------
+# Multiple choice: QUIZ ch6/ch7/ch8 are the 60 fixed questions in os-final/mc.py (per-option explanations, assets/ezexplain.js).
+# Short answer / essay (chapter parts and the past exam): "Check answer" opens the reference answer and a list of its
+# scoring points (weights from the keyword rules); the boxes the answer seems to cover start ticked, and you tick or
+# untick them yourself. The score is the sum of the ticked points. No Gemini grading, no Worker questions.
+rep("const CHW=!!(window.EZchw&&EZchw.is(ex));", "const CHW=!window.EZ_NOAI&&!!(window.EZchw&&EZchw.is(ex));")
+rep("  async function grade(list,btns,stat,one){", """  function selfCheck(list,stat,one){
+    if(!one)list=list.filter(it=>it.ans);
+    if(!list.length){stat.textContent="Nothing answered yet.";return;}
+    list.forEach(it=>{
+      const keys=(typeof KEYS_MORE!=="undefined"&&KEYS_MORE[it.id])||[];
+      const old=st.grade[it.id];
+      const ticks=old&&old.self&&old.ans===it.ans&&Array.isArray(old.ticks)?old.ticks:keys.map(k=>{try{return new RegExp(k.re,"i").test(it.ans);}catch(e){return false;}});
+      st.grade[it.id]=selfScore(it.id,it.pts,ticks,it.ans);
+      const q=document.getElementById(it.id);const d=q&&q.querySelector("details.qa");if(d)d.open=true;
+      render(q);
+    });
+    save();upd();stat.textContent=list.length>1?"Reference answers opened. Tick the points your answers cover.":"";
+  }
+  function selfScore(id,pts,ticks,ans){
+    const keys=(typeof KEYS_MORE!=="undefined"&&KEYS_MORE[id])||[];
+    let sc=keys.reduce((s,k,i)=>s+(ticks[i]?k.w:0),0);sc=Math.min(pts,Math.round(sc*2)/2);
+    return {score:sc,verdict:sc>=pts?"correct":sc>0?"partial":"wrong",feedback:"",missing:[],ans,self:true,ticks:ticks.slice()};
+  }
+  async function grade(list,btns,stat,one){
+    if(window.EZ_NOAI)return selfCheck(list,stat,one);""")
+rep("""    box.hidden=false;q.dataset.verdict=stale?"":g.verdict;""", """    box.hidden=false;q.dataset.verdict=stale?"":g.verdict;
+    if(g.self){
+      const keys=(typeof KEYS_MORE!=="undefined"&&KEYS_MORE[q.id])||[];
+      box.className="gres selfck "+(stale?"stale":g.verdict);box.innerHTML="";
+      const h=document.createElement("div");h.className="ghead";
+      h.textContent="Self-check　"+g.score+" / "+q.dataset.pts+" pts"+(stale?" (answer changed; press Check answer again)":"");box.appendChild(h);
+      const tip=document.createElement("div");tip.className="small";tip.textContent="對照下面的參考答案，勾選你的答案有寫到的得分點（已先依關鍵字勾好，請自己確認）。";box.appendChild(tip);
+      const ul=document.createElement("ul");ul.className="selfpts";
+      keys.forEach((k,i)=>{const li=document.createElement("li");const lb=document.createElement("label");const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!g.ticks[i];cb.disabled=stale;
+        cb.addEventListener("change",()=>{const t=g.ticks.slice();t[i]=cb.checked;st.grade[q.id]=selfScore(q.id,+q.dataset.pts,t,g.ans);save();render(q);upd();});
+        const sp=document.createElement("span");sp.textContent=k.k+"（"+(Math.round(k.w*100)/100)+" pts）";lb.append(cb,sp);li.appendChild(lb);ul.appendChild(li);});
+      box.appendChild(ul);return;
+    }""")
+a = re.sub(r"if\(window\.EZgenw\)\{\n  const T=k=>.*?\n\}\n", "", a, count=1, flags=re.S)
+assert "EZgenw.attach" not in a
+a += """
+/* self-check styles (no AI grading on this page) */
+(function(){const s=document.createElement("style");s.textContent=".gres.selfck .selfpts{list-style:none;margin:8px 0 0;padding:0}.gres.selfck .selfpts li{padding:4px 0;border-top:1px dashed var(--line,#ddd)}.gres.selfck .selfpts li:first-child{border-top:0}.gres.selfck label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.gres.selfck input{margin-top:5px;flex:none}";document.head.appendChild(s);
+document.querySelectorAll(".exq .grade").forEach(b=>b.textContent="Check answer");document.querySelectorAll(".examtools .gradeall").forEach(b=>b.textContent="Check all");})();
+"""
 open(OUT + "/app.js", "w", encoding="utf-8").write(a)
 print("ok", len(page), len(a), len(KEYS_MORE))

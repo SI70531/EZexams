@@ -36,7 +36,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==S.last)show(h);});
 
 /* AI practice, one question at a time (assets/ezgen.js); chapter exercises are made on demand, answers stay on the Worker */
-if(window.EZGEN)EZGEN.attach({course:"Operating Systems",s:"osf",ai:["ch6","ch7","ch8"],fixed:[],scope:{},get:()=>S,quiz:()=>QUIZ,save:()=>save(),render:c=>{renderQuiz(c);renderTabs(c)},renderAll:()=>{Object.keys(QUIZ).forEach(renderQuiz);renderTabs(S.last)}});
+/* 2026-12-19: the AI chapter questions were replaced by fixed ones; answers saved for the old AI slots are cleared once */
+if(!S.noAi1219){["ch6","ch7","ch8"].forEach(c=>{if(S.quiz)delete S.quiz[c];if(S.gen)delete S.gen[c];});S.noAi1219=1;try{save();}catch(e){}}
+if(window.EZGEN)EZGEN.attach({course:"Operating Systems",s:"osf",ai:[],fixed:[],scope:{},get:()=>S,quiz:()=>QUIZ,save:()=>save(),render:c=>{renderQuiz(c);renderTabs(c)},renderAll:()=>{Object.keys(QUIZ).forEach(renderQuiz);renderTabs(S.last)}});
 
 /* ---------- quizzes ---------- */
 Object.keys(QUIZ).forEach(renderQuiz);
@@ -80,7 +82,7 @@ document.querySelectorAll(".exam").forEach(ex=>{
   const id=ex.dataset.exam;
   const st=exState(id);
   const qs=[...ex.querySelectorAll(".exq")];
-  const CHW=!!(window.EZchw&&EZchw.is(ex));   /* chapter-end written part: AI only (assets/ezchw.js) */
+  const CHW=!window.EZ_NOAI&&!!(window.EZchw&&EZchw.is(ex));   /* chapter-end written part: AI only (assets/ezchw.js) */
   const total=qs.reduce((s,q)=>s+ +q.dataset.pts,0);
   const tools=ex.querySelector(".examtools");
   const score=tools.querySelector(".score");
@@ -97,6 +99,18 @@ document.querySelectorAll(".exam").forEach(ex=>{
     q.classList.toggle("aigraded",!!(g&&g.ai&&!stale)); q.classList.toggle("kwgraded",!!(g&&!g.ai)); /* AI graded: no self-grading controls */
     if(!g){box.hidden=true;q.dataset.verdict="";return;}
     box.hidden=false;q.dataset.verdict=stale?"":g.verdict;
+    if(g.self){
+      const keys=(typeof KEYS_MORE!=="undefined"&&KEYS_MORE[q.id])||[];
+      box.className="gres selfck "+(stale?"stale":g.verdict);box.innerHTML="";
+      const h=document.createElement("div");h.className="ghead";
+      h.textContent="Self-check　"+g.score+" / "+q.dataset.pts+" pts"+(stale?" (answer changed; press Check answer again)":"");box.appendChild(h);
+      const tip=document.createElement("div");tip.className="small";tip.textContent="對照下面的參考答案，勾選你的答案有寫到的得分點（已先依關鍵字勾好，請自己確認）。";box.appendChild(tip);
+      const ul=document.createElement("ul");ul.className="selfpts";
+      keys.forEach((k,i)=>{const li=document.createElement("li");const lb=document.createElement("label");const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!g.ticks[i];cb.disabled=stale;
+        cb.addEventListener("change",()=>{const t=g.ticks.slice();t[i]=cb.checked;st.grade[q.id]=selfScore(q.id,+q.dataset.pts,t,g.ans);save();render(q);upd();});
+        const sp=document.createElement("span");sp.textContent=k.k+"（"+(Math.round(k.w*100)/100)+" pts）";lb.append(cb,sp);li.appendChild(lb);ul.appendChild(li);});
+      box.appendChild(ul);return;
+    }
     box.className="gres "+(stale?"stale":g.verdict);
     box.innerHTML="";
     const h=document.createElement("div");h.className="ghead";
@@ -116,7 +130,26 @@ document.querySelectorAll(".exam").forEach(ex=>{
     list.forEach(it=>{const r=keywordGrade(it.id,it.pts,it.ans);if(!r)return;r.ans=it.ans;st.grade[it.id]=r;render(document.getElementById(it.id));});
     save();upd();
   }
-  async function grade(list,btns,stat,one){   /* one: the single 批改這題 button — a blank answer (can't write it) is graded too, as 0 with the model answer */
+  function selfCheck(list,stat,one){
+    if(!one)list=list.filter(it=>it.ans);
+    if(!list.length){stat.textContent="Nothing answered yet.";return;}
+    list.forEach(it=>{
+      const keys=(typeof KEYS_MORE!=="undefined"&&KEYS_MORE[it.id])||[];
+      const old=st.grade[it.id];
+      const ticks=old&&old.self&&old.ans===it.ans&&Array.isArray(old.ticks)?old.ticks:keys.map(k=>{try{return new RegExp(k.re,"i").test(it.ans);}catch(e){return false;}});
+      st.grade[it.id]=selfScore(it.id,it.pts,ticks,it.ans);
+      const q=document.getElementById(it.id);const d=q&&q.querySelector("details.qa");if(d)d.open=true;
+      render(q);
+    });
+    save();upd();stat.textContent=list.length>1?"Reference answers opened. Tick the points your answers cover.":"";
+  }
+  function selfScore(id,pts,ticks,ans){
+    const keys=(typeof KEYS_MORE!=="undefined"&&KEYS_MORE[id])||[];
+    let sc=keys.reduce((s,k,i)=>s+(ticks[i]?k.w:0),0);sc=Math.min(pts,Math.round(sc*2)/2);
+    return {score:sc,verdict:sc>=pts?"correct":sc>0?"partial":"wrong",feedback:"",missing:[],ans,self:true,ticks:ticks.slice()};
+  }
+  async function grade(list,btns,stat,one){
+    if(window.EZ_NOAI)return selfCheck(list,stat,one);   /* one: the single 批改這題 button — a blank answer (can't write it) is graded too, as 0 with the model answer */
     if(CHW)return EZchw.grade((one?list:list.filter(it=>it.ans)).map(it=>document.getElementById(it.id)),{st,render,upd,save,btns,stat,blank:!!one});
     if(!one)list=list.filter(it=>it.ans);
     if(!list.length){stat.textContent="Nothing answered yet.";return;}
@@ -381,16 +414,11 @@ function renderHome(){
    (Worker, /gen/adopt), so they behave like every other question: the same on every device, the reference stays on the
    Worker, and grading gets the notes section the question belongs to. 'static': until a question has moved, the
    page-written one stays as it is. */
-if(window.EZgenw){
-  const T=k=>((VIEWS.find(v=>v[0]===k)||[])[1])||k;
-  const blk=(key,view,views,box)=>({key,exam:key,view,views,title:T(view||key),box,static:true});
-  EZgenw.attach({course:"Operating Systems",subject:"operating-systems",s:"osf",get:()=>S,save:()=>save(),blocks:[
-    blk("ch6w","ch6",["ch6"],document.querySelector('[data-exam="ch6w"]')),
-    blk("ch7w","ch7",["ch7"],document.querySelector('[data-exam="ch7w"]')),
-    blk("ch8w","ch8",["ch8"],document.querySelector('[data-exam="ch8w"]'))
-  ].filter(b=>b.box)});
-}
 
 const start=(location.hash||"").slice(1)||S.last||"home";
 show(start);
 
+
+/* self-check styles (no AI grading on this page) */
+(function(){const s=document.createElement("style");s.textContent=".gres.selfck .selfpts{list-style:none;margin:8px 0 0;padding:0}.gres.selfck .selfpts li{padding:4px 0;border-top:1px dashed var(--line,#ddd)}.gres.selfck .selfpts li:first-child{border-top:0}.gres.selfck label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.gres.selfck input{margin-top:5px;flex:none}";document.head.appendChild(s);
+document.querySelectorAll(".exq .grade").forEach(b=>b.textContent="Check answer");document.querySelectorAll(".examtools .gradeall").forEach(b=>b.textContent="Check all");})();

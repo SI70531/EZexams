@@ -724,6 +724,15 @@ page = econ_final_quick.apply(page, CHAPTERS)
 open(OUT + "/index.html", "w", encoding="utf-8").write(page)
 
 # ---------- quiz.js ----------
+# pre-written explanations for every option (tools/src/econ_final_why.py): w = why each option is right or wrong, pt = key point
+from econ_final_why import WHY
+for _k, _qs in list(HW.items()) + list(MC.items()):
+    for _i, _q in enumerate(_qs, 1):
+        _wk = _q.get("hw") or "%s-%d" % (_k, _i)
+        if _wk in WHY:
+            _q["w"], _q["pt"] = WHY[_wk]
+            assert len(_q["w"]) == len(_q["o"]), _wk
+            assert _q["w"][_q["a"]].startswith(("對", "這句對", "對，")), _wk
 def _chset(c):
     if c in MC:
         return json.dumps(MC[c], ensure_ascii=False)
@@ -731,7 +740,8 @@ def _chset(c):
 open(OUT + "/quiz.js", "w", encoding="utf-8").write("""/* economics final question bank (QUIZ).
    hwNN = the teacher's homework / practice-sheet questions (fixed, from tools/src/econ_final_hw.py).
    chNN = fixed chapter questions for the chapters without a sheet (Ch19, Ch20; tools/src/econ_final_mc.py), empty for the others.
-   No AI questions: every answer and explanation is on the page. */
+   No AI questions and no AI explanations: each option's explanation (w) and the key point (pt) are written here. */
+window.EZ_NOAI=true;
 const QUIZ = {
 %s
 };

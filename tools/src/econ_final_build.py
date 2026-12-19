@@ -396,10 +396,29 @@ def fig_flu():
     b.text(q(2), pp(5), "PS", "start")
     b.text(q(39.5), pp(46), "CS = ½×25×25 = $312.50", "end")
     b.text(q(39.5), pp(41.5), "PS = ½×25×25 = $312.50", "end")
+    # (c) method 1: TS = the triangle between SV and S up to Q = 25
+    c = Fig("Q (shots)", "P", "(c) Method 1: total surplus")
+    c.poly("tsf", [(q(0), pp(50)), (q(25), pp(25)), (q(0), pp(0))])
+    c.curve("cv", q(0), pp(40), q(40), pp(0), "D")
+    c.curve("cv2", q(0), pp(0), q(40), pp(40), "S")
+    c.curve("cv3", q(0), pp(50), q(40), pp(10), "SV")
+    c.guide(q(25), pp(25), "$25", "25", "gl2")
+    c.dot(q(25), pp(25))
+    c.tick(p=pp(50), lab="$50")
+    c.s.append('<line class="gl2" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>' % (X(q(1.5)), Y(pp(1.5)), X(q(1.5)), Y(pp(48.5))))
+    c.text(q(4), pp(14), "base 50", "start")
+    c.text(q(39.5), pp(46), "TS = ½×25×50 = $625", "end")
+    box = ('<div class="box en"><span class="lbl">Two methods, one answer</span>'
+           'Method 1 is the whole triangle between SV and S: ½ × 25 × 50 = <b>$625</b>. '
+           'Method 2 adds the areas in (b): CS $312.50 + PS $312.50 + external benefit $250 − subsidy $250 = <b>$625</b>. '
+           'CS and PS overlap in the $250 subsidy band, and the strip between D and SV (the $250 external benefit) fills the rest of the triangle: '
+           '312.50 + 312.50 − 250 + 250 = 625.<span class="zhn">兩種方法，同一個答案。方法 1 是 SV 和 S 之間整個三角形：½ × 25 × 50 = <b>$625</b>。方法 2 把 (b) 的面積加起來：CS 312.50 + PS 312.50 + 外部效益 250 − 補貼 250 = <b>$625</b>。CS 和 PS 在 $250 補貼那一帶重疊，D 和 SV 之間那條帶（$250 外部效益）補上三角形剩下的部分：312.50 + 312.50 − 250 + 250 = 625。</span></div>')
+    cap = zh("The shaded triangle between social value (SV) and S, from Q = 0 to Q = 25, is the total surplus: base 50 at Q = 0 (SV is $50 and S is $0), height 25. The $250 subsidy is a transfer, so it is not subtracted again.",
+             "社會價值（SV）和 S 之間、從 Q = 0 到 Q = 25 的三角形就是總剩餘：Q = 0 時底邊 50（SV 是 $50、S 是 $0），高 25。$250 補貼是移轉支付，不用再扣一次。")
     return '<div class="two">' + a.out(zh("SV is social value (demand + $10 external benefit). Without a subsidy the market gives 20 shots at $20. Consumer surplus is the triangle below D and above the price: ½ × 20 × 20 = $200. Producer surplus is the triangle above S and below the price: ½ × 20 × 20 = $200. The small triangle is the $25 deadweight loss from the 5 missing shots (½ × 5 × 10); the social optimum is 25 (social value = S).",
                                         "SV 是社會價值（需求 + $10 外部效益）。沒補貼時，市場以 $20 打 20 劑。消費者剩餘是 D 下方、價格上方的三角形：½ × 20 × 20 = $200。生產者剩餘是 S 上方、價格下方的三角形：½ × 20 × 20 = $200。小三角形是少打 5 劑的無謂損失 $25（½ × 5 × 10）；社會最適是 25（社會價值 = S）。")) + \
         b.out(zh("A $10 subsidy moves the market to 25 shots. Consumers now pay P<sub>c</sub> = $15 and producers receive P<sub>s</sub> = $25. CS = ½ × 25 × (40 − 15) = $312.50; PS = ½ × 25 × 25 = $312.50. The two shaded areas overlap in the band between $15 and $25: that band is the $250 subsidy (25 × $10), paid by the government.",
-                 "補貼 $10 之後，市場到 25 劑。消費者付 P<sub>c</sub> = $15，生產者收到 P<sub>s</sub> = $25。CS = ½ × 25 × (40 − 15) = $312.50；PS = ½ × 25 × 25 = $312.50。兩塊色塊在 $15 到 $25 之間重疊，這一帶就是 $250 的補貼（25 × $10），由政府支付。")) + "</div>"
+                 "補貼 $10 之後，市場到 25 劑。消費者付 P<sub>c</sub> = $15，生產者收到 P<sub>s</sub> = $25。CS = ½ × 25 × (40 − 15) = $312.50；PS = ½ × 25 × 25 = $312.50。兩塊色塊在 $15 到 $25 之間重疊，這一帶就是 $250 的補貼（25 × $10），由政府支付。")) + "</div>" + '<div class="two">' + c.out(cap) + box + "</div>"
 
 def fig_alc():
     """alcohol (p13, the teacher's worked answer): social value = demand (p = 90 − q), supply p = 10 + 0.8q, social cost p = 30 + 0.8q"""
@@ -705,7 +724,7 @@ head = head.replace("<title>Economics midterm prep｜EZexams</title>", "<title>E
 head = head.replace('content="Economics midterm prep｜EZexams"', 'content="Economics final prep｜EZexams"')
 head = re.sub(r'(<meta (?:name|property)="(?:og:)?description" content=")[^"]*"', lambda m: m.group(1) + desc + '"', head)
 head = head.replace("economics/midterm/", "economics/final/")
-head = head.replace("</style>", ".fg svg tspan{fill:inherit}\n</style>", 1)
+head = head.replace("</style>", ".fg svg tspan{fill:inherit}\n.fg svg .tsf{fill:var(--ink);fill-opacity:.13}\n</style>", 1)
 
 home = """<section role="tabpanel" class="view" id="home"><div class="vhead"><div class="pcb" data-pcb="home" role="img"></div><p class="vmeta">Final: <span data-examdate>TBA</span></p><h1>Economics final prep</h1><p>Mankiw, Principles of Economics. The page covers the exam scope (Ch10 to 13, 19 to 22 and 28) in the recommended reading order: tools first (Ch13 The Costs of Production, Ch21 The Theory of Consumer Choice), then market failure and government (Ch10 Externalities, Ch11 Public Goods and Common Resources, Ch12 The Design of the Tax System), then labor and income (Ch19 Earnings and Discrimination, Ch20 Income Inequality and Poverty, Ch28 Unemployment), and last Ch22 Frontiers of Microeconomics, which ties the earlier ideas together. Each chapter follows the teacher's lecture PDF (technical terms in English, every figure explained, interactive figures where needed) and ends with the teacher's homework questions (where there is a homework sheet) plus multiple-choice practice (15 questions in all per chapter); the teacher's worked solutions are inside the chapters, in English with explanations in Chinese.</p></div>
 <div class="next" id="nextStep"></div>

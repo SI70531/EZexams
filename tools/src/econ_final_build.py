@@ -465,7 +465,7 @@ def fig_bridge():
     q = lambda n: n * 12          # thousand bridges 0–8 → 0–96
     pp = lambda m: m * 18         # $ million 0–5 → 0–90
     a = Fig("Bridges repaired (thousand / year)", "$ million per bridge")
-    a.curve("cv", q(0), pp(5), q(7.5), pp(2.25), "MSB")
+    a.curve("cv", q(0), pp(4.5), q(7.5), pp(2.625), "MSB")   # slope -0.25 through (4, 3.5) and (6, 3)
     a.curve("cv2", q(0), pp(1.5), q(7.5), pp(3.375), "MSC")
     a.poly("dwlf", [(q(4), pp(2.5)), (q(4), pp(3.5)), (q(6), pp(3))])
     a.guide(q(6), pp(3), "3", "6", "gl2")

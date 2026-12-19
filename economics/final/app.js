@@ -6,7 +6,7 @@
   tt.addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));
 })();
 const CHN={"traps": "Summary & traps", "ch10": "Ch10 Externalities", "ch11": "Ch11 Public goods", "ch12": "Ch12 Tax system", "ch13": "Ch13 Costs", "ch19": "Ch19 Earnings", "ch20": "Ch20 Inequality", "ch21": "Ch21 Consumer choice", "ch22": "Ch22 Micro frontiers", "ch28": "Ch28 Unemployment"};
-const VIEWS=[["home", "Home"], ["ch13", "Ch13 Costs"], ["ch21", "Ch21 Consumer choice"], ["ch10", "Ch10 Externalities"], ["ch11", "Ch11 Public goods"], ["ch12", "Ch12 Tax system"], ["ch19", "Ch19 Earnings"], ["ch20", "Ch20 Inequality"], ["ch28", "Ch28 Unemployment"], ["ch22", "Ch22 Micro frontiers"], ["traps", "Summary & traps"]];
+const VIEWS=[["home", "Home"], ["ch10", "Ch10 Externalities"], ["ch11", "Ch11 Public goods"], ["ch12", "Ch12 Tax system"], ["ch13", "Ch13 Costs"], ["ch19", "Ch19 Earnings"], ["ch20", "Ch20 Inequality"], ["ch21", "Ch21 Consumer choice"], ["ch22", "Ch22 Micro frontiers"], ["ch28", "Ch28 Unemployment"], ["traps", "Summary & traps"]];
 const KEY="econ-final-v1";
 let S={quiz:{},exam:{}};
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
@@ -17,7 +17,7 @@ const ABCD="ABCDEFGH";
 /* multiple-answer questions keep "a" as a list of option indexes and the pick as a list; this compares a pick with the answer for both kinds */
 window.EZsame=(p,a)=>Array.isArray(a)?(Array.isArray(p)&&p.length===a.length&&a.every(x=>p.includes(x))):p===a;
 const letters=a=>(Array.isArray(a)?a:[a]).map(x=>ABCD[x]).join(", ");
-const CHS=VIEWS.map(v=>v[0]).filter(k=>/^ch\d+$/.test(k)&&QUIZ[k]); /* recommended reading order, same as the tabs */
+const CHS=Object.keys(QUIZ).filter(k=>/^ch\d+$/.test(k));
 
 /* ---------- Chinese toggle ---------- */
 function applyZh(){document.body.classList.toggle("nozh",!!S.hideZh);document.querySelectorAll(".zhbtn").forEach(b=>{b.textContent=S.hideZh?"Show Chinese translation":"Hide Chinese translation (exam mode)";b.setAttribute("aria-pressed",String(!!S.hideZh));});}

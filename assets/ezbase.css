@@ -313,3 +313,6 @@ details.exp code{font-family:var(--f-mono);font-size:.9em;background:var(--seal-
 /* step-by-step boards in interactive figures (redrawn each step, so not .fig): same dark-mode treatment as figures */
 :root[data-theme="dark"] .qboard svg{filter:invert(.88) hue-rotate(180deg)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .qboard svg{filter:invert(.88) hue-rotate(180deg)}}
+.abf{font-size:.74em;font-weight:500;color:var(--muted);margin-left:.12em;white-space:nowrap;letter-spacing:0}
+.abgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:6px 18px;margin-top:4px}
+.abgrid>span{line-height:1.45}.abgrid .zhn{display:inline;margin-left:.4em;font-size:.85em;white-space:nowrap}

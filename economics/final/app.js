@@ -5,7 +5,7 @@
   addEventListener("scroll",()=>tt.classList.toggle("show",scrollY>500),{passive:true});
   tt.addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));
 })();
-const CHN={"traps": "Summary & traps", "ch10": "Ch10 Externalities", "ch11": "Ch11 Public goods", "ch12": "Ch12 Tax system", "ch13": "Ch13 Costs", "ch19": "Ch19 Earnings", "ch20": "Ch20 Inequality", "ch21": "Ch21 Consumer choice", "ch22": "Ch22 Micro frontiers", "ch28": "Ch28 Unemployment"};
+const CHN={"traps": "Summary & traps", "ch13": "Ch13 Costs", "ch21": "Ch21 Consumer choice", "ch10": "Ch10 Externalities", "ch11": "Ch11 Public goods", "ch12": "Ch12 Tax system", "ch19": "Ch19 Earnings", "ch20": "Ch20 Inequality", "ch28": "Ch28 Unemployment", "ch22": "Ch22 Micro frontiers"};
 const VIEWS=[["home", "Home"], ["ch13", "Ch13 Costs"], ["ch21", "Ch21 Consumer choice"], ["ch10", "Ch10 Externalities"], ["ch11", "Ch11 Public goods"], ["ch12", "Ch12 Tax system"], ["ch19", "Ch19 Earnings"], ["ch20", "Ch20 Inequality"], ["ch28", "Ch28 Unemployment"], ["ch22", "Ch22 Micro frontiers"], ["traps", "Summary & traps"]];
 const KEY="econ-final-v1";
 let S={quiz:{},exam:{}};
@@ -18,6 +18,8 @@ const ABCD="ABCDEFGH";
 window.EZsame=(p,a)=>Array.isArray(a)?(Array.isArray(p)&&p.length===a.length&&a.every(x=>p.includes(x))):p===a;
 const letters=a=>(Array.isArray(a)?a:[a]).map(x=>ABCD[x]).join(", ");
 const CHS=VIEWS.map(v=>v[0]).filter(k=>/^ch\d+$/.test(k)&&QUIZ[k]); /* recommended reading order, same as the tabs */
+/* 2026-12-19: the AI chapter questions were removed (Ch19 and Ch20 now have fixed questions); answers saved for the old AI slots no longer match, so they are cleared once */
+if(!S.noAi1219){CHS.forEach(c=>{if(S.quiz)delete S.quiz[c];if(S.gen)delete S.gen[c];});S.noAi1219=1;try{save();}catch(e){}}
 
 /* ---------- Chinese toggle ---------- */
 function applyZh(){document.body.classList.toggle("nozh",!!S.hideZh);document.querySelectorAll(".zhbtn").forEach(b=>{b.textContent=S.hideZh?"Show Chinese translation":"Hide Chinese translation (exam mode)";b.setAttribute("aria-pressed",String(!!S.hideZh));});}
@@ -33,7 +35,7 @@ function examStat(id){const a=S.quiz[MKEY(id)]||{},qs=MOCK[id];const k=Object.ke
 function procState(id){
   if(QUIZ[id]){const s=quizStat(id),h=QUIZ["hw"+id.slice(2)]?quizStat("hw"+id.slice(2)):{k:0,n:0};const k=s.k+h.k,n=s.n+h.n;return {state:k===0?"new":k<n?"running":"terminated",done:k,n};}
   if(MOCK[id]){const s=examStat(id);return {state:s.done?"terminated":s.k?"running":"new",done:s.done?s.n:s.k,n:s.n};}
-  if(id==="home"){const c=CHS.filter(c=>quizStat(c).k>=QUIZ[c].length).length;return {state:"running",done:c,n:CHS.length};}
+  if(id==="home"){const c=CHS.filter(c=>{const p=procState(c);return p.n>0&&p.done>=p.n;}).length;return {state:"running",done:c,n:CHS.length};}
   return {state:"ready",done:0,n:0};
 }
 function refreshPCB(){
@@ -53,7 +55,7 @@ window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h
 
 /* ---------- question markup ---------- */
 function stemHTML(it,i){
-  return (it.fig?'<div class="qfig">'+it.fig+'</div>':'')+'<div class="stem"><span class="num">'+(i+1)+'.</span>'+esc(it.q)+'</div>';
+  return (it.fig?'<div class="qfig">'+it.fig+'</div>':'')+'<div class="stem"><span class="num">'+(it.hw&&/#(\S+)$/.test(it.hw)?it.hw.match(/#(\S+)$/)[1]:(i+1))+'.</span>'+esc(it.q)+'</div>';
 }
 function optHTML(it,oi,k){
   const z=null; /* questions are English only; 中文 only in the explanation */
@@ -68,7 +70,7 @@ function answerLine(it){
 /* AI practice, one question at a time (assets/ezgen.js); chapter exercises are made on demand, answers stay on the Worker */
 const EQ=Object.assign({},QUIZ);
 const MOCKSET={};
-if(window.EZGEN)EZGEN.attach({course:"Economics",s:"econf",ai:CHS,batch:[],mock:[],fixed:[],scope:{},titles:{},get:()=>S,quiz:()=>EQ,save:()=>save(),render:c=>{if(MOCKSET[c])renderExam(MOCKSET[c]);else renderQuiz(c);renderTabs(c);refreshPCB()},renderAll:()=>{Object.keys(QUIZ).forEach(renderQuiz);Object.keys(MOCK).forEach(renderExam);renderTabs(S.last)}});
+if(window.EZGEN)EZGEN.attach({course:"Economics",s:"econf",ai:[],batch:[],mock:[],fixed:[],scope:{},titles:{},get:()=>S,quiz:()=>EQ,save:()=>save(),render:c=>{if(MOCKSET[c])renderExam(MOCKSET[c]);else renderQuiz(c);renderTabs(c);refreshPCB()},renderAll:()=>{Object.keys(QUIZ).forEach(renderQuiz);Object.keys(MOCK).forEach(renderExam);renderTabs(S.last)}});
 
 /* ---------- chapter quizzes ---------- */
 function renderQuiz(ch){
@@ -107,7 +109,7 @@ function renderQuiz(ch){
     const t=document.createElement("span");t.textContent=s.k<s.n?("answered "+s.k+" / "+s.n+", correct so far "+s.r+" questions"):("Done! Correct "+s.r+" / "+s.n+(s.r>=s.n*0.8?"，這章很穩。":"，錯的題目回上面找對應段落再讀一次。"));sc.appendChild(t);
     const rb=document.createElement("button");rb.className="btn";rb.type="button";rb.textContent="Redo chapter";rb.addEventListener("click",()=>{(window.EZundo||((w,f)=>f()))("This chapter's answers",()=>{delete S.quiz[ch];if(window.EZGEN)EZGEN.reset(ch);S.quizReset=S.quizReset||{};S.quizReset[ch]=Date.now();save();renderQuiz(ch);renderTabs(ch);refreshPCB();applyZh();},null,rb);});sc.appendChild(rb);
     const idx=VIEWS.findIndex(v=>v[0]===ch);const nx=VIEWS[idx+1];
-    if(isHw&&s.k>=s.n){const nb=document.createElement("button");nb.className="btn primary";nb.type="button";nb.textContent="Next: Part 2, "+(QUIZ["ch"+ch.slice(2)]||[]).length+" questions";nb.addEventListener("click",()=>{const t=document.getElementById("ch"+ch.slice(2)+"-mc");if(t){t.scrollIntoView({block:"start"});scrollBy(0,-76);}});sc.appendChild(nb);}
+    if(isHw&&s.k>=s.n&&(QUIZ["ch"+ch.slice(2)]||[]).length){const nb=document.createElement("button");nb.className="btn primary";nb.type="button";nb.textContent="Next: Part 2, "+(QUIZ["ch"+ch.slice(2)]||[]).length+" questions";nb.addEventListener("click",()=>{const t=document.getElementById("ch"+ch.slice(2)+"-mc");if(t){t.scrollIntoView({block:"start"});scrollBy(0,-76);}});sc.appendChild(nb);}
     else if(s.k>=s.n){const nb=document.createElement("button");nb.className="btn primary";nb.type="button";if(nx&&nx[0]!=="|"){nb.textContent="Next chapter: "+CHN[nx[0]];nb.dataset.go=nx[0];}else{nb.textContent="Summary & traps";nb.dataset.go="traps";}sc.appendChild(nb);}
   }
   renderScore();
@@ -201,8 +203,8 @@ function renderHome(){
   CHS.forEach(c=>{const s=quizStat(c);const hk="hw"+c.slice(2),h=QUIZ[hk]?quizStat(hk):null;
     /* no score here: just how many of the chapter's multiple-choice and assignment questions are answered and right */
     const tn=s.n+(h?h.n:0),tk=s.k+(h?h.k:0),done=s.k>=s.n&&(!h||h.k>=h.n);
-    html+='<tr><td class="l"><button class="btn" data-go="'+c+'" data-goend="'+c+'">'+c.replace("ch","Ch")+' chapter exercises</button></td><td>'+(tk?('<b class="pscore">Answered '+tk+' / '+tn+' questions</b><span class="psub">'+(h?'<span>Assignment '+h.r+'/'+h.k+' correct</span>':'')+'<span>MC '+s.r+'/'+s.k+' correct</span>'+(done?'<span class="pok">✓ Done</span>':'<span class="ptodo">Not done</span>')+'</span>'):"Not started")+'</td></tr>';
-    if(!next&&s.k<s.n)next=[c,"Read "+CHN[c]+", then do the chapter exercises"];});
+    html+='<tr><td class="l"><button class="btn" data-go="'+c+'" data-goend="'+c+'">'+c.replace("ch","Ch")+' chapter exercises</button></td><td>'+(tk?('<b class="pscore">Answered '+tk+' / '+tn+' questions</b><span class="psub">'+(h?'<span>Assignment '+h.r+'/'+h.k+' correct</span>':'')+(s.n?'<span>MC '+s.r+'/'+s.k+' correct</span>':'')+(done?'<span class="pok">✓ Done</span>':'<span class="ptodo">Not done</span>')+'</span>'):"Not started")+'</td></tr>';
+    if(!next&&(s.k<s.n||(h&&h.k<h.n)))next=[c,"Read "+CHN[c]+", then do the chapter exercises"];});
   EXORD.forEach(id=>{const nm=EXNAME[id];const e=examStat(id);
     html+='<tr><td class="l"><button class="btn" data-go="'+id+'">'+nm+'</button></td><td>'+(e.k?('<b class="pscore">Answered '+e.k+' / '+e.n+' questions</b><span class="psub"><span>MC '+e.r+'/'+e.k+' correct</span>'+(e.done?'<span class="pok">✓ Done</span>':'<span class="ptodo">Not done</span>')+'</span>'):"Not started")+'</td></tr>';
     if(!next&&!e.done)next=[id,"Take the "+nm+" ("+(id==="mock-1"?60:110)+" min)"];});

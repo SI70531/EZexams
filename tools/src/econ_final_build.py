@@ -9,11 +9,13 @@ MID = REPO + "/economics/midterm"
 OUT = REPO + "/economics/final"
 os.makedirs(OUT, exist_ok=True)
 lines = open(MID + "/index.html", encoding="utf-8").read().split("\n")
-CHAPTERS = ["ch10", "ch11", "ch12", "ch13", "ch19", "ch20", "ch21", "ch22", "ch28"]
+CHAPTERS = ["ch13", "ch21", "ch10", "ch11", "ch12", "ch19", "ch20", "ch28", "ch22"]  # recommended reading order (tabs, sections, progress)
 TITLES = {"ch10": "Ch10 Externalities", "ch11": "Ch11 Public goods", "ch13": "Ch13 Costs", "ch19": "Ch19 Earnings", "ch20": "Ch20 Inequality", "ch21": "Ch21 Consumer choice", "ch12": "Ch12 Tax system", "ch22": "Ch22 Micro frontiers", "ch28": "Ch28 Unemployment"}
 import sys, json
 sys.path.insert(0, HERE)
 from econ_final_hw import HW
+from econ_final_mc import MC
+import econ_final_quick
 
 # ---------- figures (same frame and classes as the midterm figures) ----------
 MK = [0]
@@ -682,7 +684,7 @@ head = re.sub(r'(<meta (?:name|property)="(?:og:)?description" content=")[^"]*"'
 head = head.replace("economics/midterm/", "economics/final/")
 head = head.replace("</style>", ".fg svg tspan{fill:inherit}\n</style>", 1)
 
-home = """<section role="tabpanel" class="view" id="home"><div class="vhead"><div class="pcb" data-pcb="home" role="img"></div><p class="vmeta">Final: <span data-examdate>TBA</span></p><h1>Economics final prep</h1><p>Mankiw, Principles of Economics. The page covers Ch10 Externalities, Ch11 Public Goods and Common Resources, Ch12 The Design of the Tax System, Ch13 The Costs of Production, Ch19 Earnings and Discrimination, Ch20 Income Inequality and Poverty, Ch21 The Theory of Consumer Choice, Ch22 Frontiers of Microeconomics and Ch28 Unemployment (exam scope: Ch10 to 13, 19 to 22 and 28). Each chapter follows the teacher's lecture PDF (technical terms in English, every figure explained, interactive figures where needed) and ends with the teacher's homework questions (where there is a homework sheet) plus multiple-choice practice (15 questions in all per chapter); the teacher's worked solutions are inside the chapters, in English with explanations in Chinese.</p></div>
+home = """<section role="tabpanel" class="view" id="home"><div class="vhead"><div class="pcb" data-pcb="home" role="img"></div><p class="vmeta">Final: <span data-examdate>TBA</span></p><h1>Economics final prep</h1><p>Mankiw, Principles of Economics. The page covers the exam scope (Ch10 to 13, 19 to 22 and 28) in the recommended reading order: tools first (Ch13 The Costs of Production, Ch21 The Theory of Consumer Choice), then market failure and government (Ch10 Externalities, Ch11 Public Goods and Common Resources, Ch12 The Design of the Tax System), then labor and income (Ch19 Earnings and Discrimination, Ch20 Income Inequality and Poverty, Ch28 Unemployment), and last Ch22 Frontiers of Microeconomics, which ties the earlier ideas together. Each chapter follows the teacher's lecture PDF (technical terms in English, every figure explained, interactive figures where needed) and ends with the teacher's homework questions (where there is a homework sheet) plus multiple-choice practice (15 questions in all per chapter); the teacher's worked solutions are inside the chapters, in English with explanations in Chinese.</p></div>
 <div class="next" id="nextStep"></div>
 <h3>7-day study plan</h3>
 <div class="plan" data-exam="2026-12-21">
@@ -718,19 +720,23 @@ page = head + "\n" + home + "\n" + "\n".join(chapters) + "\n" + traps + "\n" + t
 import re as _re  # answer boxes of the AI written questions (assets/ezfill.js); the mock exams are side-panel pages now
 page, _n = _re.subn(r'(<script src="app\.js[^"]*"></script>)', r'<script src="../../assets/ezfill.js"></script>\n\1', page, count=1)
 assert _n == 1, "app.js script tag not found"
+page = econ_final_quick.apply(page, CHAPTERS)
 open(OUT + "/index.html", "w", encoding="utf-8").write(page)
 
 # ---------- quiz.js ----------
+def _chset(c):
+    if c in MC:
+        return json.dumps(MC[c], ensure_ascii=False)
+    return "[]"   # chapters with a homework/practice sheet have no extra chapter questions
 open(OUT + "/quiz.js", "w", encoding="utf-8").write("""/* economics final question bank (QUIZ).
-   hwNN = the teacher's homework-sheet questions (fixed, from tools/src/econ_final_hw.py). chNN = the chapter exercises, AI practice:
-   questions are made one at a time from the chapter notes by the Worker and each answer is revealed only after you answer; each
-   chNN set only keeps how many slots it has (15 minus the homework count). Progress is saved by slot position. */
-const EZSTUB=n=>Array.from({length:n},()=>({}));
+   hwNN = the teacher's homework / practice-sheet questions (fixed, from tools/src/econ_final_hw.py).
+   chNN = fixed chapter questions for the chapters without a sheet (Ch19, Ch20; tools/src/econ_final_mc.py), empty for the others.
+   No AI questions: every answer and explanation is on the page. */
 const QUIZ = {
 %s
 };
 const MOCK={};
-""" % ",\n".join((' "hw%s":%s,\n' % (c[2:], json.dumps(HW["hw" + c[2:]], ensure_ascii=False)) if "hw" + c[2:] in HW else "") + ' "%s":EZSTUB(%d)' % (c, 15 - len(HW.get("hw" + c[2:], []))) for c in CHAPTERS))
+""" % ",\n".join((' "hw%s":%s,\n' % (c[2:], json.dumps(HW["hw" + c[2:]], ensure_ascii=False)) if "hw" + c[2:] in HW else "") + ' "%s":%s' % (c, _chset(c)) for c in CHAPTERS))
 
 # ---------- app.js ----------
 a = open(MID + "/app.js", encoding="utf-8").read()
@@ -748,11 +754,18 @@ rep("return {state:\"running\",done:c,n:9};", "return {state:\"running\",done:c,
 rep('const EQ=Object.assign({},QUIZ,{mock1mc:MOCK["mock-1"],y110mc:MOCK.y110,y112mc:MOCK.y112,y113mc:MOCK.y113});', "const EQ=Object.assign({},QUIZ);")
 rep("const MOCKSET={mock1mc:\"mock-1\"};", "const MOCKSET={};")
 a = re.sub(r'EZGEN\.attach\(\{course:"Economics",s:"econ",ai:\[[^\]]*\],batch:\["mock1mc"\],mock:\["mock1mc"\],fixed:\[\],scope:\{mock1mc:CHS\},titles:\{mock1mc:"Economics \(mixed chapters\)"\}',
-           'EZGEN.attach({course:"Economics",s:"econf",ai:CHS,batch:[],mock:[],fixed:[],scope:{},titles:{}', a, count=1)
+           'EZGEN.attach({course:"Economics",s:"econf",ai:[],batch:[],mock:[],fixed:[],scope:{},titles:{}', a, count=1)
 assert 's:"econf"' in a
 rep('const EXORD=["y110","y112","y113","mock-1"]', "const EXORD=[]")
 rep('else{nb.textContent="Start mock exam 1";nb.dataset.go="mock-1";}', 'else{nb.textContent="Summary & traps";nb.dataset.go="traps";}')
 rep('p.textContent="All done. Before the exam, go over Review and clear the top mistakes first.";', 'p.textContent="All done. Before the exam, read Summary & traps and redo the questions you got wrong.";')
+rep('const CHS=Object.keys(QUIZ).filter(k=>/^ch\\d+$/.test(k));', 'const CHS=VIEWS.map(v=>v[0]).filter(k=>/^ch\\d+$/.test(k)&&QUIZ[k]); /* recommended reading order, same as the tabs */\n/* 2026-12-19: the AI chapter questions were removed (Ch19 and Ch20 now have fixed questions); answers saved for the old AI slots no longer match, so they are cleared once */\nif(!S.noAi1219){CHS.forEach(c=>{if(S.quiz)delete S.quiz[c];if(S.gen)delete S.gen[c];});S.noAi1219=1;try{save();}catch(e){}}')
+rep("const c=CHS.filter(c=>quizStat(c).k>=QUIZ[c].length).length;", "const c=CHS.filter(c=>{const p=procState(c);return p.n>0&&p.done>=p.n;}).length;")
+rep("+'<span>MC '+s.r+'/'+s.k+' correct</span>'+", "+(s.n?'<span>MC '+s.r+'/'+s.k+' correct</span>':'')+")
+rep("if(!next&&s.k<s.n)next=", "if(!next&&(s.k<s.n||(h&&h.k<h.n)))next=")
+rep("'<div class=\"stem\"><span class=\"num\">'+(i+1)+'.</span>'", "'<div class=\"stem\"><span class=\"num\">'+(it.hw&&/#(\\S+)$/.test(it.hw)?it.hw.match(/#(\\S+)$/)[1]:(i+1))+'.</span>'")  # homework questions keep the sheet's numbers (6-1, 9-2, ...)
+rep('if(isHw&&s.k>=s.n){', 'if(isHw&&s.k>=s.n&&(QUIZ["ch"+ch.slice(2)]||[]).length){')
 a += "\n" + open(os.path.join(HERE, "econ_final_widgets.js"), encoding="utf-8").read()
+a += "\n" + open(os.path.join(HERE, "econ_final_quick.js"), encoding="utf-8").read()
 open(OUT + "/app.js", "w", encoding="utf-8").write(a)
 print("built", OUT)

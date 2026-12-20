@@ -142,7 +142,7 @@ add(TRAP([("A <b>worse</b> job (dangerous, night shift, dirty) pays <b>more</b>:
 add('</div><h3>Interactive: can competition end discrimination?' + z("互動：競爭能消除歧視嗎？") + '</h3><div class="ilab" id="w-disc"><span class="lbl">Interactive · discriminating employers and the wage gap</span>')
 add('<div class="lab-row"><label>Discriminating firms\' share of demand <input type="range" class="dc-s" min="0" max="90" step="10" value="70" data-suf="%"><b></b></label><label>Who discriminates <select class="dc-who"><option value="emp">Employers</option><option value="cus">Customers</option><option value="gov">Government (law)</option></select></label><button class="btn dc-time" type="button">Time passes</button></div>')
 add('<div class="dc-svg"></div><div class="calc dc-out"></div></div>')
-add('<h2 class="part" id="ch19-mc"><span>Part 1</span> Multiple choice (15 questions)</h2><div class="quiz" data-quiz="ch19"></div></section>')
+add('<h2 class="part" id="ch19-mc"><span>Part 1</span> Multiple choice (10 questions)</h2><div class="quiz" data-quiz="ch19"></div></section>')
 open(os.path.join(HERE, "econ-final", "ch19.html"), "w", encoding="utf-8").write("\n".join(c) + "\n")
 
 

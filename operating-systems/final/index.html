@@ -65,6 +65,14 @@ details.box>summary{cursor:pointer;font-weight:700}
 .scope .c{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--paper)}
 .scope .c b{display:block;font-size:calc(16px*var(--ts,1));margin-bottom:4px}
 </style>
+<style>/* Quick read (default) vs. full notes, operating-systems final */
+.view .qk{margin:.4em 0 1em}
+.view:not(.quick) .qk{display:none}
+.view .qk .qx{display:block;margin:.15em 0 .35em;color:var(--muted);font-size:.92em}
+.view.quick .fullonly{display:none!important}
+.qkbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.qkbar .btn[aria-pressed="true"]{outline:2px solid currentColor}
+</style>
 </head>
 <body>
 <link rel="stylesheet" href="../../assets/fonts/fonts.css?v=58120fdf">
@@ -191,16 +199,16 @@ details.box>summary{cursor:pointer;font-weight:700}
 
 <section role="tabpanel" class="view" id="ch6" hidden><div class="vhead"><div class="pcb" data-pcb="ch6" role="img"></div><h1>Ch6 Memory-Management Strategies<span class="zhn">記憶體管理策略</span></h1><p>Base and limit registers, address binding, logical vs. physical addresses, swapping, contiguous allocation (first / best / worst fit), fragmentation, segmentation, paging, TLB and EAT, and the three page-table structures. After reading, do the Multiple-choice question, Short Answer and Essay at the bottom.<span class="zhn">base／limit 暫存器、address binding（位址綁定）、邏輯位址與實體位址、swapping（置換）、連續配置（first／best／worst fit）、fragmentation（碎片）、segmentation（分段）、paging（分頁）、TLB 與 EAT、三種 page table 結構。</span></p></div>
 
-<h3 data-sec="6.1">6.1 Background: Memory and Protection<span class="zhn">背景：記憶體與保護</span></h3>
-<div class="box zh"><span class="lbl">In plain words</span>A program on disk must first be copied into memory and become a process before it can run. The CPU can directly touch only <b>registers</b> and <b>main memory</b>. Every process must stay inside its own piece of memory, so the hardware checks every address.<span class="zhn"><b>白話</b> 磁碟上的程式要先搬進記憶體、變成 process 才能跑。CPU 能直接碰的只有<b>暫存器</b>和<b>主記憶體</b>。每個 process 只能待在自己那一塊記憶體裡，所以硬體會檢查每一個位址。</span></div>
-<ul>
+<h3 data-sec="6.1">6.1 Background: Memory and Protection<span class="zhn">背景：記憶體與保護</span></h3><ul class="qk"><li>CPU 只能直接存取 <b>registers</b> 和 <b>main memory</b>；記憶體要好幾個 cycle（stall），所以中間放 <b>cache</b>。</li><li><b>base</b> = 最小合法實體位址、<b>limit</b> = 範圍大小；user mode 每次存取都由硬體檢查 <b>base ≤ addr &lt; base + limit</b>，否則 trap 給 OS。<span class="qx">例：CPU 送出的位址要先 ≥ base、再 &lt; base + limit，兩關都過才送到記憶體。</span></li></ul>
+<div class="fullonly box zh"><span class="lbl">In plain words</span>A program on disk must first be copied into memory and become a process before it can run. The CPU can directly touch only <b>registers</b> and <b>main memory</b>. Every process must stay inside its own piece of memory, so the hardware checks every address.<span class="zhn"><b>白話</b> 磁碟上的程式要先搬進記憶體、變成 process 才能跑。CPU 能直接碰的只有<b>暫存器</b>和<b>主記憶體</b>。每個 process 只能待在自己那一塊記憶體裡，所以硬體會檢查每一個位址。</span></div>
+<ul class="fullonly">
 <li>A program must be brought (from disk) into memory and placed within a process for it to be run.<span class="zhn">程式要從磁碟載入記憶體、放進一個 process 裡才能執行。</span></li>
 <li><b>Main memory and registers</b> are the only storage the CPU can access directly. The memory unit only sees a stream of addresses plus read requests, or addresses plus data and write requests.<span class="zhn"><b>主記憶體和暫存器</b>是 CPU 唯一能直接存取的儲存裝置。記憶體單元只看到一串「位址＋讀取要求」或「位址＋資料＋寫入要求」。</span></li>
 <li>Register access takes one CPU clock (or less); main memory can take many cycles, causing a <b>stall</b>. A <b>cache</b> sits between main memory and the CPU registers.<span class="zhn">存取暫存器只要一個 clock（或更少）；主記憶體要很多個 cycle，會造成 <b>stall</b>（CPU 空等）。<b>cache</b> 放在主記憶體和暫存器之間。</span></li>
 <li>Protection of memory is required to ensure correct operation.<span class="zhn">需要記憶體保護，系統才能正確運作。</span></li>
 </ul>
 <h4>Base and Limit Registers <span class="star">★★</span><span class="zhn">基底與界限暫存器</span></h4>
-<ul>
+<ul class="fullonly">
 <li>A pair of <b>base</b> and <b>limit</b> registers define the logical address space of a process: base = the smallest legal physical address, limit = the size of the range.<span class="zhn">一對 <b>base</b> 和 <b>limit</b> 暫存器定義 process 的位址空間：base＝最小的合法實體位址，limit＝範圍大小。</span></li>
 <li>The CPU must check every memory access generated in user mode to be sure it is between base and base + limit; otherwise it <b>traps</b> to the OS (addressing error).<span class="zhn">CPU 要檢查 user mode 產生的每一個記憶體存取，確定位址在 base 和 base + limit 之間；不然就 <b>trap</b> 給 OS（addressing error）。</span></li>
 </ul>
@@ -216,8 +224,8 @@ details.box>summary{cursor:pointer;font-weight:700}
 <rect data-step="8" x="150" y="140" width="300" height="26" rx="5" fill="#fdeeee" stroke="#b3261e" stroke-width="1.4"/><text data-step="8" x="300" y="158" text-anchor="middle" fill="#b3261e" font-size="12">no → trap to OS monitor (addressing error)</text>
 </svg><div class="cap">Hardware address protection with base and limit registers: two comparisons on every user-mode access.<span class="zhn">用 base 與 limit 做硬體位址保護：每次 user mode 存取都要比兩次。</span></div></div>
 
-<h3 data-sec="6.2">6.2 Address Binding <span class="star">★★★</span><span class="zhn">位址綁定的三個時機</span></h3>
-<ul>
+<h3 data-sec="6.2">6.2 Address Binding <span class="star">★★★</span><span class="zhn">位址綁定的三個時機</span></h3><ul class="qk"><li>位址一路變：<b>symbolic</b>（變數名）→ <b>relocatable</b>（模組開頭第 14 byte）→ <b>absolute</b>（74014）。</li><li>三個綁定時機：<b>compile time</b>（位置已知 → absolute code，位置一變就重編）、<b>load time</b>（relocatable code，載入時決定）、<b>execution time</b>（執行中可搬移，要硬體 MMU）。</li></ul>
+<ul class="fullonly">
 <li>Addresses are represented in different ways at different stages: source code addresses are usually <b>symbolic</b> (e.g. variable <code>count</code>); the compiler binds them to <b>relocatable</b> addresses ("14 bytes from the beginning of this module"); the linker or loader binds those to <b>absolute</b> addresses (e.g. 74014).<span class="zhn">位址在不同階段長得不一樣：原始碼裡是<b>符號</b>（例如變數 <code>count</code>）；compiler 把它綁成<b>可重定位</b>位址（「這個模組開頭往後 14 bytes」）；linker 或 loader 再綁成<b>絕對</b>位址（例如 74014）。</span></li>
 <li>Each binding maps one address space to another.<span class="zhn">每一次綁定都是把一個位址空間對應到另一個。</span></li>
 </ul>
@@ -238,9 +246,9 @@ details.box>summary{cursor:pointer;font-weight:700}
 <text data-step="7" x="227" y="100" text-anchor="middle" font-size="11" fill="#8a5a00">compile time</text><text data-step="7" x="499" y="100" text-anchor="middle" font-size="11" fill="#8a5a00">load time</text><text data-step="7" x="592" y="114" text-anchor="middle" font-size="11" fill="#8a5a00">execution time</text>
 </svg><div class="cap">Multistep processing of a user program and where each kind of binding happens.<span class="zhn">使用者程式的多階段處理，以及各種綁定發生的位置。</span></div></div>
 
-<h3 data-sec="6.3">6.3 Logical vs. Physical Address, MMU <span class="star">★★★</span><span class="zhn">邏輯位址、實體位址、MMU</span></h3>
-<div class="box en"><span class="lbl">ANSWER TEMPLATE</span>Logical address: generated by the CPU; also referred to as a virtual address. Physical address: the address seen by the memory unit. Logical and physical addresses are the same in compile-time and load-time address-binding schemes; they differ in the execution-time address-binding scheme.<div class="zhtr"><span>中文</span>邏輯位址：CPU 產生的位址，也叫虛擬位址。實體位址：記憶體單元看到的位址。compile time 和 load time 綁定時兩者相同；execution time 綁定時兩者不同。</div></div>
-<ul>
+<h3 data-sec="6.3">6.3 Logical vs. Physical Address, MMU <span class="star">★★★</span><span class="zhn">邏輯位址、實體位址、MMU</span></h3><ul class="qk"><li><b>logical（virtual）</b> = CPU 產生的；<b>physical</b> = 記憶體單元看到的。compile / load time 綁定兩者相同，execution time 綁定才不同。</li><li><b>MMU</b> 執行時把 logical 轉成 physical；最簡單的是 <b>relocation register</b>：physical = logical + relocation。<span class="qx">例：relocation = 14000、logical 346 → physical 14346。</span></li><li><b>dynamic loading</b>：用到才載入，不需 OS 支援；<b>dynamic linking</b>：執行時靠 <b>stub</b> 找到記憶體中的 library（shared library），需要 OS 支援。</li></ul>
+<div class="fullonly box en"><span class="lbl">ANSWER TEMPLATE</span>Logical address: generated by the CPU; also referred to as a virtual address. Physical address: the address seen by the memory unit. Logical and physical addresses are the same in compile-time and load-time address-binding schemes; they differ in the execution-time address-binding scheme.<div class="zhtr"><span>中文</span>邏輯位址：CPU 產生的位址，也叫虛擬位址。實體位址：記憶體單元看到的位址。compile time 和 load time 綁定時兩者相同；execution time 綁定時兩者不同。</div></div>
+<ul class="fullonly">
 <li><b>Logical address space</b> = the set of all logical addresses generated by a program; <b>physical address space</b> = the set of all physical addresses corresponding to them.<span class="zhn"><b>邏輯位址空間</b>＝程式產生的所有邏輯位址；<b>實體位址空間</b>＝它們對應的所有實體位址。</span></li>
 <li><b>MMU (Memory-Management Unit)</b>: the hardware device that at run time maps virtual to physical addresses.<span class="zhn"><b>MMU（記憶體管理單元）</b>：執行時把虛擬位址轉成實體位址的硬體。</span></li>
 <li>Simplest scheme: the base register is renamed the <b>relocation register</b>; its value is added to every address generated by a user process when it is sent to memory. The user program deals with logical addresses and <b>never sees the real physical addresses</b>.<span class="zhn">最簡單的做法：base register 改叫 <b>relocation register</b>，user process 送出的每個位址都加上它。使用者程式只看得到邏輯位址，<b>永遠看不到真正的實體位址</b>。</span></li>
@@ -262,8 +270,8 @@ details.box>summary{cursor:pointer;font-weight:700}
 <tr><td>Dynamic linking</td><td class="l">Linking is postponed until execution time. A small piece of code, the <b>stub</b>, locates the memory-resident library routine, replaces itself with the routine's address and executes it. The OS checks whether the routine is in the process's address space and adds it if not. Used for <b>shared libraries</b>; easy library patching, versioning may be needed.<span class="zhn">連結延到執行時。一小段程式 <b>stub</b> 去找已在記憶體的函式庫 routine，把自己換成 routine 的位址再執行。OS 檢查 routine 在不在 process 的位址空間，不在就加進去。用於<b>共享函式庫</b>；更新函式庫方便，可能需要版本管理。</span></td></tr>
 </table>
 
-<h3 data-sec="6.4">6.4 Swapping <span class="star">★★</span><span class="zhn">置換</span></h3>
-<ul>
+<h3 data-sec="6.4">6.4 Swapping <span class="star">★★</span><span class="zhn">置換</span></h3><ul class="qk"><li><b>swapping</b>：把 process 暫時移到 <b>backing store</b>、之後再搬回 → 所有 process 加起來可以超過實體記憶體。</li><li>swap 時間主要是<b>傳輸時間</b>，跟換的量成正比；<b>roll out, roll in</b> = 依 priority 換出低優先權的。<span class="qx">例：100 MB、傳輸率 50 MB/s → 換出 2 s + 換入 2 s = 4 s。</span></li></ul>
+<ul class="fullonly">
 <li>A process can be <b>swapped</b> temporarily out of memory to a <b>backing store</b> and then brought back into memory for continued execution. The total physical memory space of processes can exceed physical memory.<span class="zhn">process 可以暫時被<b>換出</b>到 <b>backing store</b>，之後再換回記憶體繼續執行。所有 process 的總大小可以超過實體記憶體。</span></li>
 <li><b>Backing store</b>: a fast disk large enough to hold copies of all memory images for all users; must provide direct access to these images.<span class="zhn"><b>Backing store</b>：夠大的快速磁碟，能放所有使用者的記憶體映像，而且要能直接存取。</span></li>
 <li><b>Roll out, roll in</b>: a swapping variant for priority-based scheduling; a lower-priority process is swapped out so a higher-priority process can be loaded and executed.<span class="zhn"><b>Roll out, roll in</b>：用於優先權排班的變形；低優先權的被換出，讓高優先權的載入執行。</span></li>
@@ -280,13 +288,13 @@ total swapping component of the context switch = 4000 ms = 4 s<span class="zhn">
 換入（一樣大）= 2000 ms
 context switch 中 swapping 的部分 = 4000 ms = 4 秒</span></div>
 
-<h3 data-sec="6.5">6.5 Contiguous Allocation: First, Best and Worst Fit <span class="star">★★★</span><span class="zhn">連續配置與三種 fit</span></h3>
-<ul>
+<h3 data-sec="6.5">6.5 Contiguous Allocation: First, Best and Worst Fit <span class="star">★★★</span><span class="zhn">連續配置與三種 fit</span></h3><ul class="qk"><li>連續配置：每個 process 一段連續記憶體；空的區塊叫 <b>hole</b>，釋放時相鄰 hole 會合併。</li><li><b>first-fit</b> 第一個夠大的；<b>best-fit</b> 夠大中最小的（剩最小的 hole）；<b>worst-fit</b> 最大的（剩最大的 hole）；best、worst 要掃整個 list。<span class="qx">例：holes 100K, 500K, 200K, 300K, 600K，依序要 212K, 417K, 112K, 426K：只有 best-fit 四個都放得下。</span></li><li>速度與空間利用：<b>first-fit、best-fit 都比 worst-fit 好</b>。</li></ul>
+<ul class="fullonly">
 <li>Main memory is usually divided into two partitions: the resident OS (usually in <b>low memory</b> with the interrupt vector) and user processes (in high memory). Each process is contained in a <b>single contiguous section</b> of memory.<span class="zhn">主記憶體通常分兩區：常駐 OS（放<b>低位址</b>，和中斷向量在一起）與使用者 process（高位址）。每個 process 占一段<b>連續</b>的記憶體。</span></li>
 <li><b>Relocation registers</b> protect user processes from each other and from changing OS code and data: the base (relocation) register holds the smallest physical address; the limit register holds the range of logical addresses, and every logical address must be <b>less than the limit</b>.<span class="zhn"><b>relocation register</b> 保護 process 之間、以及 OS 的程式和資料：base（relocation）存最小實體位址；limit 存邏輯位址範圍，每個邏輯位址都要<b>小於 limit</b>。</span></li>
 <li><b>Multiple-partition allocation</b> with variable partition sizes: a <b>hole</b> is a block of available memory, holes of various sizes are scattered throughout memory. An arriving process gets memory from a hole large enough; an exiting process frees its partition and adjacent free partitions are combined. The OS keeps (a) allocated partitions and (b) free partitions (holes).<span class="zhn"><b>多重分割配置</b>（大小可變）：<b>hole</b> 是一塊可用的記憶體，大小不一、散落各處。process 來了就從夠大的 hole 切一塊；離開時釋放，相鄰的空區合併。OS 記錄 (a) 已配置區 (b) 空閒區（hole）。</span></li>
 </ul>
-<div class="box en"><span class="lbl">ANSWER: Dynamic storage-allocation problem</span>First-fit: allocate the first hole that is big enough. Best-fit: allocate the smallest hole that is big enough; must search the entire list unless it is ordered by size; produces the smallest leftover hole. Worst-fit: allocate the largest hole; must also search the entire list; produces the largest leftover hole. First-fit and best-fit are better than worst-fit in terms of speed and storage utilization.<div class="zhtr"><span>中文</span>First-fit：配第一個夠大的 hole。Best-fit：配最小的夠大 hole，除非按大小排序否則要掃完整串，剩下的 hole 最小。Worst-fit：配最大的 hole，也要掃完整串，剩下的 hole 最大。速度與空間利用率上，first-fit 和 best-fit 比 worst-fit 好。</div></div>
+<div class="fullonly box en"><span class="lbl">ANSWER: Dynamic storage-allocation problem</span>First-fit: allocate the first hole that is big enough. Best-fit: allocate the smallest hole that is big enough; must search the entire list unless it is ordered by size; produces the smallest leftover hole. Worst-fit: allocate the largest hole; must also search the entire list; produces the largest leftover hole. First-fit and best-fit are better than worst-fit in terms of speed and storage utilization.<div class="zhtr"><span>中文</span>First-fit：配第一個夠大的 hole。Best-fit：配最小的夠大 hole，除非按大小排序否則要掃完整串，剩下的 hole 最小。Worst-fit：配最大的 hole，也要掃完整串，剩下的 hole 最大。速度與空間利用率上，first-fit 和 best-fit 比 worst-fit 好。</div></div>
 <p class="q">Classic exercise: holes 100K, 500K, 200K, 300K, 600K (in order); requests 212K, 417K, 112K, 426K (in order).<span class="zhn">經典題：hole 依序 100K、500K、200K、300K、600K；依序要求 212K、417K、112K、426K。</span></p>
 <table class="ezfull" data-fit="1">
 <tr><th>Request</th><th>First-fit</th><th>Best-fit</th><th>Worst-fit</th></tr>
@@ -295,21 +303,21 @@ context switch 中 swapping 的部分 = 4000 ms = 4 秒</span></div>
 <tr><td>112K</td><td>288K → 176K left</td><td>200K → 88K left</td><td>388K → 276K left</td></tr>
 <tr><td>426K</td><td><b>must wait</b></td><td>600K → 174K left</td><td><b>must wait</b></td></tr>
 </table>
-<div class="box tip"><span class="lbl">Exam tip</span>Update the hole list after every request; the leftover piece stays in the same place in the list. Only best-fit places all four requests here.<span class="zhn"><b>考試提示</b> 每配一次就更新 hole 清單，剩下的那塊留在原位置。這題只有 best-fit 四個都放得下。</span></div>
-<div class="widget" data-w="fit"></div>
+<div class="fullonly box tip"><span class="lbl">Exam tip</span>Update the hole list after every request; the leftover piece stays in the same place in the list. Only best-fit places all four requests here.<span class="zhn"><b>考試提示</b> 每配一次就更新 hole 清單，剩下的那塊留在原位置。這題只有 best-fit 四個都放得下。</span></div>
+<div class="fullonly widget" data-w="fit"></div>
 
-<h3 data-sec="6.6">6.6 Fragmentation <span class="star">★★★</span><span class="zhn">碎片</span></h3>
-<div class="box en"><span class="lbl">ANSWER TEMPLATE</span>External fragmentation: total memory space exists to satisfy a request, but it is not contiguous. Internal fragmentation: allocated memory may be slightly larger than requested memory; this size difference is memory internal to a partition, but not being used.<div class="zhtr"><span>中文</span>外部碎片：總空間夠，但不連續，所以配不出去。內部碎片：配給的比要求的稍大，多出來那塊在分割區裡面卻沒被用到。</div></div>
-<ul>
+<h3 data-sec="6.6">6.6 Fragmentation <span class="star">★★★</span><span class="zhn">碎片</span></h3><ul class="qk"><li><b>external</b>：總空間夠但不連續；<b>internal</b>：配給的比要的多，浪費在 partition 內部。</li><li><b>50-percent rule</b>：first-fit 配 N 個 block 約浪費 0.5N → 1/3 用不到。</li><li>解外部碎片：<b>compaction</b>（要 execution-time 動態重定位才能做），或改用不連續配置（segmentation、paging）。</li></ul>
+<div class="fullonly box en"><span class="lbl">ANSWER TEMPLATE</span>External fragmentation: total memory space exists to satisfy a request, but it is not contiguous. Internal fragmentation: allocated memory may be slightly larger than requested memory; this size difference is memory internal to a partition, but not being used.<div class="zhtr"><span>中文</span>外部碎片：總空間夠，但不連續，所以配不出去。內部碎片：配給的比要求的稍大，多出來那塊在分割區裡面卻沒被用到。</div></div>
+<ul class="fullonly">
 <li><b>50-percent rule</b>: first-fit analysis shows that given N allocated blocks, another 0.5N blocks are lost to fragmentation, so <b>one third</b> of memory may be unusable: 0.5N ÷ (N + 0.5N) = 1/3.<span class="zhn"><b>50% 規則</b>：first-fit 分析顯示配了 N 塊，就有 0.5N 塊因碎片浪費，所以大約<b>三分之一</b>記憶體可能不能用：0.5N ÷ (N + 0.5N) = 1/3。</span></li>
 <li>Reduce external fragmentation by <b>compaction</b>: shuffle memory contents to place all free memory together in one large block. Compaction is possible <b>only if relocation is dynamic</b> and done at execution time.<span class="zhn">用<b>壓縮（compaction）</b>減少外部碎片：把記憶體內容搬一搬，讓空閒空間併成一大塊。<b>只有動態重定位</b>（execution time 綁定）才能做。</span></li>
 <li>I/O problem during compaction: latch the job in memory while it is involved in I/O, or do I/O only into OS buffers. The backing store has the same fragmentation problems.<span class="zhn">壓縮時的 I/O 問題：做 I/O 時把工作鎖在記憶體，或 I/O 只進 OS 的緩衝區。backing store 也有同樣的碎片問題。</span></li>
 <li>The other fix is to let the physical address space be <b>noncontiguous</b>: segmentation and paging.<span class="zhn">另一個解法是讓實體位址空間<b>不必連續</b>：segmentation 和 paging。</span></li>
 </ul>
 
-<h3 data-sec="6.7">6.7 Segmentation <span class="star">★★</span><span class="zhn">分段</span></h3>
-<div class="box zh"><span class="lbl">In plain words</span>Segmentation follows the <b>user's view</b>: a program is a collection of logical units (main program, functions, stack, symbol table, arrays …), each a segment of its own length. An address is "which segment + how far into it".<span class="zhn"><b>白話</b> 分段照<b>使用者的觀點</b>：程式是一堆邏輯單位（主程式、函式、stack、symbol table、陣列……），每個是一段，長度各不同。位址就是「第幾段＋段內多遠」。</span></div>
-<ul>
+<h3 data-sec="6.7">6.7 Segmentation <span class="star">★★</span><span class="zhn">分段</span></h3><ul class="qk"><li>logical address = <b>&lt;s, d&gt;</b>；segment table 每列有 <b>limit、base</b>；STBR 指向表、STLR = 段數。</li><li>合法要 <b>s &lt; STLR</b> 且 <b>d &lt; limit</b> → physical = base + d，否則 trap。<span class="qx">例：&lt;2, 53&gt;：53 &lt; 400 → 4300 + 53 = 4353；&lt;0, 1222&gt;：1222 ≥ 1000 → trap。</span></li><li>段長不一 → 有<b>外部碎片</b>；保護和共享以 segment 為單位。</li></ul>
+<div class="fullonly box zh"><span class="lbl">In plain words</span>Segmentation follows the <b>user's view</b>: a program is a collection of logical units (main program, functions, stack, symbol table, arrays …), each a segment of its own length. An address is "which segment + how far into it".<span class="zhn"><b>白話</b> 分段照<b>使用者的觀點</b>：程式是一堆邏輯單位（主程式、函式、stack、symbol table、陣列……），每個是一段，長度各不同。位址就是「第幾段＋段內多遠」。</span></div>
+<ul class="fullonly">
 <li>Logical address = <b>&lt;segment-number, offset&gt;</b>.<span class="zhn">邏輯位址＝<b>&lt;段號, 位移&gt;</b>。</span></li>
 <li><b>Segment table</b>: each entry has a <b>base</b> (starting physical address of the segment) and a <b>limit</b> (length of the segment).<span class="zhn"><b>Segment table</b>：每筆有 <b>base</b>（段在實體記憶體的起點）和 <b>limit</b>（段長）。</span></li>
 <li><b>STBR</b> (segment-table base register) points to the segment table's location in memory; <b>STLR</b> (segment-table length register) is the number of segments; segment number s is legal if <b>s &lt; STLR</b>.<span class="zhn"><b>STBR</b> 指向記憶體中的 segment table；<b>STLR</b> 是段的數量；段號 s 合法的條件是 <b>s &lt; STLR</b>。</span></li>
@@ -342,14 +350,14 @@ context switch 中 swapping 的部分 = 4000 ms = 4 秒</span></div>
 &lt;3, 852&gt;  ：852 &lt; 1100 ✓ → 3200 + 852 = 4052
 &lt;0, 1222&gt; ：1222 ≥ 1000 ✗ → trap（位址錯誤）</span></div>
 
-<h3 data-sec="6.8">6.8 Paging <span class="star">★★★</span><span class="zhn">分頁</span></h3>
-<div class="box zh"><span class="lbl">In plain words</span>Cut physical memory into equal-size <b>frames</b> and the program into pages of the <b>same size</b>. Any page can go into any free frame, so there is <b>no external fragmentation</b>; only the last page may be partly empty (internal fragmentation). A <b>page table</b> records which frame holds each page.<span class="zhn"><b>白話</b> 把實體記憶體切成一樣大的 <b>frame</b>，程式切成<b>一樣大</b>的 page。任何 page 都能放進任何空 frame，所以<b>沒有外部碎片</b>；只有最後一頁可能沒塞滿（內部碎片）。<b>page table</b> 記每一頁放在哪個 frame。</span></div>
-<ul>
+<h3 data-sec="6.8">6.8 Paging <span class="star">★★★</span><span class="zhn">分頁</span></h3><ul class="qk"><li>實體切成 <b>frame</b>、邏輯切成同樣大的 <b>page</b> → 可以不連續，<b>沒有外部碎片</b>，只有最後一頁的<b>內部碎片</b>。</li><li>邏輯 2<sup>m</sup>、page 2<sup>n</sup> → <b>p 佔 m − n bits、d 佔 n bits</b>；p 查 page table 得 f，<b>physical = f × page size + d</b>。<span class="qx">例：page 4 B，page 0 → 5、1 → 6、2 → 1、3 → 2：logical 13 = page 3、offset 1 → 2 × 4 + 1 = 9。</span></li><li>內部碎片 = page size − (process 大小 mod page size)；最壞 1 frame − 1 byte，平均半個 frame。<span class="qx">例：page 2,048 B、process 72,766 B = 35 頁 + 1,086 B → 36 個 frame，內部碎片 2,048 − 1,086 = 962 B。</span></li></ul>
+<div class="fullonly box zh"><span class="lbl">In plain words</span>Cut physical memory into equal-size <b>frames</b> and the program into pages of the <b>same size</b>. Any page can go into any free frame, so there is <b>no external fragmentation</b>; only the last page may be partly empty (internal fragmentation). A <b>page table</b> records which frame holds each page.<span class="zhn"><b>白話</b> 把實體記憶體切成一樣大的 <b>frame</b>，程式切成<b>一樣大</b>的 page。任何 page 都能放進任何空 frame，所以<b>沒有外部碎片</b>；只有最後一頁可能沒塞滿（內部碎片）。<b>page table</b> 記每一頁放在哪個 frame。</span></div>
+<ul class="fullonly">
 <li>The physical address space of a process can be <b>noncontiguous</b>. Avoids external fragmentation and the problem of varying-sized memory chunks.<span class="zhn">process 的實體位址空間可以<b>不連續</b>。避免外部碎片和大小不一的問題。</span></li>
 <li>Physical memory → fixed-size blocks called <b>frames</b> (size a power of 2, between 512 bytes and 16 MB); logical memory → blocks of the same size called <b>pages</b>. Keep track of all free frames.<span class="zhn">實體記憶體切成固定大小的 <b>frame</b>（2 的次方，512 bytes 到 16 MB）；邏輯記憶體切成同樣大小的 <b>page</b>。要記錄所有空 frame。</span></li>
 <li>To run a program of N pages, find N free frames and load it; set up a <b>page table</b> to translate logical to physical addresses. The backing store is split into pages too. Still has <b>internal fragmentation</b>.<span class="zhn">跑 N 頁的程式就找 N 個空 frame 載入；建立 <b>page table</b> 做位址轉換。backing store 也切成 page。仍有<b>內部碎片</b>。</span></li>
 </ul>
-<div class="box en"><span class="lbl">ANSWER: Address translation scheme</span>The address generated by the CPU is divided into a page number (p), used as an index into a page table which contains the base address of each page in physical memory, and a page offset (d), combined with that base address to define the physical memory address sent to the memory unit. For a logical address space of 2<sup>m</sup> and a page size of 2<sup>n</sup>, the page number is the high-order m − n bits and the offset is the low-order n bits.<div class="zhtr"><span>中文</span>CPU 產生的位址分成 page number（p，拿去查 page table，得到該頁在實體記憶體的起點）和 page offset（d，加在起點上得到實體位址）。邏輯位址空間 2<sup>m</sup>、頁大小 2<sup>n</sup>：高 m − n 位是頁號，低 n 位是位移。</div></div>
+<div class="fullonly box en"><span class="lbl">ANSWER: Address translation scheme</span>The address generated by the CPU is divided into a page number (p), used as an index into a page table which contains the base address of each page in physical memory, and a page offset (d), combined with that base address to define the physical memory address sent to the memory unit. For a logical address space of 2<sup>m</sup> and a page size of 2<sup>n</sup>, the page number is the high-order m − n bits and the offset is the low-order n bits.<div class="zhtr"><span>中文</span>CPU 產生的位址分成 page number（p，拿去查 page table，得到該頁在實體記憶體的起點）和 page offset（d，加在起點上得到實體位址）。邏輯位址空間 2<sup>m</sup>、頁大小 2<sup>n</sup>：高 m − n 位是頁號，低 n 位是位移。</div></div>
 <div class="fig" data-sfig="1"><svg aria-hidden="true" viewBox="0 0 680 200" width="640" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC, Liberation Sans, sans-serif" font-size="13"><defs><marker id="f6e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d2433"/></marker></defs>
 <rect data-step="0" x="10" y="22" width="60" height="36" rx="6" fill="#dbe8fb" stroke="#1f5fbf" stroke-width="1.6"/><text data-step="0" x="40" y="45" text-anchor="middle" font-weight="bold">CPU</text>
 <rect data-step="0" x="90" y="22" width="40" height="36" fill="#fff" stroke="#1d2433"/><rect data-step="0" x="130" y="22" width="40" height="36" fill="#fff" stroke="#1d2433"/><text data-step="0" x="110" y="45" text-anchor="middle" font-weight="bold">p</text><text data-step="0" x="150" y="45" text-anchor="middle" font-weight="bold">d</text>
@@ -371,7 +379,7 @@ logical 13 = page 3, offset 1 → 2 × 4 + 1 = 9<span class="zhn">實體位址 =
 邏輯 3  = 第 0 頁、位移 3 → 5 × 4 + 3 = 23
 邏輯 4  = 第 1 頁、位移 0 → 6 × 4 + 0 = 24
 邏輯 13 = 第 3 頁、位移 1 → 2 × 4 + 1 = 9</span></div>
-<div class="widget" data-w="paging"></div>
+<div class="fullonly widget" data-w="paging"></div>
 <h4>Internal Fragmentation in Paging<span class="zhn">分頁的內部碎片</span></h4>
 <div class="calc">page size = 2,048 bytes, process size = 72,766 bytes
 72,766 = 35 × 2,048 + 1,086   → 35 pages + 1,086 bytes → 36 frames
@@ -380,20 +388,20 @@ worst case = 1 frame − 1 byte;  on average = 1/2 frame<span class="zhn">頁大
 72,766 = 35 × 2,048 + 1,086 → 35 頁又 1,086 bytes → 要 36 個 frame
 內部碎片 = 2,048 − 1,086 = 962 bytes
 最差 = 1 個 frame − 1 byte；平均 = 半個 frame</span></div>
-<ul>
+<ul class="fullonly">
 <li>So are small frames better? Each page-table entry takes memory too, so page sizes have been <b>growing</b> over time (Solaris supports 8 KB and 4 MB).<span class="zhn">那 frame 愈小愈好嗎？page table 每一筆也要記憶體，所以頁大小其實<b>愈來愈大</b>（Solaris 支援 8 KB 和 4 MB）。</span></li>
 <li>The process's view and physical memory are now very different; by implementation a process can only access its own memory. The OS keeps a <b>free-frame list</b>.<span class="zhn">process 看到的和實體記憶體已經很不一樣；實作上 process 只能存取自己的記憶體。OS 維護一份 <b>free-frame list</b>。</span></li>
 </ul>
 
-<h3 data-sec="6.9">6.9 Page-Table Implementation: TLB and EAT <span class="star">★★★</span><span class="zhn">page table 實作：TLB 與有效存取時間</span></h3>
-<ul>
+<h3 data-sec="6.9">6.9 Page-Table Implementation: TLB and EAT <span class="star">★★★</span><span class="zhn">page table 實作：TLB 與有效存取時間</span></h3><ul class="qk"><li>page table 在記憶體（<b>PTBR</b>、<b>PTLR</b>）→ 每次存取要<b>兩次</b>記憶體 → 用 <b>TLB</b>（平行搜尋的快取）。</li><li><b>EAT = α(m + ε) + (1 − α)(2m + ε)</b>；miss 是 2m + ε，不是 m + ε。<span class="qx">例：α = 80%、ε = 20 ns、m = 100 ns → 0.8 × 120 + 0.2 × 220 = 140 ns；α = 99% → 121 ns。</span></li><li><b>ASID</b> 讓 TLB 不必每次 context switch 都 flush；page table 每列 <b>valid–invalid bit</b> 做保護；唯讀（reentrant）程式碼可以<b>共享</b>。</li></ul>
+<ul class="fullonly">
 <li>The page table is kept in main memory. <b>PTBR</b> (page-table base register) points to it; <b>PTLR</b> (page-table length register) gives its size.<span class="zhn">page table 放在主記憶體。<b>PTBR</b> 指向它；<b>PTLR</b> 是它的大小。</span></li>
 <li>Then every data / instruction access needs <b>two memory accesses</b> (one for the page table, one for the data), i.e. 2 × memory access time.<span class="zhn">這樣每次存取資料／指令都要<b>兩次記憶體存取</b>（一次查 page table、一次拿資料），時間變兩倍。</span></li>
 <li>Fix: a special fast-lookup hardware cache called <b>associative memory</b> or <b>translation look-aside buffer (TLB)</b>, searched in parallel. If p is in the TLB (hit), take the frame number from it; otherwise (miss) get it from the page table in memory and load it into the TLB for next time.<span class="zhn">解法：用一種快速查表硬體快取，叫<b>關聯式記憶體</b>或 <b>TLB</b>，可平行搜尋。p 在 TLB 裡（hit）就直接拿 frame 號；不在（miss）就去記憶體查 page table，並放進 TLB 下次用。</span></li>
 <li>TLBs are small (64 to 1,024 entries); replacement policies must be considered; some entries can be <b>wired down</b> for permanent fast access.<span class="zhn">TLB 很小（64 到 1,024 筆），要考慮替換策略；有些項目可以<b>固定（wired down）</b>常駐。</span></li>
 <li><b>ASIDs</b> (address-space identifiers) in each TLB entry identify the process, giving address-space protection; without them the TLB must be <b>flushed at every context switch</b>.<span class="zhn">TLB 每筆加 <b>ASID</b> 標出是哪個 process，提供保護；沒有 ASID 的話，每次 context switch 都要<b>清空 TLB</b>。</span></li>
 </ul>
-<div class="box en"><span class="lbl">FORMULA: Effective Access Time</span>Associative lookup = ε time units, memory access = m, hit ratio = α.<br><b>EAT = α(m + ε) + (1 − α)(2m + ε)</b><div class="zhtr"><span>中文</span>查 TLB 花 ε，存取一次記憶體 m，命中率 α。命中：查 TLB＋一次記憶體；沒中：查 TLB＋兩次記憶體（page table＋資料）。</div></div>
+<div class="fullonly box en"><span class="lbl">FORMULA: Effective Access Time</span>Associative lookup = ε time units, memory access = m, hit ratio = α.<br><b>EAT = α(m + ε) + (1 − α)(2m + ε)</b><div class="zhtr"><span>中文</span>查 TLB 花 ε，存取一次記憶體 m，命中率 α。命中：查 TLB＋一次記憶體；沒中：查 TLB＋兩次記憶體（page table＋資料）。</div></div>
 <div class="calc">α = 80%, ε = 20 ns, m = 100 ns
 EAT = 0.80 × (100 + 20) + 0.20 × (200 + 20) = 96 + 44 = 140 ns
 α = 99%:
@@ -402,19 +410,19 @@ EAT = 0.80 × (100 + 20) + 0.20 × (200 + 20) = 96 + 44 = 140 ns
 α = 99%：
 EAT = 0.99 × 120 + 0.01 × 220 = 118.8 + 2.2 = 121 ns</span></div>
 <div class="box warn"><span class="lbl">Common deduction</span>On a TLB miss the cost is <b>2m + ε</b>, not m + ε: you still search the TLB, then read the page table, then read the data.<span class="zhn"><b>常見扣分</b> TLB miss 的時間是 <b>2m + ε</b>，不是 m + ε：還是先查了 TLB，再讀 page table，再讀資料。</span></div>
-<div class="widget" data-w="eat"></div>
-<h4>Memory Protection and Shared Pages<span class="zhn">記憶體保護與共享頁</span></h4>
-<ul>
+<div class="fullonly widget" data-w="eat"></div>
+<h4 class="fullonly">Memory Protection and Shared Pages<span class="zhn">記憶體保護與共享頁</span></h4>
+<ul class="fullonly">
 <li>A <b>protection bit</b> per frame marks read-only or read-write (more bits for execute-only, …).<span class="zhn">每個 frame 一個<b>保護位元</b>標示唯讀或可讀寫（可再加位元表示只能執行等）。</span></li>
 <li><b>Valid–invalid bit</b> in each page-table entry: <b>valid</b> = the page is in the process's logical address space (legal); <b>invalid</b> = it is not. Or use the PTLR. Any violation traps to the kernel.<span class="zhn">page table 每筆有 <b>valid–invalid bit</b>：<b>valid</b>＝這頁在 process 的邏輯位址空間內（合法）；<b>invalid</b>＝不在。也可用 PTLR。違規就 trap 給 kernel。</span></li>
 <li><b>Shared code</b>: one copy of read-only (<b>reentrant</b>) code, e.g. text editors, compilers, window systems, is shared among processes, like threads sharing a process space. Sharing read-write pages is also useful for IPC.<span class="zhn"><b>共享程式碼</b>：唯讀（<b>reentrant，可重入</b>）程式碼只放一份給多個 process 共用，例如文字編輯器、compiler、視窗系統，就像 thread 共用同一個 process 空間。共享可讀寫頁也可以用來做 IPC。</span></li>
 <li><b>Private code and data</b>: each process keeps a separate copy; these pages can appear anywhere in the logical address space.<span class="zhn"><b>私有程式碼與資料</b>：每個 process 各有一份，可以放在邏輯位址空間任何地方。</span></li>
 </ul>
 
-<h3 data-sec="6.10">6.10 Structure of the Page Table <span class="star">★★★</span><span class="zhn">page table 的結構</span></h3>
-<p>With a 32-bit logical address space and 4 KB (2<sup>12</sup>) pages, the page table has 2<sup>32</sup> ÷ 2<sup>12</sup> = 2<sup>20</sup> ≈ 1 million entries; at 4 bytes each that is <b>4 MB per process</b>, and we do not want to allocate that contiguously. Three structures fix this.<span class="zhn">32 位元邏輯位址、頁大小 4 KB（2<sup>12</sup>）時，page table 有 2<sup>32</sup> ÷ 2<sup>12</sup> = 2<sup>20</sup> ≈ 一百萬筆；每筆 4 bytes 就是<b>每個 process 4 MB</b>，還不想連續配置。下面三種結構解決這個問題。</span></p>
-<div class="algmenu" role="list" data-menu="pt6"><button type="button" class="algcard" role="listitem" data-alg-open="pt6-1"><span class="an">Structure</span><b>Hierarchical paging <span class="star">★★★</span></b><span class="zhn2">階層式分頁</span><span class="sl">Slide 49 to 54</span></button><button type="button" class="algcard" role="listitem" data-alg-open="pt6-2"><span class="an">Structure</span><b>Hashed page tables</b><span class="zhn2">雜湊分頁表</span><span class="sl">Slide 55 to 56</span></button><button type="button" class="algcard" role="listitem" data-alg-open="pt6-3"><span class="an">Structure</span><b>Inverted page table</b><span class="zhn2">反轉分頁表</span><span class="sl">Slide 57 to 58</span></button></div>
-<div class="algp" data-alg="pt6-1" data-menu="pt6" hidden>
+<h3 data-sec="6.10">6.10 Structure of the Page Table <span class="star">★★★</span><span class="zhn">page table 的結構</span></h3><ul class="qk"><li>page table 太大：32-bit、4 KB page、每列 4 B → 2<sup>20</sup> 列、4 MB → 三種結構。</li><li><b>hierarchical</b>：把 page table 再分頁（p1 | p2 | d）；64-bit 要太多層，不適合。<span class="qx">例：32-bit、page 1 KB → | p1 12 | p2 10 | d 10 |。</span></li><li><b>hashed</b>：VPN 做 hash、沿鏈比對（&gt; 32-bit 常用）；<b>inverted</b>：整個系統每個 frame 一列（pid, page），省記憶體但要搜尋、難共享。</li></ul>
+<p class="fullonly">With a 32-bit logical address space and 4 KB (2<sup>12</sup>) pages, the page table has 2<sup>32</sup> ÷ 2<sup>12</sup> = 2<sup>20</sup> ≈ 1 million entries; at 4 bytes each that is <b>4 MB per process</b>, and we do not want to allocate that contiguously. Three structures fix this.<span class="zhn">32 位元邏輯位址、頁大小 4 KB（2<sup>12</sup>）時，page table 有 2<sup>32</sup> ÷ 2<sup>12</sup> = 2<sup>20</sup> ≈ 一百萬筆；每筆 4 bytes 就是<b>每個 process 4 MB</b>，還不想連續配置。下面三種結構解決這個問題。</span></p>
+<div class="fullonly algmenu" role="list" data-menu="pt6"><button type="button" class="algcard" role="listitem" data-alg-open="pt6-1"><span class="an">Structure</span><b>Hierarchical paging <span class="star">★★★</span></b><span class="zhn2">階層式分頁</span><span class="sl">Slide 49 to 54</span></button><button type="button" class="algcard" role="listitem" data-alg-open="pt6-2"><span class="an">Structure</span><b>Hashed page tables</b><span class="zhn2">雜湊分頁表</span><span class="sl">Slide 55 to 56</span></button><button type="button" class="algcard" role="listitem" data-alg-open="pt6-3"><span class="an">Structure</span><b>Inverted page table</b><span class="zhn2">反轉分頁表</span><span class="sl">Slide 57 to 58</span></button></div>
+<div class="fullonly algp" data-alg="pt6-1" data-menu="pt6" hidden>
 <h4 class="alg"><span class="an">Structure</span>Hierarchical paging<span class="sl">Slide 49 to 54</span><span class="zhn">階層式分頁</span></h4>
 <ul>
 <li>Break up the logical address space into multiple page tables; the simplest is a <b>two-level page table</b>: we "page the page table". Also called a <b>forward-mapped page table</b>.<span class="zhn">把邏輯位址空間拆成多張 page table；最簡單的是<b>兩層 page table</b>：「把 page table 再分頁」。也叫 <b>forward-mapped page table</b>。</span></li>
@@ -450,7 +458,7 @@ and one physical access may need 4 memory accesses<span class="zhn">32 位元位
 </svg><div class="cap">Two-level address translation: p1 → outer table, p2 → inner table, d → inside the frame.<span class="zhn">兩層位址轉換：p1 → 外層表、p2 → 內層表、d → frame 內的位置。</span></div></div>
 <div class="algback"><button class="btn" type="button" data-alg-back>↑ Back to menu</button></div>
 </div>
-<div class="algp" data-alg="pt6-2" data-menu="pt6" hidden>
+<div class="fullonly algp" data-alg="pt6-2" data-menu="pt6" hidden>
 <h4 class="alg"><span class="an">Structure</span>Hashed page tables<span class="sl">Slide 55 to 56</span><span class="zhn">雜湊分頁表</span></h4>
 <ul>
 <li>Common in address spaces <b>&gt; 32 bits</b>. The virtual page number is <b>hashed</b> into a page table; each slot holds a chain of elements hashing to the same location.<span class="zhn">常用在<b>超過 32 位元</b>的位址空間。把虛擬頁號<b>雜湊</b>到表裡；每格是一串雜湊到同一位置的元素。</span></li>
@@ -472,7 +480,7 @@ and one physical access may need 4 memory accesses<span class="zhn">32 位元位
 </svg><div class="cap">Hashed page table: hash p, walk the chain until the virtual page number matches, then use its frame r.<span class="zhn">雜湊分頁表：把 p 雜湊後沿串找，頁號對上了就用它的 frame r。</span></div></div>
 <div class="algback"><button class="btn" type="button" data-alg-back>↑ Back to menu</button></div>
 </div>
-<div class="algp" data-alg="pt6-3" data-menu="pt6" hidden>
+<div class="fullonly algp" data-alg="pt6-3" data-menu="pt6" hidden>
 <h4 class="alg"><span class="an">Structure</span>Inverted page table<span class="sl">Slide 57 to 58</span><span class="zhn">反轉分頁表</span></h4>
 <ul>
 <li>Rather than each process having a page table tracking all possible logical pages, <b>track all physical pages</b>: one entry for each real page (frame) of memory, for the whole system.<span class="zhn">不是每個 process 一張表記所有邏輯頁，而是<b>記所有實體頁</b>：整個系統只有一張，每個 frame 一筆。</span></li>
@@ -539,16 +547,16 @@ and one physical access may need 4 memory accesses<span class="zhn">32 位元位
 
 <section role="tabpanel" class="view" id="ch7" hidden><div class="vhead"><div class="pcb" data-pcb="ch7" role="img"></div><h1>Ch7 Virtual-Memory Management<span class="zhn">虛擬記憶體管理</span></h1><p>Demand paging, page faults and their EAT, copy-on-write, page replacement (FIFO, OPT, LRU and the approximations), frame allocation, thrashing and the working-set model, kernel memory (buddy, slab), and other considerations. After reading, do the Multiple-choice question, Short Answer and Essay at the bottom.<span class="zhn">demand paging（需求分頁）、page fault 與 EAT、copy-on-write、分頁替換（FIFO、OPT、LRU 與近似法）、frame 分配、thrashing（輾轉）與 working-set model、核心記憶體（buddy、slab）、其他考量。</span></p></div>
 
-<h3 data-sec="7.1">7.1 Background: Virtual Memory <span class="star">★★</span><span class="zhn">背景：虛擬記憶體</span></h3>
-<div class="box zh"><span class="lbl">In plain words</span>A program rarely needs all of its code at once (error handling, rare routines, oversized arrays). Virtual memory keeps only the needed part in memory, so a program can be <b>larger than physical memory</b> and more programs fit at the same time.<span class="zhn"><b>白話</b> 程式很少同時用到全部程式碼（錯誤處理、罕用的 routine、開太大的陣列）。虛擬記憶體只把需要的部分放進記憶體，所以程式可以<b>比實體記憶體還大</b>，同時也能放更多程式。</span></div>
-<div class="box en"><span class="lbl">ANSWER: Virtual memory</span>Virtual memory is the separation of user logical memory from physical memory. Only part of the program needs to be in memory for execution, so the logical address space can be much larger than the physical address space. It allows address spaces to be shared by several processes and allows more efficient process creation. It can be implemented via demand paging or demand segmentation.<div class="zhtr"><span>中文</span>虛擬記憶體把使用者的邏輯記憶體和實體記憶體分開。只要部分程式在記憶體就能執行，所以邏輯位址空間可以遠大於實體位址空間。可讓多個 process 共用位址空間、讓 process 建立更有效率。實作方式：demand paging 或 demand segmentation。</div></div>
-<ul>
+<h3 data-sec="7.1">7.1 Background: Virtual Memory <span class="star">★★</span><span class="zhn">背景：虛擬記憶體</span></h3><ul class="qk"><li><b>virtual memory</b>：把邏輯記憶體和實體記憶體分開，只要一部分在記憶體就能跑 → 程式可以比實體記憶體大。</li><li>好處：同時跑更多程式、I/O 少、process 建立快、可共享（shared library、fork）。實作方式：<b>demand paging</b>。</li></ul>
+<div class="fullonly box zh"><span class="lbl">In plain words</span>A program rarely needs all of its code at once (error handling, rare routines, oversized arrays). Virtual memory keeps only the needed part in memory, so a program can be <b>larger than physical memory</b> and more programs fit at the same time.<span class="zhn"><b>白話</b> 程式很少同時用到全部程式碼（錯誤處理、罕用的 routine、開太大的陣列）。虛擬記憶體只把需要的部分放進記憶體，所以程式可以<b>比實體記憶體還大</b>，同時也能放更多程式。</span></div>
+<div class="fullonly box en"><span class="lbl">ANSWER: Virtual memory</span>Virtual memory is the separation of user logical memory from physical memory. Only part of the program needs to be in memory for execution, so the logical address space can be much larger than the physical address space. It allows address spaces to be shared by several processes and allows more efficient process creation. It can be implemented via demand paging or demand segmentation.<div class="zhtr"><span>中文</span>虛擬記憶體把使用者的邏輯記憶體和實體記憶體分開。只要部分程式在記憶體就能執行，所以邏輯位址空間可以遠大於實體位址空間。可讓多個 process 共用位址空間、讓 process 建立更有效率。實作方式：demand paging 或 demand segmentation。</div></div>
+<ul class="fullonly">
 <li>Benefits of running a partially loaded program: not constrained by physical memory; more programs run concurrently (higher CPU utilization and throughput); less I/O needed to load or swap processes.<span class="zhn">只載入部分就能跑的好處：不受實體記憶體大小限制；能同時跑更多程式（CPU 使用率與 throughput 提高）；載入或換出 process 需要的 I/O 較少。</span></li>
 <li><b>Virtual address space</b>: stack grows down from the top, heap grows up; the hole between them is unused until needed (a <b>sparse</b> address space). System libraries are shared by mapping them into the virtual address space; shared memory maps pages read-write; pages can be shared during <code>fork()</code>, speeding process creation.<span class="zhn"><b>虛擬位址空間</b>：stack 從上往下長、heap 從下往上長，中間的洞要用時才配（<b>稀疏</b>位址空間）。系統函式庫靠映射到虛擬位址空間共用；共享記憶體把頁以可讀寫映射；<code>fork()</code> 時可共用頁，加快建立 process。</span></li>
 </ul>
 
-<h3 data-sec="7.2">7.2 Demand Paging <span class="star">★★★</span><span class="zhn">需求分頁</span></h3>
-<ul>
+<h3 data-sec="7.2">7.2 Demand Paging <span class="star">★★★</span><span class="zhn">需求分頁</span></h3><ul class="qk"><li><b>demand paging</b>：頁用到才載入（<b>lazy swapper / pager</b>）。</li><li><b>valid–invalid bit</b> = i 的頁被參考 → <b>page fault</b> → trap 給 OS。</li><li>處理：不合法就 abort；合法就找 free frame → 排程讀磁碟 → 表設成 v → <b>重新執行</b>那條指令。</li></ul>
+<ul class="fullonly">
 <li>Bring a page into memory <b>only when it is needed</b>: less I/O, less memory, faster response, more users.<span class="zhn"><b>需要時才</b>把頁載入：I/O 少、記憶體少、反應快、可服務更多使用者。</span></li>
 <li>Page is needed → reference it: <b>invalid reference → abort</b>; <b>not in memory → bring it into memory</b>.<span class="zhn">需要某頁 → 參考它：<b>非法參考 → 終止</b>；<b>不在記憶體 → 載入</b>。</span></li>
 <li><b>Lazy swapper</b>: never swaps a page into memory unless it will be needed. A swapper that deals with pages is a <b>pager</b>.<span class="zhn"><b>Lazy swapper</b>：不需要就絕不換入。以「頁」為單位的 swapper 叫 <b>pager</b>。</span></li>
@@ -557,7 +565,7 @@ and one physical access may need 4 memory accesses<span class="zhn">32 位元位
 <li>Hardware support needed: page table with valid–invalid bit; secondary memory (swap device with <b>swap space</b>); <b>instruction restart</b>.<span class="zhn">需要的硬體支援：有 valid–invalid bit 的 page table；次級儲存（有 <b>swap space</b> 的 swap device）；<b>指令重新執行</b>。</span></li>
 </ul>
 <h4>Steps in Handling a Page Fault <span class="star">★★★</span><span class="zhn">處理 page fault 的步驟</span></h4>
-<div class="box en"><span class="lbl">ANSWER TEMPLATE</span>(1) The first reference to a page not in memory traps to the operating system (page fault). (2) The OS looks at another table to decide: invalid reference → abort; just not in memory → continue. (3) Get an empty frame. (4) Swap the page into the frame via a scheduled disk operation. (5) Reset the tables to indicate the page is now in memory; set the validation bit = v. (6) Restart the instruction that caused the page fault.<div class="zhtr"><span>中文</span>(1) 第一次參考不在記憶體的頁 → trap 給 OS（page fault）。(2) OS 查另一張表：非法參考就終止；只是不在記憶體就繼續。(3) 找一個空 frame。(4) 排一次磁碟操作把頁讀進 frame。(5) 更新表格，標示這頁已在記憶體，valid bit 設成 v。(6) 重新執行造成 page fault 的那個指令。</div></div>
+<div class="fullonly box en"><span class="lbl">ANSWER TEMPLATE</span>(1) The first reference to a page not in memory traps to the operating system (page fault). (2) The OS looks at another table to decide: invalid reference → abort; just not in memory → continue. (3) Get an empty frame. (4) Swap the page into the frame via a scheduled disk operation. (5) Reset the tables to indicate the page is now in memory; set the validation bit = v. (6) Restart the instruction that caused the page fault.<div class="zhtr"><span>中文</span>(1) 第一次參考不在記憶體的頁 → trap 給 OS（page fault）。(2) OS 查另一張表：非法參考就終止；只是不在記憶體就繼續。(3) 找一個空 frame。(4) 排一次磁碟操作把頁讀進 frame。(5) 更新表格，標示這頁已在記憶體，valid bit 設成 v。(6) 重新執行造成 page fault 的那個指令。</div></div>
 <div class="fig" data-sfig="1"><svg aria-hidden="true" viewBox="0 0 680 220" width="640" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC, Liberation Sans, sans-serif" font-size="13"><defs><marker id="f7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d2433"/></marker><marker id="f7ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b3261e"/></marker></defs>
 <rect data-step="0" x="10" y="80" width="110" height="40" rx="6" fill="#dbe8fb" stroke="#1f5fbf" stroke-width="1.5"/><text data-step="0" x="65" y="105" text-anchor="middle" font-size="12">load M</text>
 <line data-step="1" x1="120" y1="100" x2="198" y2="100" stroke="#1d2433" stroke-width="1.5" marker-end="url(#f7a)"/><text data-step="1" x="160" y="92" text-anchor="middle" font-size="11">① reference</text>
@@ -571,11 +579,11 @@ and one physical access may need 4 memory accesses<span class="zhn">32 位元位
 <line data-step="9" x1="500" y1="171" x2="292" y2="118" stroke="#1d2433" stroke-width="1.5" marker-end="url(#f7a)"/><text data-step="9" x="380" y="166" font-size="11">⑤ reset page table (v)</text>
 <line data-step="10" x1="200" y1="112" x2="122" y2="112" stroke="#1d7a4f" stroke-width="1.5" marker-end="url(#f7a)"/><text data-step="10" x="120" y="140" font-size="11" fill="#1d7a4f">⑥ restart instruction</text>
 </svg><div class="cap">Steps in handling a page fault, in order ① to ⑥.<span class="zhn">處理 page fault 的步驟，依 ① 到 ⑥ 的順序。</span></div></div>
-<details class="box tip"><summary>The full 12 stages from the slides (for "performance" questions)<span class="zhn">投影片完整 12 個階段（考效能時用）</span></summary><ol>
+<details class="fullonly box tip"><summary>The full 12 stages from the slides (for "performance" questions)<span class="zhn">投影片完整 12 個階段（考效能時用）</span></summary><ol>
 <li>Trap to the operating system.</li><li>Save the user registers and process state.</li><li>Determine that the interrupt was a page fault.</li><li>Check that the page reference was legal and determine the location of the page on the disk.</li><li>Issue a read from the disk to a free frame: wait in the device queue, wait for seek and/or latency, begin the transfer.</li><li>While waiting, allocate the CPU to some other user.</li><li>Receive an interrupt from the disk I/O subsystem (I/O completed).</li><li>Save the registers and process state for the other user.</li><li>Determine that the interrupt was from the disk.</li><li>Correct the page table and other tables to show the page is now in memory.</li><li>Wait for the CPU to be allocated to this process again.</li><li>Restore the user registers, process state and new page table, then resume the interrupted instruction.</li></ol><span class="zhn">1 trap 給 OS；2 存使用者暫存器與狀態；3 判斷是 page fault；4 檢查參考合法並找出頁在磁碟的位置；5 發磁碟讀取到空 frame（排隊、seek／latency、開始傳）；6 等待時 CPU 給別人；7 收到磁碟 I/O 完成中斷；8 存另一個使用者的暫存器與狀態；9 判斷中斷來自磁碟；10 更新 page table 等表格；11 等 CPU 再分給這個 process；12 還原暫存器、狀態與新 page table，繼續被中斷的指令。</span></details>
 
-<h3 data-sec="7.3">7.3 Performance of Demand Paging <span class="star">★★★</span><span class="zhn">需求分頁的效能</span></h3>
-<div class="box en"><span class="lbl">FORMULA</span>Page-fault rate 0 ≤ p ≤ 1 (p = 0: no faults; p = 1: every reference faults).<br><b>EAT = (1 − p) × memory access + p × (page-fault overhead + swap page out + swap page in + restart overhead)</b><div class="zhtr"><span>中文</span>page fault 機率 p。沒 fault 就只花一次記憶體存取；fault 就要加上處理 fault、換出、換入、重新執行的時間。</div></div>
+<h3 data-sec="7.3">7.3 Performance of Demand Paging <span class="star">★★★</span><span class="zhn">需求分頁的效能</span></h3><ul class="qk"><li><b>EAT = (1 − p) × ma + p × page fault time</b>；先把 ms 換成 ns。<span class="qx">例：ma 200 ns、fault 8 ms = 8,000,000 ns、p = 1/1000 → EAT = 200 + 7,999.8 = 8,199.8 ns，慢約 40 倍。</span></li><li>fault 是 ms 級、記憶體是 ns 級 → p 一定要非常小。<span class="qx">例：要變慢 &lt; 10%：220 &gt; 200 + 7,999,800 p → p &lt; 0.0000025（每 400,000 次存取不到一次 fault）。</span></li></ul>
+<div class="fullonly box en"><span class="lbl">FORMULA</span>Page-fault rate 0 ≤ p ≤ 1 (p = 0: no faults; p = 1: every reference faults).<br><b>EAT = (1 − p) × memory access + p × (page-fault overhead + swap page out + swap page in + restart overhead)</b><div class="zhtr"><span>中文</span>page fault 機率 p。沒 fault 就只花一次記憶體存取；fault 就要加上處理 fault、換出、換入、重新執行的時間。</div></div>
 <div class="calc">memory access = 200 ns, page-fault service time = 8 ms = 8,000,000 ns
 EAT = (1 − p) × 200 + p × 8,000,000 = 200 + p × 7,999,800   (ns)
 
@@ -594,13 +602,13 @@ p = 1/1,000：EAT = 200 + 7,999.8 = 8,199.8 ns ≈ 8.2 µs
                20 &gt; 7,999,800 × p
                p &lt; 0.0000025 → 每 400,000 次存取不到 1 次 fault</span></div>
 <div class="box warn"><span class="lbl">Common deduction</span>Convert units first: 8 ms = 8,000,000 ns. Mixing ms and ns is the most common mistake.<span class="zhn"><b>常見扣分</b> 先統一單位：8 ms = 8,000,000 ns。ms 和 ns 混用是最常見的錯。</span></div>
-<ul>
+<ul class="fullonly">
 <li>Optimizations: copy the whole process image to swap space at load time, then page in and out of swap space (older BSD UNIX); or demand-page from the program binary on disk and <b>discard</b> rather than page out when freeing a frame, checking whether it is dirty (Solaris, current BSD).<span class="zhn">最佳化：載入時把整個 process 映像先複製到 swap space，之後都在 swap space 換進換出（舊 BSD UNIX）；或直接從磁碟上的執行檔需求分頁，釋放 frame 時沒改過就<b>丟掉</b>不寫回（先看 dirty）（Solaris、現在的 BSD）。</span></li>
 </ul>
 
-<h3 data-sec="7.4">7.4 Copy-on-Write <span class="star">★★</span><span class="zhn">寫入時複製</span></h3>
-<div class="box en"><span class="lbl">ANSWER</span>Copy-on-Write (COW) allows both parent and child processes to initially share the same pages in memory. If either process modifies a shared page, only then is the page copied. COW allows more efficient process creation as only modified pages are copied.<div class="zhtr"><span>中文</span>COW 讓父子 process 一開始共用相同的頁；任一方要修改某個共用頁時，才把那頁複製一份。只複製被改的頁，所以建立 process 更有效率。</div></div>
-<ul>
+<h3 data-sec="7.4">7.4 Copy-on-Write <span class="star">★★</span><span class="zhn">寫入時複製</span></h3><ul class="qk"><li><b>copy-on-write</b>：fork 後 parent、child 先共享頁，有人<b>寫</b>才複製那一頁 → 建立 process 更快。</li><li>新頁來自 <b>zero-fill-on-demand</b> pool；<b>vfork()</b>：child 直接用 parent 的空間，給馬上 exec() 的程式用。</li></ul>
+<div class="fullonly box en"><span class="lbl">ANSWER</span>Copy-on-Write (COW) allows both parent and child processes to initially share the same pages in memory. If either process modifies a shared page, only then is the page copied. COW allows more efficient process creation as only modified pages are copied.<div class="zhtr"><span>中文</span>COW 讓父子 process 一開始共用相同的頁；任一方要修改某個共用頁時，才把那頁複製一份。只複製被改的頁，所以建立 process 更有效率。</div></div>
+<ul class="fullonly">
 <li>Free pages are allocated from a pool of <b>zero-fill-on-demand</b> pages (zeroed first so the new owner cannot read old data).<span class="zhn">空頁從 <b>zero-fill-on-demand</b> 頁池配出（先清成 0，新主人才看不到舊資料）。</span></li>
 <li><code>vfork()</code>: the parent is suspended and the child uses the parent's address space (not copy-on-write); designed for a child that calls <code>exec()</code> right away. Very efficient.<span class="zhn"><code>vfork()</code>：父 process 暫停，子 process 直接用父的位址空間；設計給馬上呼叫 <code>exec()</code> 的子 process。非常有效率。</span></li>
 </ul>
@@ -619,23 +627,23 @@ p = 1/1,000：EAT = 200 + 7,999.8 = 8,199.8 ns ≈ 8.2 µs
 <text data-step="4" x="190" y="140" text-anchor="middle" font-size="11" fill="#b3261e">P1 writes C</text>
 </svg><div class="cap">Copy-on-write: A and B stay shared; only when process 1 modifies C does it get its own copy.<span class="zhn">寫入時複製：A、B 仍共用；process 1 改 C 時才複製一份給它。</span></div></div>
 
-<h3 data-sec="7.5">7.5 Page Replacement Basics <span class="star">★★★</span><span class="zhn">分頁替換的基本流程</span></h3>
-<ul>
+<h3 data-sec="7.5">7.5 Page Replacement Basics <span class="star">★★★</span><span class="zhn">分頁替換的基本流程</span></h3><ul class="qk"><li>沒有 free frame → 選一個 <b>victim</b> 換出；只有被改過（<b>dirty bit</b> = 1）才要寫回磁碟。</li><li>所以一次 fault 最多 2 次頁傳輸（寫出 + 讀入）。</li><li>評估演算法：用 <b>reference string</b> 跑，算 page fault 次數。</li></ul>
+<ul class="fullonly">
 <li>When there is <b>no free frame</b> (all used by process pages, kernel, I/O buffers), <b>page replacement</b> finds some page in memory that is not really in use and pages it out. Goal: an algorithm that gives the <b>minimum number of page faults</b>. The same page may be brought in several times.<span class="zhn">沒有<b>空 frame</b> 時（都被 process、kernel、I/O 緩衝區用掉），<b>分頁替換</b>找一個沒在用的頁換出去。目標：<b>page fault 次數最少</b>。同一頁可能被載入好幾次。</span></li>
 <li>Use the <b>modify (dirty) bit</b> to reduce overhead: only modified pages are written back to disk.<span class="zhn">用 <b>modify（dirty）bit</b> 減少負擔：只有改過的頁才要寫回磁碟。</span></li>
 <li>Page replacement completes the separation between logical and physical memory: a large virtual memory on a smaller physical memory.<span class="zhn">分頁替換讓邏輯與實體記憶體完全分開：小的實體記憶體上可以提供很大的虛擬記憶體。</span></li>
 </ul>
-<div class="box en"><span class="lbl">ANSWER: Basic page replacement</span>(1) Find the location of the desired page on disk. (2) Find a free frame: if there is one, use it; if not, use a page-replacement algorithm to select a victim frame, and write the victim to disk if it is dirty. (3) Bring the desired page into the (newly) free frame; update the page and frame tables. (4) Continue the process by restarting the instruction that caused the trap. Note: there are now potentially 2 page transfers per page fault, increasing EAT.<div class="zhtr"><span>中文</span>(1) 找到所需頁在磁碟的位置。(2) 找空 frame：有就用；沒有就用替換演算法選 victim，dirty 的話寫回磁碟。(3) 把頁讀進空出來的 frame，更新 page table 和 frame table。(4) 重新執行造成 trap 的指令。注意：一次 page fault 可能要傳兩頁，EAT 變大。</div></div>
-<ul>
+<div class="fullonly box en"><span class="lbl">ANSWER: Basic page replacement</span>(1) Find the location of the desired page on disk. (2) Find a free frame: if there is one, use it; if not, use a page-replacement algorithm to select a victim frame, and write the victim to disk if it is dirty. (3) Bring the desired page into the (newly) free frame; update the page and frame tables. (4) Continue the process by restarting the instruction that caused the trap. Note: there are now potentially 2 page transfers per page fault, increasing EAT.<div class="zhtr"><span>中文</span>(1) 找到所需頁在磁碟的位置。(2) 找空 frame：有就用；沒有就用替換演算法選 victim，dirty 的話寫回磁碟。(3) 把頁讀進空出來的 frame，更新 page table 和 frame table。(4) 重新執行造成 trap 的指令。注意：一次 page fault 可能要傳兩頁，EAT 變大。</div></div>
+<ul class="fullonly">
 <li><b>Frame-allocation algorithm</b> decides how many frames each process gets; <b>page-replacement algorithm</b> decides which frame to replace.<span class="zhn"><b>frame 分配演算法</b>決定每個 process 拿幾個 frame；<b>分頁替換演算法</b>決定換掉哪個 frame。</span></li>
 <li>Evaluate an algorithm by running it on a <b>reference string</b> (page numbers only, not full addresses) and counting page faults. A repeated access to the same page does not fault. More frames normally means fewer faults.<span class="zhn">評估方法：拿一串 <b>reference string</b>（只有頁號）跑，數 page fault。連續參考同一頁不會 fault。frame 越多通常 fault 越少。</span></li>
 </ul>
 
-<h3 data-sec="7.6">7.6 Page-Replacement Algorithms <span class="star">★★★</span><span class="zhn">分頁替換演算法</span></h3>
-<p>All examples use the reference string <b>7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1</b> with <b>3 frames</b>. Open one card at a time; the simulator below lets you check any string.<span class="zhn">範例都用 reference string <b>7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1</b>、<b>3 個 frame</b>。一次開一張卡；下面的模擬器可以檢查任何字串。</span></p>
-<div class="algmenu" role="list" data-menu="pr7"><button type="button" class="algcard" role="listitem" data-alg-open="pr7-1"><span class="an">Basic</span><b>FIFO <span class="star">★★★</span></b><span class="zhn2">先進先出，15 次 fault</span><span class="sl">Slide 33 to 35</span></button><button type="button" class="algcard" role="listitem" data-alg-open="pr7-2"><span class="an">Basic</span><b>Belady's anomaly <span class="star">★★</span></b><span class="zhn2">frame 變多反而 fault 變多</span><span class="sl">Slide 34 to 35</span></button><button type="button" class="algcard" role="listitem" data-alg-open="pr7-3"><span class="an">Basic</span><b>Optimal (OPT) <span class="star">★★★</span></b><span class="zhn2">最佳演算法，9 次 fault</span><span class="sl">Slide 36 to 37</span></button><button type="button" class="algcard" role="listitem" data-alg-open="pr7-4"><span class="an">Basic</span><b>LRU <span class="star">★★★</span></b><span class="zhn2">最近最少使用，12 次 fault</span><span class="sl">Slide 38 to 40</span></button><button type="button" class="algcard" role="listitem" data-alg-open="pr7-5"><span class="an">Approx.</span><b>Reference bit and second chance (clock)</b><span class="zhn2">參考位元與第二次機會</span><span class="sl">Slide 41 to 42</span></button><button type="button" class="algcard" role="listitem" data-alg-open="pr7-6"><span class="an">Approx.</span><b>Enhanced second chance</b><span class="zhn2">(reference, modify) 四類</span><span class="sl">Slide 43</span></button><button type="button" class="algcard" role="listitem" data-alg-open="pr7-7"><span class="an">Other</span><b>Counting: LFU and MFU</b><span class="zhn2">計數型演算法</span><span class="sl">Slide 44</span></button><button type="button" class="algcard" role="listitem" data-alg-open="pr7-8"><span class="an">Other</span><b>Page buffering</b><span class="zhn2">保留空 frame 池</span><span class="sl">Slide 45</span></button></div>
+<h3 data-sec="7.6">7.6 Page-Replacement Algorithms <span class="star">★★★</span><span class="zhn">分頁替換演算法</span></h3><ul class="qk"><li><b>FIFO</b> 換最早進來的；會有 <b>Belady's anomaly</b>（frame 變多，fault 反而變多）。<span class="qx">例：1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5：3 frames 9 次 fault、4 frames 10 次。</span></li><li><b>OPT</b> 換未來最久不用的（最少、做不到，當基準）；<b>LRU</b> 換最久沒用的（counter 或 stack 實作）；LRU、OPT 是 stack algorithm，不會有 Belady。<span class="qx">例：7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1、3 frames：FIFO 15、OPT 9、LRU 12。</span></li><li>LRU 近似：<b>second-chance（clock）</b>：ref bit 1 → 清 0 跳過、0 → 換掉；enhanced 用 (ref, modify)，(0, 0) 最先換；<b>LFU / MFU</b> 依參考次數。</li></ul>
+<p class="fullonly">All examples use the reference string <b>7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1</b> with <b>3 frames</b>. Open one card at a time; the simulator below lets you check any string.<span class="zhn">範例都用 reference string <b>7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1</b>、<b>3 個 frame</b>。一次開一張卡；下面的模擬器可以檢查任何字串。</span></p>
+<div class="fullonly algmenu" role="list" data-menu="pr7"><button type="button" class="algcard" role="listitem" data-alg-open="pr7-1"><span class="an">Basic</span><b>FIFO <span class="star">★★★</span></b><span class="zhn2">先進先出，15 次 fault</span><span class="sl">Slide 33 to 35</span></button><button type="button" class="algcard" role="listitem" data-alg-open="pr7-2"><span class="an">Basic</span><b>Belady's anomaly <span class="star">★★</span></b><span class="zhn2">frame 變多反而 fault 變多</span><span class="sl">Slide 34 to 35</span></button><button type="button" class="algcard" role="listitem" data-alg-open="pr7-3"><span class="an">Basic</span><b>Optimal (OPT) <span class="star">★★★</span></b><span class="zhn2">最佳演算法，9 次 fault</span><span class="sl">Slide 36 to 37</span></button><button type="button" class="algcard" role="listitem" data-alg-open="pr7-4"><span class="an">Basic</span><b>LRU <span class="star">★★★</span></b><span class="zhn2">最近最少使用，12 次 fault</span><span class="sl">Slide 38 to 40</span></button><button type="button" class="algcard" role="listitem" data-alg-open="pr7-5"><span class="an">Approx.</span><b>Reference bit and second chance (clock)</b><span class="zhn2">參考位元與第二次機會</span><span class="sl">Slide 41 to 42</span></button><button type="button" class="algcard" role="listitem" data-alg-open="pr7-6"><span class="an">Approx.</span><b>Enhanced second chance</b><span class="zhn2">(reference, modify) 四類</span><span class="sl">Slide 43</span></button><button type="button" class="algcard" role="listitem" data-alg-open="pr7-7"><span class="an">Other</span><b>Counting: LFU and MFU</b><span class="zhn2">計數型演算法</span><span class="sl">Slide 44</span></button><button type="button" class="algcard" role="listitem" data-alg-open="pr7-8"><span class="an">Other</span><b>Page buffering</b><span class="zhn2">保留空 frame 池</span><span class="sl">Slide 45</span></button></div>
 
-<div class="algp" data-alg="pr7-1" data-menu="pr7" hidden>
+<div class="fullonly algp" data-alg="pr7-1" data-menu="pr7" hidden>
 <h4 class="alg"><span class="an">Basic</span>FIFO (First-In-First-Out)<span class="sl">Slide 33 to 35</span><span class="zhn">先進先出</span></h4>
 <p>Replace the page that has been in memory the <b>longest</b> (the oldest one). Track ages with a simple FIFO queue.<span class="zhn">換掉在記憶體裡<b>待最久</b>的頁（最老的）。用一個 FIFO 佇列記先後就好。</span></p>
 <table class="refstr ezfull" data-fit="1">
@@ -649,7 +657,7 @@ p = 1/1,000：EAT = 200 + 7,999.8 = 8,199.8 ns ≈ 8.2 µs
 <div class="algback"><button class="btn" type="button" data-alg-back>↑ Back to menu</button></div>
 </div>
 
-<div class="algp" data-alg="pr7-2" data-menu="pr7" hidden>
+<div class="fullonly algp" data-alg="pr7-2" data-menu="pr7" hidden>
 <h4 class="alg"><span class="an">Basic</span>Belady's anomaly<span class="sl">Slide 34 to 35</span><span class="zhn">Belady 異常</span></h4>
 <div class="box en"><span class="lbl">ANSWER</span>Belady's anomaly: for some page-replacement algorithms (such as FIFO), the page-fault rate may increase as the number of allocated frames increases.<div class="zhtr"><span>中文</span>Belady 異常：某些替換演算法（例如 FIFO），配給的 frame 變多，page fault 反而變多。</div></div>
 <div class="calc">reference string 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5   (FIFO)
@@ -661,7 +669,7 @@ p = 1/1,000：EAT = 200 + 7,999.8 = 8,199.8 ns ≈ 8.2 µs
 <div class="algback"><button class="btn" type="button" data-alg-back>↑ Back to menu</button></div>
 </div>
 
-<div class="algp" data-alg="pr7-3" data-menu="pr7" hidden>
+<div class="fullonly algp" data-alg="pr7-3" data-menu="pr7" hidden>
 <h4 class="alg"><span class="an">Basic</span>Optimal algorithm (OPT)<span class="sl">Slide 36 to 37</span><span class="zhn">最佳演算法</span></h4>
 <p>Replace the page that <b>will not be used for the longest period of time</b>. It gives the lowest possible fault count, but we cannot read the future, so it is used only to <b>measure</b> how well other algorithms perform.<span class="zhn">換掉<b>未來最久不會用到</b>的頁。fault 數最少，但無法預知未來，所以只拿來<b>衡量</b>其他演算法的好壞。</span></p>
 <table class="refstr ezfull" data-fit="1">
@@ -675,7 +683,7 @@ p = 1/1,000：EAT = 200 + 7,999.8 = 8,199.8 ns ≈ 8.2 µs
 <div class="algback"><button class="btn" type="button" data-alg-back>↑ Back to menu</button></div>
 </div>
 
-<div class="algp" data-alg="pr7-4" data-menu="pr7" hidden>
+<div class="fullonly algp" data-alg="pr7-4" data-menu="pr7" hidden>
 <h4 class="alg"><span class="an">Basic</span>Least Recently Used (LRU)<span class="sl">Slide 38 to 40</span><span class="zhn">最近最少使用</span></h4>
 <p>Use past knowledge instead of the future: replace the page that <b>has not been used for the longest time</b>. Associate the time of last use with each page. Generally good and frequently used.<span class="zhn">用過去推未來：換掉<b>最久沒被用過</b>的頁。每頁記最後使用時間。表現不錯，很常用。</span></p>
 <table class="refstr ezfull" data-fit="1">
@@ -694,7 +702,7 @@ p = 1/1,000：EAT = 200 + 7,999.8 = 8,199.8 ns ≈ 8.2 µs
 <div class="algback"><button class="btn" type="button" data-alg-back>↑ Back to menu</button></div>
 </div>
 
-<div class="algp" data-alg="pr7-5" data-menu="pr7" hidden>
+<div class="fullonly algp" data-alg="pr7-5" data-menu="pr7" hidden>
 <h4 class="alg"><span class="an">Approx.</span>Reference bit and second-chance (clock)<span class="sl">Slide 41 to 42</span><span class="zhn">參考位元與第二次機會（時鐘）</span></h4>
 <ul>
 <li>True LRU needs special hardware and is still slow, so approximate it with a <b>reference bit</b>: one bit per page, initially 0, set to 1 by hardware when the page is referenced. Replace any page with bit 0 (if one exists); but we do not know the order.<span class="zhn">真正的 LRU 要特殊硬體而且慢，所以用<b>參考位元</b>近似：每頁一個 bit，一開始 0，被參考時硬體設成 1。換掉任一個 bit 為 0 的頁；但不知道先後順序。</span></li>
@@ -716,7 +724,7 @@ p = 1/1,000：EAT = 200 + 7,999.8 = 8,199.8 ns ≈ 8.2 µs
 <div class="algback"><button class="btn" type="button" data-alg-back>↑ Back to menu</button></div>
 </div>
 
-<div class="algp" data-alg="pr7-6" data-menu="pr7" hidden>
+<div class="fullonly algp" data-alg="pr7-6" data-menu="pr7" hidden>
 <h4 class="alg"><span class="an">Approx.</span>Enhanced second-chance algorithm<span class="sl">Slide 43</span><span class="zhn">加強版第二次機會</span></h4>
 <p>Use the pair <b>(reference bit, modify bit)</b>. A non-modified page is a better victim because it does not have to be written back, cutting I/O cost. The queue may be scanned several times to choose a victim.<span class="zhn">看 <b>(reference bit, modify bit)</b> 這一對。沒被改過的頁比較適合換，因為不用寫回，可以省 I/O。可能要掃佇列好幾圈才選得出 victim。</span></p>
 <table class="ezfull" data-fit="1">
@@ -729,7 +737,7 @@ p = 1/1,000：EAT = 200 + 7,999.8 = 8,199.8 ns ≈ 8.2 µs
 <div class="algback"><button class="btn" type="button" data-alg-back>↑ Back to menu</button></div>
 </div>
 
-<div class="algp" data-alg="pr7-7" data-menu="pr7" hidden>
+<div class="fullonly algp" data-alg="pr7-7" data-menu="pr7" hidden>
 <h4 class="alg"><span class="an">Other</span>Counting algorithms: LFU and MFU<span class="sl">Slide 44</span><span class="zhn">計數型：LFU、MFU</span></h4>
 <ul>
 <li>Keep a counter of the number of references made to each page.<span class="zhn">每頁記一個被參考次數的計數器。</span></li>
@@ -740,7 +748,7 @@ p = 1/1,000：EAT = 200 + 7,999.8 = 8,199.8 ns ≈ 8.2 µs
 <div class="algback"><button class="btn" type="button" data-alg-back>↑ Back to menu</button></div>
 </div>
 
-<div class="algp" data-alg="pr7-8" data-menu="pr7" hidden>
+<div class="fullonly algp" data-alg="pr7-8" data-menu="pr7" hidden>
 <h4 class="alg"><span class="an">Other</span>Page-buffering algorithms<span class="sl">Slide 45</span><span class="zhn">分頁緩衝</span></h4>
 <ul>
 <li>Always keep a <b>pool of free frames</b>, so a frame is available when needed instead of being found at fault time: read the page into a free frame, then select a victim to evict and add it to the free pool; evict the victim when convenient.<span class="zhn">永遠保留一個<b>空 frame 池</b>，fault 時就有現成的 frame：先把頁讀進空 frame，再選 victim 加回空池，方便時才真的換出。</span></li>
@@ -750,10 +758,10 @@ p = 1/1,000：EAT = 200 + 7,999.8 = 8,199.8 ns ≈ 8.2 µs
 <div class="algback"><button class="btn" type="button" data-alg-back>↑ Back to menu</button></div>
 </div>
 
-<div class="widget" data-w="pagerep"></div>
+<div class="fullonly widget" data-w="pagerep"></div>
 
-<h3 data-sec="7.7">7.7 Allocation of Frames <span class="star">★★</span><span class="zhn">frame 的分配</span></h3>
-<ul>
+<h3 data-sec="7.7">7.7 Allocation of Frames <span class="star">★★</span><span class="zhn">frame 的分配</span></h3><ul class="qk"><li><b>equal</b> 平均分；<b>proportional</b>：<b>a<sub>i</sub> = s<sub>i</sub> ÷ S × m</b>；priority 依優先權分。<span class="qx">例：64 frames、s<sub>1</sub> = 10、s<sub>2</sub> = 127：10 ÷ 137 = 0.073 → × 64 = 4.672 → 約 5；127 ÷ 137 = 0.927 → × 64 = 59.328 → 約 59。</span></li><li><b>global</b> 可搶別人的 frame（throughput 高，較常用）；<b>local</b> 只用自己的（每個 process 效能穩定）。</li></ul>
+<ul class="fullonly">
 <li>Each process needs a <b>minimum</b> number of frames; the maximum is the total frames in the system. Two major schemes: <b>fixed allocation</b> and <b>priority allocation</b>.<span class="zhn">每個 process 至少要<b>最低</b>數量的 frame；最多是系統的總 frame 數。兩大類：<b>固定分配</b>、<b>優先權分配</b>。</span></li>
 <li><b>Equal allocation</b>: e.g. 100 frames (after the OS) and 5 processes → 20 frames each; keep some as a free-frame buffer pool.<span class="zhn"><b>平均分配</b>：例如 100 個 frame（扣掉 OS）、5 個 process → 每個 20 個；可留一些當空 frame 池。</span></li>
 <li><b>Proportional allocation</b>: allocate according to process size: a<sub>i</sub> = (s<sub>i</sub> ÷ S) × m, where S = Σ s<sub>i</sub>, m = total frames. Dynamic as the degree of multiprogramming and process sizes change.<span class="zhn"><b>按比例分配</b>：依 process 大小分：a<sub>i</sub> = (s<sub>i</sub> ÷ S) × m，S = 所有 s<sub>i</sub> 總和，m = 總 frame 數。會隨多元程式程度與 process 大小變動。</span></li>
@@ -763,7 +771,7 @@ a1 = 10 / 137 × 64  ≈ 4.67  → about 5 frames
 a2 = 127 / 137 × 64 ≈ 59.3  → about 59 frames<span class="zhn">m = 64、s1 = 10、s2 = 127 → S = 137
 a1 = 10 / 137 × 64 ≈ 4.67 → 約 5 個 frame
 a2 = 127 / 137 × 64 ≈ 59.3 → 約 59 個 frame</span></div>
-<ul>
+<ul class="fullonly">
 <li><b>Priority allocation</b>: proportional allocation using priorities rather than size. When Pi faults, either replace one of its own frames or a frame of a process with a <b>lower priority</b>.<span class="zhn"><b>優先權分配</b>：按優先權而不是大小來比例分配。Pi 發生 fault 時，換掉自己的 frame，或換掉<b>優先權較低</b>的 process 的 frame。</span></li>
 </ul>
 <table class="ezfull" data-fit="1">
@@ -773,8 +781,8 @@ a2 = 127 / 137 × 64 ≈ 59.3 → 約 59 個 frame</span></div>
 <tr><td>Cons<span class="zhn">缺點</span></td><td class="l">Process execution time can vary greatly.<span class="zhn">執行時間變動大。</span></td><td class="l">Possibly underutilized memory.<span class="zhn">記憶體可能沒充分利用。</span></td></tr>
 </table>
 
-<h3 data-sec="7.8">7.8 Thrashing and the Working-Set Model <span class="star">★★★</span><span class="zhn">輾轉與工作集模型</span></h3>
-<div class="box en"><span class="lbl">ANSWER: Thrashing</span>If a process does not have "enough" pages, the page-fault rate is very high: it faults to get a page, replaces an existing frame, but quickly needs the replaced frame back. This leads to low CPU utilization; the operating system thinks it needs to increase the degree of multiprogramming and adds another process, which makes it worse. Thrashing ≡ a process is busy swapping pages in and out (more time paging than executing).<div class="zhtr"><span>中文</span>process 的頁「不夠」時 page fault 率很高：fault 拿一頁、換掉一個 frame，馬上又需要剛被換掉的。結果 CPU 使用率很低；OS 以為要提高多元程式程度，又加 process 進來，更糟。Thrashing＝process 忙著換頁（花在換頁的時間比執行還多）。</div></div>
+<h3 data-sec="7.8">7.8 Thrashing and the Working-Set Model <span class="star">★★★</span><span class="zhn">輾轉與工作集模型</span></h3><ul class="qk"><li><b>thrashing</b>：frame 不夠 → 一直 fault → CPU 使用率掉 → OS 又加 process → 更糟。原因：各 locality 加起來 &gt; 記憶體。</li><li><b>working set</b> = 最近 Δ 個參考用到的頁；<b>D = Σ WSS<sub>i</sub> &gt; m</b> → thrashing → 暫停一個 process。</li><li><b>PFF</b>：fault rate 高於上界就給 frame、低於下界就收回 frame。</li></ul>
+<div class="fullonly box en"><span class="lbl">ANSWER: Thrashing</span>If a process does not have "enough" pages, the page-fault rate is very high: it faults to get a page, replaces an existing frame, but quickly needs the replaced frame back. This leads to low CPU utilization; the operating system thinks it needs to increase the degree of multiprogramming and adds another process, which makes it worse. Thrashing ≡ a process is busy swapping pages in and out (more time paging than executing).<div class="zhtr"><span>中文</span>process 的頁「不夠」時 page fault 率很高：fault 拿一頁、換掉一個 frame，馬上又需要剛被換掉的。結果 CPU 使用率很低；OS 以為要提高多元程式程度，又加 process 進來，更糟。Thrashing＝process 忙著換頁（花在換頁的時間比執行還多）。</div></div>
 <div class="fig" data-sfig="1"><svg aria-hidden="true" viewBox="0 0 520 210" width="480" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC, Liberation Sans, sans-serif" font-size="13">
 <line data-step="0" x1="60" y1="170" x2="480" y2="170" stroke="#1d2433" stroke-width="1.5"/><line data-step="0" x1="60" y1="170" x2="60" y2="20" stroke="#1d2433" stroke-width="1.5"/>
 <text data-step="0" x="270" y="200" text-anchor="middle" font-size="12">degree of multiprogramming</text><text data-step="0" x="20" y="100" text-anchor="middle" font-size="12" transform="rotate(-90 20 100)">CPU utilization</text>
@@ -782,12 +790,12 @@ a2 = 127 / 137 × 64 ≈ 59.3 → 約 59 個 frame</span></div>
 <line data-step="2" x1="330" y1="20" x2="330" y2="170" stroke="#b3261e" stroke-dasharray="5 4"/>
 <text data-step="3" x="400" y="60" text-anchor="middle" fill="#b3261e" font-weight="bold">thrashing</text>
 </svg><div class="cap">Thrashing: past some degree of multiprogramming, CPU utilization drops sharply.<span class="zhn">Thrashing：多元程式程度超過某點，CPU 使用率急降。</span></div></div>
-<ul>
+<ul class="fullonly">
 <li>Why does demand paging work? The <b>locality model</b>: a process migrates from one locality (set of pages used together) to another; localities may overlap.<span class="zhn">為什麼需求分頁可行？<b>區域性模型</b>：process 從一個 locality（一起被用的一組頁）移到另一個；locality 可能重疊。</span></li>
 <li>Why does thrashing occur? <b>Σ size of localities &gt; total memory size</b>. Limit the effects by using local or priority page replacement.<span class="zhn">為什麼會 thrashing？<b>所有 locality 大小總和 &gt; 記憶體總量</b>。用區域替換或優先權替換可以限制影響。</span></li>
 </ul>
 <h4>Working-Set Model<span class="zhn">工作集模型</span></h4>
-<ul>
+<ul class="fullonly">
 <li><b>Δ ≡ working-set window</b>: a fixed number of page references (e.g. 10,000 instructions).<span class="zhn"><b>Δ＝工作集視窗</b>：固定數量的頁參考（例如 10,000 個指令）。</span></li>
 <li><b>WSS<sub>i</sub></b> (working set of Pi) = total number of pages referenced in the most recent Δ (varies in time). Δ too small → will not cover the entire locality; Δ too large → covers several localities; Δ = ∞ → covers the entire program.<span class="zhn"><b>WSS<sub>i</sub></b>（Pi 的工作集）＝最近 Δ 次參考裡用到的不同頁數（會隨時間變）。Δ 太小 → 蓋不住整個 locality；Δ 太大 → 蓋到好幾個 locality；Δ = ∞ → 整個程式。</span></li>
 <li><b>D = Σ WSS<sub>i</sub></b> = total demand frames (an approximation of locality). If <b>D &gt; m</b> (total frames) → thrashing. Policy: if D &gt; m, suspend or swap out one of the processes.<span class="zhn"><b>D = Σ WSS<sub>i</sub></b>＝總需求 frame 數（近似 locality）。<b>D &gt; m</b>（總 frame 數）→ thrashing。對策：D &gt; m 時暫停或換出某個 process。</span></li>
@@ -799,13 +807,13 @@ a2 = 127 / 137 × 64 ≈ 59.3 → 約 59 個 frame</span></div>
 … 2 6 1 5 7 7 7 7 5 1 | 6 2 3 4 1 2 3 4 4 4 3 4 3 4 4 4 1 3 2 3 4 4 4 3 4 4 4 …
             t1 時：WS(t1) = {1, 2, 5, 6, 7}  WSS = 5
             t2 時：WS(t2) = {3, 4}           WSS = 2</span></div>
-<ul>
+<ul class="fullonly">
 <li><b>Keeping track of the working set</b>: approximate with an interval timer + a reference bit. Example Δ = 10,000, timer interrupt every 5,000 time units, keep 2 bits per page in memory; on each interrupt copy the reference bits and reset them to 0; if any bit = 1 the page is in the working set. Not completely accurate (we cannot tell <i>when</i> in the 5,000 units the reference happened); improvement: 10 bits and an interrupt every 1,000 units.<span class="zhn"><b>追蹤工作集</b>：用定時器＋參考位元近似。例如 Δ = 10,000、每 5,000 單位中斷一次、每頁在記憶體裡留 2 bits；每次中斷把參考位元複製下來再清成 0；只要有一個 bit 是 1 就算在工作集裡。不完全準（不知道是 5,000 單位內的<i>哪個時間</i>被參考）；改良：10 bits、每 1,000 單位中斷。</span></li>
 <li><b>Page-fault frequency (PFF)</b>: a more direct approach. Establish an acceptable fault-rate range and use local replacement: if the actual rate is too <b>low</b>, the process <b>loses</b> a frame; if too <b>high</b>, it <b>gains</b> a frame.<span class="zhn"><b>Page-fault frequency（PFF）</b>：比較直接。訂一個可接受的 fault 率範圍、用區域替換：太<b>低</b>就<b>拿走</b>一個 frame；太<b>高</b>就<b>多給</b>一個 frame。</span></li>
 </ul>
 
-<h3 data-sec="7.9">7.9 Allocating Kernel Memory <span class="star">★★</span><span class="zhn">核心記憶體配置</span></h3>
-<ul>
+<h3 data-sec="7.9">7.9 Allocating Kernel Memory <span class="star">★★</span><span class="zhn">核心記憶體配置</span></h3><ul class="qk"><li>kernel 記憶體從 free pool 配：大小不一，有些要<b>實體連續</b>（給 device I/O）。</li><li><b>buddy system</b>：以 2 的次方對半切，合併快但有碎片；<b>slab</b>：每種資料結構一個 cache，沒有碎片、配置快。<span class="qx">例：256 KB 的區塊要 21 KB → 256 → 128 → 64 → 32，給 32 KB（浪費 11 KB）。</span></li></ul>
+<ul class="fullonly">
 <li>Kernel memory is treated differently from user memory: often allocated from a free-memory pool; the kernel requests structures of varying sizes; some kernel memory must be <b>physically contiguous</b> (e.g. for device I/O).<span class="zhn">核心記憶體和使用者記憶體分開處理：常從空閒記憶體池配；核心要的結構大小不一；有些必須<b>實體連續</b>（例如給裝置 I/O）。</span></li>
 </ul>
 <table class="ezfull" data-fit="1">
@@ -828,7 +836,7 @@ a2 = 127 / 137 × 64 ≈ 59.3 → 約 59 個 frame</span></div>
 <text data-step="7" x="210" y="178" font-size="12" fill="#1d7a4f">← 21 KB request uses C<tspan font-size="9">L</tspan> (11 KB wasted)</text>
 </svg><div class="cap">Buddy system: a 21 KB request on a 256 KB chunk splits 256 → 128 → 64 → 32 and takes one 32 KB buddy.<span class="zhn">夥伴系統：256 KB 上要 21 KB，切成 256 → 128 → 64 → 32，拿一塊 32 KB（浪費 11 KB）。</span></div></div>
 
-<h3 data-sec="7.10">7.10 Other Considerations <span class="star">★★</span><span class="zhn">其他考量</span></h3>
+<h3 data-sec="7.10">7.10 Other Considerations <span class="star">★★</span><span class="zhn">其他考量</span></h3><ul class="qk"><li><b>prepaging</b>：比較省下的 s × α 次 fault 和白載的 s × (1 − α) 頁。</li><li><b>TLB reach = TLB size × page size</b>；加大 page size 或支援多種 page size 可以提高。<span class="qx">例：64 個 entry × 4 KB = 256 KB。</span></li><li>程式的存取順序會影響 fault 次數；做 I/O 的頁要 <b>lock</b> 在記憶體（I/O interlock）。<span class="qx">例：int data[128][128]、一列一頁：逐欄跑 16,384 次 fault，逐列跑 128 次。</span></li></ul>
 <table class="ezfull" data-fit="1">
 <tr><th>Issue<span class="zhn">議題</span></th><th class="l">Key points<span class="zhn">重點</span></th></tr>
 <tr><td>Prepaging</td><td class="l">Reduce the many page faults at process startup by bringing in all or some pages before they are referenced. If s pages are prepaged and a fraction α of them is used, compare the cost of the s × α saved faults with the cost of prepaging s × (1 − α) unnecessary pages: α near 0 → prepaging loses; α near 1 → prepaging wins.<span class="zhn">process 剛啟動時 fault 很多，所以事先載入全部或部分會用到的頁。預載 s 頁、其中 α 比例真的用到：比較省下的 s × α 次 fault 與白載的 s × (1 − α) 頁成本。α 接近 0 → 預載划不來；α 接近 1 → 預載划算。</span></td></tr>
@@ -884,8 +892,8 @@ a2 = 127 / 137 × 64 ≈ 59.3 → 約 59 個 frame</span></div>
 
 <section role="tabpanel" class="view" id="ch8" hidden><div class="vhead"><div class="pcb" data-pcb="ch8" role="img"></div><h1>Ch8 Mass-Storage Systems<span class="zhn">大量儲存系統</span></h1><p>Magnetic disks and their timing, SSDs and tape, disk structure, disk attachment (host, NAS, SAN), disk scheduling (FCFS, SSTF, SCAN, C-SCAN, LOOK, C-LOOK), RAID, and stable storage. After reading, do the Multiple-choice question, Short Answer and Essay at the bottom.<span class="zhn">磁碟與存取時間、SSD 與磁帶、磁碟結構、磁碟連接方式（host、NAS、SAN）、磁碟排程（FCFS、SSTF、SCAN、C-SCAN、LOOK、C-LOOK）、RAID、穩定儲存。</span></p></div>
 
-<h3 data-sec="8.1">8.1 Magnetic Disks <span class="star">★★★</span><span class="zhn">磁碟</span></h3>
-<div class="box zh"><span class="lbl">In plain words</span>A disk is a stack of spinning platters with an arm of read-write heads. To read a block the arm first <b>moves to the right track</b> (seek), then <b>waits for the sector to spin under the head</b> (rotational latency), then <b>transfers</b> the data.<span class="zhn"><b>白話</b> 磁碟是一疊旋轉的盤片加一支讀寫頭手臂。讀一塊資料要先<b>把手臂移到對的磁軌</b>（seek），再<b>等那個 sector 轉到讀寫頭下</b>（rotational latency），最後<b>傳資料</b>。</span></div>
+<h3 data-sec="8.1">8.1 Magnetic Disks <span class="star">★★★</span><span class="zhn">磁碟</span></h3><ul class="qk"><li><b>positioning time = seek time + rotational latency</b>；平均 latency = 轉半圈。</li><li><b>一次 I/O = seek + latency + 大小 ÷ 傳輸率 + controller overhead</b>。<span class="qx">例：seek 5 ms + latency 4.17 ms + 4 KB ÷ 1 Gb/s ≈ 0.03 ms + 0.1 ms ≈ 9.30 ms（投影片寫 9.39 ms）。</span></li><li><b>SSD</b> 沒有 seek 和 latency，快但貴；<b>tape</b> 容量大、隨機存取很慢，用來備份。</li></ul>
+<div class="fullonly box zh"><span class="lbl">In plain words</span>A disk is a stack of spinning platters with an arm of read-write heads. To read a block the arm first <b>moves to the right track</b> (seek), then <b>waits for the sector to spin under the head</b> (rotational latency), then <b>transfers</b> the data.<span class="zhn"><b>白話</b> 磁碟是一疊旋轉的盤片加一支讀寫頭手臂。讀一塊資料要先<b>把手臂移到對的磁軌</b>（seek），再<b>等那個 sector 轉到讀寫頭下</b>（rotational latency），最後<b>傳資料</b>。</span></div>
 <div class="fig" data-sfig="1"><svg aria-hidden="true" viewBox="0 0 640 200" width="580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC, Liberation Sans, sans-serif" font-size="13">
 <g data-step="0"><ellipse cx="200" cy="60" rx="150" ry="28" fill="#dbe8fb" stroke="#1f5fbf"/><ellipse cx="200" cy="110" rx="150" ry="28" fill="#dbe8fb" stroke="#1f5fbf"/><ellipse cx="200" cy="160" rx="150" ry="28" fill="#dbe8fb" stroke="#1f5fbf"/></g>
 <line data-step="1" x1="200" y1="30" x2="200" y2="195" stroke="#1d2433" stroke-width="3"/><text data-step="1" x="210" y="20" font-size="11">spindle</text>
@@ -895,14 +903,14 @@ a2 = 127 / 137 × 64 ≈ 59.3 → 約 59 個 frame</span></div>
 <text data-step="5" x="360" y="50" font-size="11">read-write head on disk arm</text><text data-step="5" x="568" y="196" font-size="11">arm assembly</text>
 <text data-step="6" x="345" y="134" font-size="11" fill="#b3261e">cylinder c = track t on every platter</text>
 </svg><div class="cap">Moving-head disk mechanism: platters, tracks, the cylinder formed by one track on each platter, and the arm of heads.<span class="zhn">移動式讀寫頭磁碟：盤片、磁軌、各盤片同一磁軌組成的 cylinder，以及讀寫頭手臂。</span></div></div>
-<ul>
+<ul class="fullonly">
 <li>Drives rotate 60 to 250 times per second. <b>Transfer rate</b> = rate at which data flow between drive and computer.<span class="zhn">每秒轉 60 到 250 圈。<b>傳輸率</b>＝磁碟與電腦之間資料流動的速率。</span></li>
 <li><b>Positioning time</b> (random-access time) = <b>seek time</b> (move the arm to the desired cylinder) + <b>rotational latency</b> (time for the desired sector to rotate under the head).<span class="zhn"><b>定位時間</b>（隨機存取時間）＝<b>seek time</b>（手臂移到目標 cylinder）＋ <b>rotational latency</b>（目標 sector 轉到讀寫頭下的時間）。</span></li>
 <li><b>Head crash</b>: the head touches the disk surface; that's bad. Disks can be removable.<span class="zhn"><b>Head crash</b>：讀寫頭碰到盤面，很糟。磁碟可以是可移除的。</span></li>
 <li>A drive attaches through an <b>I/O bus</b> (EIDE, ATA, SATA, USB, Fibre Channel, SCSI, SAS, FireWire). The <b>host controller</b> in the computer uses the bus to talk to the <b>disk controller</b> built into the drive or storage array.<span class="zhn">磁碟透過 <b>I/O bus</b>（EIDE、ATA、SATA、USB、Fibre Channel、SCSI、SAS、FireWire）連接。電腦端的 <b>host controller</b> 經 bus 跟磁碟裡（或儲存陣列裡）的 <b>disk controller</b> 溝通。</span></li>
 <li>Typical figures: platters 0.85" to 14" (commonly 3.5", 2.5", 1.8"); 30 GB to 3 TB per drive; theoretical transfer rate 6 Gb/s, effective about 1 Gb/s; seek time 3 to 12 ms (9 ms common for desktop drives).<span class="zhn">常見數字：盤片 0.85" 到 14"（常見 3.5"、2.5"、1.8"）；每台 30 GB 到 3 TB；理論傳輸率 6 Gb/s、實際約 1 Gb/s；seek time 3 到 12 ms（桌機常見 9 ms）。</span></li>
 </ul>
-<div class="box en"><span class="lbl">FORMULAS</span>Average latency = ½ × one rotation = ½ × 60 ÷ RPM seconds.<br><b>Access latency = average access time = average seek time + average latency.</b><br><b>Average I/O time = average access time + (amount to transfer ÷ transfer rate) + controller overhead.</b><div class="zhtr"><span>中文</span>平均旋轉延遲＝轉半圈的時間＝½ × 60 ÷ RPM 秒。存取延遲＝平均 seek time＋平均旋轉延遲。平均 I/O 時間＝平均存取時間＋（資料量 ÷ 傳輸率）＋控制器負擔。</div></div>
+<div class="fullonly box en"><span class="lbl">FORMULAS</span>Average latency = ½ × one rotation = ½ × 60 ÷ RPM seconds.<br><b>Access latency = average access time = average seek time + average latency.</b><br><b>Average I/O time = average access time + (amount to transfer ÷ transfer rate) + controller overhead.</b><div class="zhtr"><span>中文</span>平均旋轉延遲＝轉半圈的時間＝½ × 60 ÷ RPM 秒。存取延遲＝平均 seek time＋平均旋轉延遲。平均 I/O 時間＝平均存取時間＋（資料量 ÷ 傳輸率）＋控制器負擔。</div></div>
 <div class="calc">4 KB block, 7200 RPM, average seek 5 ms, 1 Gb/s transfer, 0.1 ms controller overhead
 one rotation   = 60 / 7200 s = 8.33 ms → average latency = 4.17 ms
 transfer       = 4 KB / 1 Gb/s = 4 / 131072 s ≈ 0.03 ms
@@ -921,14 +929,14 @@ average I/O    = 5 + 4.17 + 0.03 + 0.1 ≈ 9.30 ms
 <tr><td>Cons<span class="zhn">缺點</span></td><td class="l">More expensive per MB; maybe shorter life span; less capacity (previously).<span class="zhn">每 MB 較貴；壽命可能較短；容量較小（以前）。</span></td><td class="l">Access time slow: random access about <b>1,000 times slower</b> than disk. Mainly for backup, infrequently used data, transfer between systems.<span class="zhn">存取慢：隨機存取比磁碟慢約 <b>1,000 倍</b>。主要用來備份、放少用的資料、在系統間搬資料。</span></td></tr>
 </table>
 
-<h3 data-sec="8.2">8.2 Disk Structure <span class="star">★★</span><span class="zhn">磁碟結構</span></h3>
-<ul>
+<h3 data-sec="8.2">8.2 Disk Structure <span class="star">★★</span><span class="zhn">磁碟結構</span></h3><ul class="qk"><li>磁碟 = 一維的 <b>logical block</b> 陣列（最小傳輸單位）。</li><li><b>sector 0</b> = 最外圈 cylinder 第一個 track 的第一個 sector；先走完 track → 同 cylinder 其他 track → 由外往內。</li></ul>
+<ul class="fullonly">
 <li>Disk drives are addressed as large <b>1-dimensional arrays of logical blocks</b>; the logical block is the <b>smallest unit of transfer</b>. Low-level formatting creates logical blocks on the physical media.<span class="zhn">磁碟被當成一個很大的<b>一維邏輯區塊陣列</b>來定址；邏輯區塊是<b>最小的傳輸單位</b>。低階格式化在實體媒介上建立邏輯區塊。</span></li>
 <li>The array is mapped into the sectors <b>sequentially</b>: sector 0 is the first sector of the first track on the <b>outermost cylinder</b>; mapping proceeds through that track, then the rest of the tracks in that cylinder, then the rest of the cylinders from outermost to innermost.<span class="zhn">這個陣列<b>依序</b>對應到 sector：sector 0 是<b>最外圈 cylinder</b> 第一條磁軌的第一個 sector；先走完那條磁軌，再走同一 cylinder 的其他磁軌，再從外往內走其他 cylinder。</span></li>
 <li>Logical-to-physical translation should be easy, except for <b>bad sectors</b> and a non-constant number of sectors per track (with constant angular velocity).<span class="zhn">邏輯轉實體應該很簡單，但有<b>壞軌</b>，而且每條磁軌的 sector 數不一定相同（constant angular velocity）。</span></li>
 </ul>
 
-<h3 data-sec="8.3">8.3 Disk Attachment: Host, Storage Array, NAS, SAN <span class="star">★★</span><span class="zhn">磁碟連接方式</span></h3>
+<h3 data-sec="8.3">8.3 Disk Attachment: Host, Storage Array, NAS, SAN <span class="star">★★</span><span class="zhn">磁碟連接方式</span></h3><ul class="qk"><li><b>host-attached</b>：經 I/O bus（SCSI、FC）；<b>NAS</b>：經網路掛遠端檔案系統（NFS、CIFS，RPC over TCP/UDP）；<b>iSCSI</b>：用 IP 網路傳 SCSI。</li><li><b>SAN</b>：多台 host、多個 storage array 都接在 FC switch 上，加減儲存很彈性。</li></ul>
 <table class="ezfull" data-fit="1">
 <tr><th>Type<span class="zhn">類型</span></th><th class="l">Key points<span class="zhn">重點</span></th></tr>
 <tr><td>Host-attached storage</td><td class="l">Accessed through I/O ports talking to I/O buses. <b>SCSI</b> is a bus with up to 16 devices on one cable; the SCSI initiator requests an operation and SCSI targets perform it; each target can have up to 8 logical units (LUNs). <b>FC</b> (Fibre Channel) is a high-speed serial architecture; it can be a switched fabric with a 24-bit address space, the basis of SANs. I/O is directed to bus ID, device ID, logical unit (LUN).<span class="zhn">透過 I/O port 接 I/O bus。<b>SCSI</b> 是 bus，一條線最多 16 個裝置；initiator 發要求、target 執行；每個 target 最多 8 個 logical unit（LUN）。<b>FC</b>（光纖通道）是高速序列架構，可做成 24 位元位址的交換網路，是 SAN 的基礎。I/O 指向 bus ID、device ID、LUN。</span></td></tr>
@@ -936,18 +944,18 @@ average I/O    = 5 + 4.17 + 0.03 + 0.1 ≈ 9.30 ms
 <tr><td>NAS (network-attached storage)</td><td class="l">Storage made available <b>over a network</b> rather than a local connection such as a bus. Remotely attaches to <b>file systems</b>; NFS and CIFS are common protocols, implemented via <b>RPCs</b> between host and storage over TCP or UDP on an IP network. <b>iSCSI</b> uses the IP network to carry the SCSI protocol, remotely attaching to <b>devices (blocks)</b>.<span class="zhn">儲存<b>透過網路</b>提供，而不是 bus 那種本地連線。遠端掛載<b>檔案系統</b>；常用協定 NFS、CIFS，用 host 與儲存之間的 <b>RPC</b>，跑在 IP 網路的 TCP 或 UDP 上。<b>iSCSI</b> 用 IP 網路傳 SCSI 協定，遠端掛載<b>裝置（區塊）</b>。</span></td></tr>
 <tr><td>SAN (storage-area network)</td><td class="l">Common in large storage environments: multiple hosts attached to multiple storage arrays, flexible. A SAN is one or more storage arrays connected to one or more <b>Fibre Channel switches</b>; hosts also attach to the switches. Easy to add or remove storage and to add a new host and allocate it storage, over a low-latency FC fabric. (iSCSI and FCoE blur the line between storage and communication networks.)<span class="zhn">大型儲存環境常見：多台 host 接多個儲存陣列，很彈性。SAN＝一或多個儲存陣列接到一或多台 <b>Fibre Channel 交換器</b>，host 也接到交換器。新增／移除儲存、加 host 並分配空間都容易，走低延遲的 FC 網路。（iSCSI、FCoE 讓儲存網路和通訊網路的界線變模糊。）</span></td></tr>
 </table>
-<div class="box tip"><span class="lbl">NAS vs. SAN in one line</span>NAS shares <b>files</b> over the ordinary LAN (NFS, CIFS); SAN shares <b>blocks</b> over a separate storage network (Fibre Channel switches).<span class="zhn"><b>NAS 與 SAN 一句話</b> NAS 走一般區域網路分享<b>檔案</b>（NFS、CIFS）；SAN 走獨立的儲存網路（FC 交換器）分享<b>區塊</b>。</span></div>
+<div class="fullonly box tip"><span class="lbl">NAS vs. SAN in one line</span>NAS shares <b>files</b> over the ordinary LAN (NFS, CIFS); SAN shares <b>blocks</b> over a separate storage network (Fibre Channel switches).<span class="zhn"><b>NAS 與 SAN 一句話</b> NAS 走一般區域網路分享<b>檔案</b>（NFS、CIFS）；SAN 走獨立的儲存網路（FC 交換器）分享<b>區塊</b>。</span></div>
 
-<h3 data-sec="8.4">8.4 Disk Scheduling <span class="star">★★★</span><span class="zhn">磁碟排程</span></h3>
-<ul>
+<h3 data-sec="8.4">8.4 Disk Scheduling <span class="star">★★★</span><span class="zhn">磁碟排程</span></h3><ul class="qk"><li>目標：降低 <b>seek time</b>（≈ seek distance）、提高 <b>disk bandwidth</b>。</li><li><b>FCFS</b> 照順序；<b>SSTF</b> 選最近的（可能 starvation）；<b>SCAN</b> 走到底再回頭；<b>C-SCAN</b> 走到底直接跳回開頭、回程不服務；<b>LOOK / C-LOOK</b> 只走到最後一個請求。<span class="qx">例：head 53、queue 98, 183, 37, 122, 14, 124, 65, 67：FCFS 640、SSTF 236、SCAN（往 0）236、LOOK 208、C-SCAN（往 199）382（不算回程 183）、C-LOOK 322（不算回程 153）。</span></li><li>預設選 <b>SSTF 或 LOOK</b>；磁碟負載重時用 SCAN / C-SCAN（較少 starvation）。</li></ul>
+<ul class="fullonly">
 <li>The OS must use the hardware efficiently: for disks this means a fast <b>access time</b> and high <b>disk bandwidth</b>. Minimize seek time; <b>seek time ≈ seek distance</b>.<span class="zhn">OS 要有效使用硬體：對磁碟就是<b>存取時間</b>要快、<b>磁碟頻寬</b>要高。要讓 seek time 最小；<b>seek time ≈ seek distance</b>。</span></li>
 <li><b>Disk bandwidth</b> = total number of bytes transferred ÷ total time between the first request for service and the completion of the last transfer.<span class="zhn"><b>磁碟頻寬</b>＝傳輸的總 bytes ÷（從第一個要求到最後一次傳輸完成的總時間）。</span></li>
 <li>I/O requests come from the OS, system processes and user processes; each includes input or output mode, disk address, memory address and number of sectors. The OS keeps a <b>queue of requests</b> per disk; an idle disk serves a request at once, a busy disk makes work queue. Optimization only makes sense <b>when a queue exists</b>.<span class="zhn">I/O 要求來自 OS、系統 process、使用者 process；每個包含讀或寫、磁碟位址、記憶體位址、sector 數。OS 為每個磁碟維護<b>要求佇列</b>；磁碟閒著就馬上做，忙就排隊。只有<b>有佇列時</b>排程才有意義。</span></li>
 </ul>
-<p>Every example uses cylinders <b>0 to 199</b>, request queue <b>98, 183, 37, 122, 14, 124, 65, 67</b> and the head starting at <b>53</b>.<span class="zhn">範例都用 cylinder <b>0 到 199</b>，要求佇列 <b>98, 183, 37, 122, 14, 124, 65, 67</b>，讀寫頭從 <b>53</b> 開始。</span></p>
-<div class="algmenu" role="list" data-menu="ds8"><button type="button" class="algcard" role="listitem" data-alg-open="ds8-1"><span class="an">Order</span><b>FCFS <span class="star">★★★</span></b><span class="zhn2">先到先服務，640</span><span class="sl">Slide 21</span></button><button type="button" class="algcard" role="listitem" data-alg-open="ds8-2"><span class="an">Greedy</span><b>SSTF <span class="star">★★★</span></b><span class="zhn2">最短尋找時間優先，236</span><span class="sl">Slide 22 to 23</span></button><button type="button" class="algcard" role="listitem" data-alg-open="ds8-3"><span class="an">Sweep</span><b>SCAN (elevator) <span class="star">★★★</span></b><span class="zhn2">電梯演算法</span><span class="sl">Slide 24 to 25</span></button><button type="button" class="algcard" role="listitem" data-alg-open="ds8-4"><span class="an">Sweep</span><b>C-SCAN <span class="star">★★</span></b><span class="zhn2">環狀掃描</span><span class="sl">Slide 26 to 27</span></button><button type="button" class="algcard" role="listitem" data-alg-open="ds8-5"><span class="an">Sweep</span><b>LOOK and C-LOOK <span class="star">★★</span></b><span class="zhn2">只走到最後一個要求</span><span class="sl">Slide 28 to 29</span></button><button type="button" class="algcard" role="listitem" data-alg-open="ds8-6"><span class="an">Choice</span><b>Selecting an algorithm</b><span class="zhn2">怎麼選演算法</span><span class="sl">Slide 30</span></button></div>
+<p class="fullonly">Every example uses cylinders <b>0 to 199</b>, request queue <b>98, 183, 37, 122, 14, 124, 65, 67</b> and the head starting at <b>53</b>.<span class="zhn">範例都用 cylinder <b>0 到 199</b>，要求佇列 <b>98, 183, 37, 122, 14, 124, 65, 67</b>，讀寫頭從 <b>53</b> 開始。</span></p>
+<div class="fullonly algmenu" role="list" data-menu="ds8"><button type="button" class="algcard" role="listitem" data-alg-open="ds8-1"><span class="an">Order</span><b>FCFS <span class="star">★★★</span></b><span class="zhn2">先到先服務，640</span><span class="sl">Slide 21</span></button><button type="button" class="algcard" role="listitem" data-alg-open="ds8-2"><span class="an">Greedy</span><b>SSTF <span class="star">★★★</span></b><span class="zhn2">最短尋找時間優先，236</span><span class="sl">Slide 22 to 23</span></button><button type="button" class="algcard" role="listitem" data-alg-open="ds8-3"><span class="an">Sweep</span><b>SCAN (elevator) <span class="star">★★★</span></b><span class="zhn2">電梯演算法</span><span class="sl">Slide 24 to 25</span></button><button type="button" class="algcard" role="listitem" data-alg-open="ds8-4"><span class="an">Sweep</span><b>C-SCAN <span class="star">★★</span></b><span class="zhn2">環狀掃描</span><span class="sl">Slide 26 to 27</span></button><button type="button" class="algcard" role="listitem" data-alg-open="ds8-5"><span class="an">Sweep</span><b>LOOK and C-LOOK <span class="star">★★</span></b><span class="zhn2">只走到最後一個要求</span><span class="sl">Slide 28 to 29</span></button><button type="button" class="algcard" role="listitem" data-alg-open="ds8-6"><span class="an">Choice</span><b>Selecting an algorithm</b><span class="zhn2">怎麼選演算法</span><span class="sl">Slide 30</span></button></div>
 
-<div class="algp" data-alg="ds8-1" data-menu="ds8" hidden>
+<div class="fullonly algp" data-alg="ds8-1" data-menu="ds8" hidden>
 <h4 class="alg"><span class="an">Order</span>FCFS (First-Come, First-Served)<span class="sl">Slide 21</span><span class="zhn">先到先服務</span></h4>
 <p>Serve requests in the order they arrive. Fair, but the head swings wildly across the disk.<span class="zhn">照到達順序服務。公平，但讀寫頭在磁碟上大幅來回擺動。</span></p>
 <div class="calc">53 → 98 → 183 → 37 → 122 → 14 → 124 → 65 → 67
@@ -956,7 +964,7 @@ average I/O    = 5 + 4.17 + 0.03 + 0.1 ≈ 9.30 ms
 <div class="algback"><button class="btn" type="button" data-alg-back>↑ Back to menu</button></div>
 </div>
 
-<div class="algp" data-alg="ds8-2" data-menu="ds8" hidden>
+<div class="fullonly algp" data-alg="ds8-2" data-menu="ds8" hidden>
 <h4 class="alg"><span class="an">Greedy</span>SSTF (Shortest Seek Time First)<span class="sl">Slide 22 to 23</span><span class="zhn">最短尋找時間優先</span></h4>
 <p>Select the request with the <b>minimum seek time from the current head position</b>. A form of SJF scheduling; <b>may cause starvation</b> of some requests (far-away requests keep getting skipped).<span class="zhn">選離<b>目前讀寫頭最近</b>的要求。是 SJF 的一種；<b>可能讓某些要求飢餓</b>（遠的一直被跳過）。</span></p>
 <div class="calc">53 → 65 → 67 → 37 → 14 → 98 → 122 → 124 → 183
@@ -966,7 +974,7 @@ average I/O    = 5 + 4.17 + 0.03 + 0.1 ≈ 9.30 ms
 <div class="algback"><button class="btn" type="button" data-alg-back>↑ Back to menu</button></div>
 </div>
 
-<div class="algp" data-alg="ds8-3" data-menu="ds8" hidden>
+<div class="fullonly algp" data-alg="ds8-3" data-menu="ds8" hidden>
 <h4 class="alg"><span class="an">Sweep</span>SCAN (elevator algorithm)<span class="sl">Slide 24 to 25</span><span class="zhn">電梯演算法</span></h4>
 <p>The arm starts at one end of the disk and moves toward the other end, servicing requests until it gets to <b>the end of the disk</b>, where the head movement is reversed and servicing continues. If requests are uniformly dense, the largest density is at the other end and those requests wait the longest.<span class="zhn">手臂從磁碟一端往另一端移，沿路服務要求，一直走到<b>磁碟的盡頭</b>才回頭，回程繼續服務。若要求平均分布，回頭時另一端累積的最多，它們等最久。</span></p>
 <div class="calc">head moving toward 0:
@@ -978,7 +986,7 @@ average I/O    = 5 + 4.17 + 0.03 + 0.1 ≈ 9.30 ms
 <div class="algback"><button class="btn" type="button" data-alg-back>↑ Back to menu</button></div>
 </div>
 
-<div class="algp" data-alg="ds8-4" data-menu="ds8" hidden>
+<div class="fullonly algp" data-alg="ds8-4" data-menu="ds8" hidden>
 <h4 class="alg"><span class="an">Sweep</span>C-SCAN (Circular SCAN)<span class="sl">Slide 26 to 27</span><span class="zhn">環狀掃描</span></h4>
 <p>Provides a <b>more uniform wait time</b> than SCAN. The head moves from one end to the other servicing requests; when it reaches the other end it immediately returns to the beginning <b>without servicing any requests on the return trip</b>. Treats the cylinders as a circular list that wraps from the last cylinder to the first.<span class="zhn">等待時間比 SCAN <b>更平均</b>。讀寫頭從一端往另一端移、沿路服務；到底之後立刻回到開頭，<b>回程不服務任何要求</b>。把 cylinder 當成環狀串列，從最後一個接回第一個。</span></p>
 <div class="calc">head moving toward 199:
@@ -995,7 +1003,7 @@ average I/O    = 5 + 4.17 + 0.03 + 0.1 ≈ 9.30 ms
 <div class="algback"><button class="btn" type="button" data-alg-back>↑ Back to menu</button></div>
 </div>
 
-<div class="algp" data-alg="ds8-5" data-menu="ds8" hidden>
+<div class="fullonly algp" data-alg="ds8-5" data-menu="ds8" hidden>
 <h4 class="alg"><span class="an">Sweep</span>LOOK and C-LOOK<span class="sl">Slide 28 to 29</span><span class="zhn">LOOK 與 C-LOOK</span></h4>
 <p><b>LOOK</b> is a version of SCAN and <b>C-LOOK</b> a version of C-SCAN: the arm only goes as far as the <b>last request</b> in each direction, then reverses immediately, without first going all the way to the end of the disk.<span class="zhn"><b>LOOK</b> 是 SCAN 的版本、<b>C-LOOK</b> 是 C-SCAN 的版本：手臂每個方向只走到<b>最後一個要求</b>就立刻回頭，不必先走到磁碟盡頭。</span></p>
 <div class="calc">LOOK, head moving toward 0:
@@ -1016,7 +1024,7 @@ C-LOOK，往 199 的方向：
 <div class="algback"><button class="btn" type="button" data-alg-back>↑ Back to menu</button></div>
 </div>
 
-<div class="algp" data-alg="ds8-6" data-menu="ds8" hidden>
+<div class="fullonly algp" data-alg="ds8-6" data-menu="ds8" hidden>
 <h4 class="alg"><span class="an">Choice</span>Selecting a disk-scheduling algorithm<span class="sl">Slide 30</span><span class="zhn">怎麼選</span></h4>
 <ul>
 <li><b>SSTF</b> is common and has a natural appeal.<span class="zhn"><b>SSTF</b> 很常見、直覺。</span></li>
@@ -1037,11 +1045,11 @@ C-LOOK，往 199 的方向：
 <div class="algback"><button class="btn" type="button" data-alg-back>↑ Back to menu</button></div>
 </div>
 
-<div class="widget" data-w="disk"></div>
+<div class="fullonly widget" data-w="disk"></div>
 
-<h3 data-sec="8.5">8.5 RAID Structure <span class="star">★★★</span><span class="zhn">RAID 結構</span></h3>
-<div class="box en"><span class="lbl">ANSWER: RAID</span>RAID (redundant array of inexpensive / independent disks) uses multiple disk drives to provide reliability via redundancy. Disk striping uses a group of disks as one storage unit to improve performance; mirroring and parity store redundant data to improve reliability. RAID is arranged into six different levels.<div class="zhtr"><span>中文</span>RAID（容錯式磁碟陣列）用多顆磁碟靠冗餘提供可靠性。striping（分散寫入）把一組磁碟當一個儲存單位以提升效能；mirroring（鏡像）和 parity（同位）存冗餘資料以提升可靠性。RAID 分成六個等級。</div></div>
-<ul>
+<h3 data-sec="8.5">8.5 RAID Structure <span class="star">★★★</span><span class="zhn">RAID 結構</span></h3><ul class="qk"><li><b>striping</b> 提高效能、<b>mirroring / parity</b> 提高可靠性。</li><li>RAID 0 只 striping；1 鏡像；5 parity 分散在各碟；6 兩組冗餘（P + Q）；<b>1+0</b>（先鏡像再 striping）比 0+1 可靠。</li><li>鏡像的 <b>MTTDL = MTTF² ÷ (2 × MTTR)</b>；hot spare 縮短 MTTR。<span class="qx">例：MTTF 100,000 h、MTTR 10 h → 100,000² ÷ 20 = 5 × 10⁸ h ≈ 57,000 年。</span></li></ul>
+<div class="fullonly box en"><span class="lbl">ANSWER: RAID</span>RAID (redundant array of inexpensive / independent disks) uses multiple disk drives to provide reliability via redundancy. Disk striping uses a group of disks as one storage unit to improve performance; mirroring and parity store redundant data to improve reliability. RAID is arranged into six different levels.<div class="zhtr"><span>中文</span>RAID（容錯式磁碟陣列）用多顆磁碟靠冗餘提供可靠性。striping（分散寫入）把一組磁碟當一個儲存單位以提升效能；mirroring（鏡像）和 parity（同位）存冗餘資料以提升可靠性。RAID 分成六個等級。</div></div>
+<ul class="fullonly">
 <li>Redundancy increases the <b>mean time to failure</b>. <b>Mean time to repair</b> = exposure time when another failure could cause data loss. <b>Mean time to data loss</b> is based on both.<span class="zhn">冗餘提高<b>平均故障間隔</b>。<b>平均修復時間</b>＝這段時間內再壞一顆就會掉資料。<b>平均資料遺失時間</b>由這兩者決定。</span></li>
 <li>Frequently combined with <b>NVRAM</b> to improve write performance.<span class="zhn">常搭配 <b>NVRAM</b> 提升寫入效能。</span></li>
 </ul>
@@ -1050,7 +1058,7 @@ mean time to data loss = MTTF² / (2 × MTTR)
                        = 100,000² / (2 × 10) = 500 × 10^6 hours ≈ 57,000 years<span class="zhn">兩顆鏡像、每顆 MTTF = 100,000 小時、MTTR = 10 小時、各自獨立故障
 平均資料遺失時間 = MTTF² / (2 × MTTR)
                  = 100,000² / (2 × 10) = 500 × 10^6 小時 ≈ 57,000 年</span></div>
-<ul>
+<ul class="fullonly">
 <li><b>Disk striping</b>: bit-level (bit i to disk i) or block-level (block i to disk i).<span class="zhn"><b>Striping</b>：bit 層級（第 i 個 bit 到第 i 顆）或 block 層級（第 i 塊到第 i 顆）。</span></li>
 <li><b>Mirroring / shadowing</b> (RAID 1) keeps a duplicate of each disk. <b>Striped mirrors (RAID 1+0)</b> or <b>mirrored stripes (RAID 0+1)</b> give high performance and high reliability. <b>Block-interleaved parity (RAID 4, 5, 6)</b> uses much less redundancy.<span class="zhn"><b>鏡像</b>（RAID 1）每顆磁碟都有複本。<b>RAID 1+0</b>（先鏡像再 striping）或 <b>RAID 0+1</b>（先 striping 再鏡像）兼顧高效能與高可靠性。<b>區塊交錯同位（RAID 4、5、6）</b>冗餘少很多。</span></li>
 <li>RAID inside a storage array can still fail if the array fails, so automatic <b>replication</b> between arrays is common. A few <b>hot-spare</b> disks are left unallocated to replace a failed disk automatically and have data rebuilt onto them.<span class="zhn">儲存陣列本身壞掉時裡面的 RAID 也救不了，所以陣列之間常做自動<b>複製</b>。保留幾顆 <b>hot spare</b>，壞一顆時自動頂上並重建資料。</span></li>
@@ -1081,14 +1089,14 @@ mean time to data loss = MTTF² / (2 × MTTR)
 <text x="540" y="132" text-anchor="middle" fill="#b3261e" font-weight="bold">P</text><text x="586" y="132" text-anchor="middle">C1</text><text x="632" y="132" text-anchor="middle">C2</text></g>
 <text data-step="8" x="10" y="120" font-size="12">0: striping only</text><text data-step="8" x="200" y="120" font-size="12">1: mirror copy</text><text data-step="8" x="340" y="120" font-size="12">4: one parity disk</text><text data-step="8" x="340" y="138" font-size="12">5: parity rotates →</text>
 </svg><div class="cap">RAID 0, 1, 4 and 5 side by side: the red P blocks are parity; in RAID 5 they move from disk to disk.<span class="zhn">RAID 0、1、4、5 並排：紅色 P 是同位；RAID 5 的同位輪流放在不同磁碟。</span></div></div>
-<h4>Other Features and Extensions<span class="zhn">其他功能與延伸</span></h4>
-<ul>
+<h4 class="fullonly">Other Features and Extensions<span class="zhn">其他功能與延伸</span></h4>
+<ul class="fullonly">
 <li><b>Snapshot</b>: a view of the file system before a set of changes take place (at a point in time). <b>Replication</b>: automatic duplication of writes between separate sites, for redundancy and disaster recovery; synchronous or asynchronous. <b>Hot spare</b>: an unused disk automatically used to replace a failed disk and rebuild the RAID set, decreasing the mean time to repair.<span class="zhn"><b>Snapshot</b>：某一時間點、一批修改發生前的檔案系統樣子。<b>Replication</b>：在不同地點之間自動複製寫入，做冗餘與災難復原；可同步或非同步。<b>Hot spare</b>：閒置磁碟，有磁碟壞掉時自動頂上並重建 RAID，降低平均修復時間。</span></li>
 <li>RAID alone does <b>not prevent or detect data corruption</b> or other errors, just disk failures. <b>Solaris ZFS</b> adds <b>checksums</b> of all data and metadata, kept with the pointer to the object, so it can detect and correct corruption. ZFS also removes volumes and partitions: disks are allocated in <b>pools</b>, and file systems in a pool share it, using and releasing space like <code>malloc()</code> and <code>free()</code>.<span class="zhn">RAID 本身<b>不能防止或偵測資料損毀</b>等錯誤，只能應付磁碟故障。<b>Solaris ZFS</b> 為所有資料與 metadata 加 <b>checksum</b>，跟指向物件的指標存在一起，能偵測並修正損毀。ZFS 也不用 volume 和 partition：磁碟放進<b>儲存池</b>，池裡的檔案系統共用空間，像 <code>malloc()</code>、<code>free()</code> 一樣取用與釋放。</span></li>
 </ul>
 
-<h3 data-sec="8.6">8.6 Stable-Storage Implementation <span class="star">★★</span><span class="zhn">穩定儲存的實作</span></h3>
-<ul>
+<h3 data-sec="8.6">8.6 Stable-Storage Implementation <span class="star">★★</span><span class="zhn">穩定儲存的實作</span></h3><ul class="qk"><li><b>stable storage</b>：資料永遠不會遺失；一次寫入有 successful、partial failure、total failure 三種結果。</li><li>每個 logical block 存 <b>2 份</b>：先寫第一份，成功才寫第二份，兩份都成功才算完成。</li></ul>
+<ul class="fullonly">
 <li>The <b>write-ahead log</b> scheme requires <b>stable storage</b>: storage whose data is never lost (due to failure, etc.).<span class="zhn"><b>write-ahead log</b> 需要<b>穩定儲存</b>：資料永遠不會因故障等原因遺失。</span></li>
 <li>To implement it: replicate information on more than one nonvolatile storage medium with <b>independent failure modes</b>, and update information in a controlled manner so the stable data can be recovered after any failure during transfer or recovery.<span class="zhn">實作：把資料複製在多個<b>故障模式互相獨立</b>的非揮發性媒介上，並以受控的方式更新，任何傳輸或恢復中的故障之後都能把資料救回來。</span></li>
 </ul>
@@ -1098,7 +1106,7 @@ mean time to data loss = MTTF² / (2 × MTTR)
 <tr><td>Partial failure</td><td class="l">A failure occurred in the midst of the transfer: only some sectors were written, and the sector being written may be corrupted.<span class="zhn">傳到一半故障：只寫了部分 sector，正在寫的那個可能已損壞。</span></td></tr>
 <tr><td>Total failure</td><td class="l">The failure occurred before the write started, so the previous data on disk remain intact.<span class="zhn">還沒開始寫就故障，磁碟上的舊資料完好。</span></td></tr>
 </table>
-<div class="box en"><span class="lbl">ANSWER: Two-copy write</span>The system maintains 2 physical blocks per logical block: (1) write to the 1st physical block; (2) when that succeeds, write to the 2nd; (3) declare the operation complete only after the second write completes successfully. If a failure occurs during a block write, the recovery procedure restores the block to a consistent state. Systems frequently use NVRAM as one of the physical copies to accelerate this.<div class="zhtr"><span>中文</span>每個邏輯區塊維護兩個實體區塊：(1) 先寫第一個；(2) 成功後再寫第二個；(3) 第二個也寫成功才宣告完成。寫到一半故障時，恢復程序會把區塊還原成一致的狀態。常用 NVRAM 當其中一份來加速。</div></div>
+<div class="fullonly box en"><span class="lbl">ANSWER: Two-copy write</span>The system maintains 2 physical blocks per logical block: (1) write to the 1st physical block; (2) when that succeeds, write to the 2nd; (3) declare the operation complete only after the second write completes successfully. If a failure occurs during a block write, the recovery procedure restores the block to a consistent state. Systems frequently use NVRAM as one of the physical copies to accelerate this.<div class="zhtr"><span>中文</span>每個邏輯區塊維護兩個實體區塊：(1) 先寫第一個；(2) 成功後再寫第二個；(3) 第二個也寫成功才宣告完成。寫到一半故障時，恢復程序會把區塊還原成一致的狀態。常用 NVRAM 當其中一份來加速。</div></div>
 
 <div class="sum"><b class="t">Chapter summary</b><span class="zhn"><b>Summary 本章總結</b></span><ul><li>Disk access = <b>seek time + rotational latency + transfer time</b> (+ controller overhead); average latency is half a rotation. SSDs have no seek or rotational latency; tape is cheap and slow (backup).<span class="zhn">磁碟存取＝<b>seek time＋旋轉延遲＋傳輸時間</b>（＋控制器負擔）；平均旋轉延遲是半圈。SSD 沒有 seek 和旋轉延遲；磁帶便宜但慢（拿來備份）。</span></li><li>A disk is a 1-D array of logical blocks mapped sequentially from the outermost cylinder inward.<span class="zhn">磁碟是一維邏輯區塊陣列，從最外圈 cylinder 往內依序對應。</span></li><li>Attachment: host-attached (SCSI, FC), storage arrays, <b>NAS</b> (files over the IP network, NFS / CIFS, iSCSI) and <b>SAN</b> (storage arrays on Fibre Channel switches).<span class="zhn">連接：host-attached（SCSI、FC）、儲存陣列、<b>NAS</b>（透過 IP 網路分享檔案，NFS／CIFS、iSCSI）、<b>SAN</b>（儲存陣列接在 FC 交換器上）。</span></li><li>Disk scheduling minimizes seek distance: <b>FCFS</b>, <b>SSTF</b> (can starve), <b>SCAN</b> (elevator), <b>C-SCAN</b> (uniform wait), <b>LOOK / C-LOOK</b> (turn at the last request). SSTF or LOOK is a reasonable default.<span class="zhn">磁碟排程要讓 seek 距離最小：<b>FCFS</b>、<b>SSTF</b>（會飢餓）、<b>SCAN</b>（電梯）、<b>C-SCAN</b>（等待平均）、<b>LOOK／C-LOOK</b>（走到最後一個要求就回頭）。預設用 SSTF 或 LOOK。</span></li><li><b>RAID</b> improves performance (striping) and reliability (mirroring, parity): levels 0 to 6, 0+1 and 1+0; hot spares, replication, snapshots; ZFS adds checksums.<span class="zhn"><b>RAID</b> 用 striping 提升效能、用鏡像與同位提升可靠性：等級 0 到 6、0+1、1+0；還有 hot spare、replication、snapshot；ZFS 加了 checksum。</span></li><li><b>Stable storage</b>: keep two physical copies and write them one after the other; the write is complete only when both succeed.<span class="zhn"><b>穩定儲存</b>：存兩份實體複本、一份寫完再寫另一份；兩份都成功才算完成。</span></li></ul></div>
 <div class="trap"><b class="t">Common trap</b><span class="zhn"><b>易錯點</b></span><ul><li>Average rotational latency is <b>half</b> a rotation: 7200 RPM → 8.33 ms per turn → 4.17 ms.<span class="zhn">平均旋轉延遲是<b>半圈</b>：7200 RPM → 一圈 8.33 ms → 4.17 ms。</span></li><li>SCAN goes to the <b>end of the disk</b> before turning; LOOK turns at the <b>last request</b>. Always state the direction.<span class="zhn">SCAN 要走到<b>磁碟盡頭</b>才回頭；LOOK 在<b>最後一個要求</b>就回頭。一定要寫方向。</span></li><li>C-SCAN and C-LOOK do <b>not</b> serve requests on the return trip; say whether you count the return jump.<span class="zhn">C-SCAN、C-LOOK 回程<b>不服務</b>；要寫清楚有沒有把回程算進去。</span></li><li>SSTF may <b>starve</b> far requests and is not optimal.<span class="zhn">SSTF 可能讓遠的要求<b>飢餓</b>，而且不是最佳解。</span></li><li>RAID 0 has <b>no</b> redundancy; RAID 4 keeps parity on one disk, RAID 5 spreads it; RAID 6 survives two failures.<span class="zhn">RAID 0 <b>沒有</b>冗餘；RAID 4 同位放一顆、RAID 5 分散放；RAID 6 可壞兩顆。</span></li><li>RAID protects against disk failure, <b>not</b> data corruption (that is what ZFS checksums are for). NAS shares files, SAN shares blocks.<span class="zhn">RAID 防的是磁碟故障，<b>不是</b>資料損毀（那要靠 ZFS checksum）。NAS 分享檔案、SAN 分享區塊。</span></li></ul></div>
@@ -1213,7 +1221,7 @@ mean time to data loss = MTTF² / (2 × MTTR)
 <script src="../../assets/ezgenw.js?v=5097c1bd"></script>
 <script src="../../assets/ezsubject.js?v=9c224274"></script>
 <script src="../../assets/ezfill.js?v=956d6bee"></script>
-<script src="app.js?v=467575d2"></script>
+<script src="app.js?v=cd265c3b"></script>
 <script src="../../assets/eztraps.js?v=d779a370" defer></script>
 
 <script src="../../assets/ezquiz.js?v=4555b4c8"></script>

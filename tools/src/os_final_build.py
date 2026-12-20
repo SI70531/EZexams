@@ -8,6 +8,7 @@ from written import W
 sys.path.insert(0, os.path.join(HERE, "os-final"))
 from past1 import PAST, TOPICS
 from mc import MC
+import os_final_quick
 
 REPO = os.path.dirname(os.path.dirname(HERE))
 MID = REPO + "/operating-systems/midterm"
@@ -154,6 +155,7 @@ page = head + "\n\n" + home + "\n" + "\n".join(chapters) + "\n" + traps + "\n" +
 import re as _re  # answer boxes of the AI written questions (assets/ezfill.js); the mock exams are side-panel pages now
 page, _n = _re.subn(r'(<script src="app\.js[^"]*"></script>)', r'<script src="../../assets/ezfill.js"></script>\n\1', page, count=1)
 assert _n == 1, "app.js script tag not found"
+page = os_final_quick.apply(page)  # Quick read (default) / Full notes, like the economics final
 open(OUT + "/index.html", "w", encoding="utf-8").write(page)
 
 # ---------- quiz.js ----------
@@ -255,5 +257,6 @@ a += """
 (function(){const s=document.createElement("style");s.textContent=".gres.selfck .selfpts{list-style:none;margin:8px 0 0;padding:0}.gres.selfck .selfpts li{padding:4px 0;border-top:1px dashed var(--line,#ddd)}.gres.selfck .selfpts li:first-child{border-top:0}.gres.selfck label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.gres.selfck input{margin-top:5px;flex:none}";document.head.appendChild(s);
 document.querySelectorAll(".exq .grade").forEach(b=>b.textContent="Check answer");document.querySelectorAll(".examtools .gradeall").forEach(b=>b.textContent="Check all");})();
 """
+a += "\n" + open(os.path.join(HERE, "os_final_quick.js"), encoding="utf-8").read()
 open(OUT + "/app.js", "w", encoding="utf-8").write(a)
 print("ok", len(page), len(a), len(KEYS_MORE))

@@ -191,6 +191,7 @@ CSS = """<style>/* Quick read (default) vs. full notes, economics final */
 .note:not(.quick) .qk{display:none}
 .note .qk .qx{display:block;margin:.15em 0 .35em;color:var(--muted);font-size:.92em}
 .note.quick .fullonly{display:none}
+body.qkmode .ilx{display:none}
 .qkbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
 .qkbar .btn[aria-pressed="true"]{outline:2px solid currentColor}
 </style>"""

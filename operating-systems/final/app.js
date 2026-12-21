@@ -38,6 +38,8 @@ window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h
 /* AI practice, one question at a time (assets/ezgen.js); chapter exercises are made on demand, answers stay on the Worker */
 /* 2026-12-19: the AI chapter questions were replaced by fixed ones; answers saved for the old AI slots are cleared once */
 if(!S.noAi1219){["ch6","ch7","ch8"].forEach(c=>{if(S.quiz)delete S.quiz[c];if(S.gen)delete S.gen[c];});S.noAi1219=1;try{save();}catch(e){}}
+/* 2026-12-21: 10 questions per chapter instead of 20; saved answers point at the old order, so they are cleared once */
+if(!S.mc10_1221){["ch6","ch7","ch8"].forEach(c=>{if(S.quiz)delete S.quiz[c];});S.mc10_1221=1;try{save();}catch(e){}}
 if(window.EZGEN)EZGEN.attach({course:"Operating Systems",s:"osf",ai:[],fixed:[],scope:{},get:()=>S,quiz:()=>QUIZ,save:()=>save(),render:c=>{renderQuiz(c);renderTabs(c)},renderAll:()=>{Object.keys(QUIZ).forEach(renderQuiz);renderTabs(S.last)}});
 
 /* ---------- quizzes ---------- */

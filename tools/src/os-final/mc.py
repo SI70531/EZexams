@@ -387,3 +387,10 @@ if __name__ == "__main__":
             for i, w in enumerate(q["w"]):
                 if i != q["a"]: assert not w.startswith("對："), q["q"]
         print(k, Counter(q["a"] for q in v))
+
+# 2026-12-21: 10 questions per chapter (was 20). Kept one question per main topic, calculations included; the
+# indexes refer to the 20-question lists above.
+KEEP = {"ch6": [1, 2, 6, 8, 11, 13, 14, 15, 17, 19],
+        "ch7": [1, 3, 5, 7, 8, 9, 11, 14, 16, 17],
+        "ch8": [1, 2, 6, 7, 9, 10, 11, 13, 14, 15]}
+MC = {c: [MC[c][i] for i in KEEP[c]] for c in MC}

@@ -394,3 +394,8 @@ KEEP = {"ch6": [1, 2, 6, 8, 11, 13, 14, 15, 17, 19],
         "ch7": [1, 3, 5, 7, 8, 9, 11, 14, 16, 17],
         "ch8": [1, 2, 6, 7, 9, 10, 11, 13, 14, 15]}
 MC = {c: [MC[c][i] for i in KEEP[c]] for c in MC}
+
+# 2026-12-22: 5 questions per chapter; indexes into the 10 kept above, chosen not to repeat the chapter's
+# Short Answer and Essay topics.
+KEEP5 = {"ch6": [0, 1, 4, 5, 9], "ch7": [2, 5, 6, 7, 9], "ch8": [0, 3, 5, 8, 9]}
+MC = {c: [MC[c][i] for i in KEEP5[c]] for c in MC}

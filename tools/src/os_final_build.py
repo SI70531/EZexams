@@ -5,6 +5,9 @@ import json, re, html, sys, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from written import W
+# 2026-12-22: 3 Short Answer + 3 Essay per chapter (indexes into written.py's 11 questions per chapter)
+W_KEEP = {"ch6": [0, 2, 3, 6, 8, 10], "ch7": [0, 1, 3, 5, 6, 7], "ch8": [0, 2, 3, 5, 6, 7]}
+W = {c: [W[c][i] for i in W_KEEP[c]] for c in W}
 sys.path.insert(0, os.path.join(HERE, "os-final"))
 from past1 import PAST, TOPICS
 from mc import MC
@@ -160,7 +163,7 @@ open(OUT + "/index.html", "w", encoding="utf-8").write(page)
 
 # ---------- quiz.js ----------
 quiz = """/* operating-systems final question bank (QUIZ).
-   Fixed chapter questions (10 per chapter, tools/src/os-final/mc.py): each option has a written explanation (w) and a
+   Fixed chapter questions (5 per chapter, tools/src/os-final/mc.py): each option has a written explanation (w) and a
    key point (pt), shown by assets/ezexplain.js. No AI questions, no AI explanations, no AI grading on this page. */
 window.EZ_NOAI=true;
 const QUIZ = {
@@ -191,7 +194,7 @@ rep('const KEY="os-midterm-v1";', 'const KEY="os-final-v1";')
 a = re.sub(r"/\* 2026-10-26: some ch1/ch2/ch5.*?\n\(function\(\)\{const MIG=.*?\n.*?save\(\);\}\)\(\);\n", "", a, count=1, flags=re.S)
 rep('const PID={home:0,ch1:1,ch2:2,ch3:3,ch4:4,ch5:5,past:6,"mock-a":7,"mock-b":8,review:9};', 'const PID={home:0,ch6:6,ch7:7,ch8:8,traps:9,past:11,review:10};')
 rep('const c=["ch1","ch2","ch3","ch4","ch5"].filter(c=>procState(c).state==="terminated").length;return {state:"running",done:c,n:5};', 'const c=["ch6","ch7","ch8"].filter(c=>procState(c).state==="terminated").length;return {state:"running",done:c,n:3};')
-rep('if(window.EZGEN)EZGEN.attach({course:"Operating Systems",s:"os",ai:["ch1","ch2","ch3","ch4","ch5"]', '/* 2026-12-19: the AI chapter questions were replaced by fixed ones; answers saved for the old AI slots are cleared once */\nif(!S.noAi1219){["ch6","ch7","ch8"].forEach(c=>{if(S.quiz)delete S.quiz[c];if(S.gen)delete S.gen[c];});S.noAi1219=1;try{save();}catch(e){}}\n/* 2026-12-21: 10 questions per chapter instead of 20; saved answers point at the old order, so they are cleared once */\nif(!S.mc10_1221){["ch6","ch7","ch8"].forEach(c=>{if(S.quiz)delete S.quiz[c];});S.mc10_1221=1;try{save();}catch(e){}}\nif(window.EZGEN)EZGEN.attach({course:"Operating Systems",s:"osf",ai:[]')
+rep('if(window.EZGEN)EZGEN.attach({course:"Operating Systems",s:"os",ai:["ch1","ch2","ch3","ch4","ch5"]', '/* 2026-12-19: the AI chapter questions were replaced by fixed ones; answers saved for the old AI slots are cleared once */\nif(!S.noAi1219){["ch6","ch7","ch8"].forEach(c=>{if(S.quiz)delete S.quiz[c];if(S.gen)delete S.gen[c];});S.noAi1219=1;try{save();}catch(e){}}\n/* 2026-12-21: 10 questions per chapter instead of 20; saved answers point at the old order, so they are cleared once */\nif(!S.mc10_1221){["ch6","ch7","ch8"].forEach(c=>{if(S.quiz)delete S.quiz[c];});S.mc10_1221=1;try{save();}catch(e){}}\n/* 2026-12-22: 5 multiple choice, 3 short answer and 3 essay per chapter; saved answers point at the old order, so they are cleared once */\nif(!S.cut1222){[\"ch6\",\"ch7\",\"ch8\"].forEach(c=>{if(S.quiz)delete S.quiz[c];if(S.ex2)delete S.ex2[c+\"w\"];});S.cut1222=1;try{save();}catch(e){}}\nif(window.EZGEN)EZGEN.attach({course:"Operating Systems",s:"osf",ai:[]')
 rep('window.EZLAST={ch:"ch5",label:"Start past exam",go:"past"};', 'window.EZLAST={ch:"ch8",label:"Summary & traps",go:"traps"};')
 a = re.sub(r"const KEYS=\{\n.*?\n\};\n", "const KEYS={};\n", a, count=1, flags=re.S)
 rep("Operating Systems midterm exam", "Operating Systems final exam")
@@ -212,7 +215,7 @@ a = re.sub(r'EZgenw\.attach\(\{course:"Operating Systems",subject:"operating-sys
            '    blk("ch7w","ch7",["ch7"],document.querySelector(\'[data-exam="ch7w"]\')),\n'
            '    blk("ch8w","ch8",["ch8"],document.querySelector(\'[data-exam="ch8w"]\'))\n  ].filter', a, count=1, flags=re.S)
 # ---------- no AI (2026-12-19): fixed questions with written explanations; written answers are self-checked ----------
-# Multiple choice: QUIZ ch6/ch7/ch8 are the 30 fixed questions (10 per chapter) in os-final/mc.py (per-option explanations, assets/ezexplain.js).
+# Multiple choice: QUIZ ch6/ch7/ch8 are the 15 fixed questions (5 per chapter) in os-final/mc.py (per-option explanations, assets/ezexplain.js).
 # Short answer / essay (chapter parts and the past exam): "Check answer" opens the reference answer and a list of its
 # scoring points (weights from the keyword rules); the boxes the answer seems to cover start ticked, and you tick or
 # untick them yourself. The score is the sum of the ticked points. No Gemini grading, no Worker questions.

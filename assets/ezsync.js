@@ -327,7 +327,10 @@
         /* leaving or hiding the page: send what is waiting right away (keepalive lets it finish after the tab closes) */
         const leave=()=>{const sub=subjects[key];if(!(dirty[key]||sub.timer)||!on())return;clearTimeout(sub.timer);sub.timer=null;pushNow(key,true);};
         let lastPull=Date.now();
-        document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-lastPull>60000){lastPull=Date.now();pull(key,{reloadOnChange:!opts.noReload});}});
+        /* switching app or tab and locking the screen do not fire pagehide on phones and tablets, and timers are frozen while
+           hidden, so hiding the page uploads at once as well */
+        document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){leave();return;}
+          if(Date.now()-lastPull>60000){lastPull=Date.now();pull(key,{reloadOnChange:!opts.noReload});}});
         addEventListener("pagehide",leave);
       }
     },

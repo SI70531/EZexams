@@ -95,7 +95,22 @@ document.querySelectorAll(".exam").forEach(ex=>{
     const g=st.grade[q.id];const box=q.querySelector(".gres");const ta=q.querySelector("textarea");
     const stale=g&&g.ans!==ta.value.trim();
     q.classList.toggle("aigraded",!!(g&&g.ai&&!stale)); q.classList.toggle("kwgraded",!!(g&&!g.ai)); /* AI graded: no self-grading controls */
+    const fbs=q.dataset.fill?[...q.querySelectorAll("input.fb")].sort((a,b)=>a.dataset.b-b.dataset.b):[];
+    fbs.forEach(el=>el.classList.remove("ok","no"));
     if(!g){box.hidden=true;q.dataset.verdict="";return;}
+    if(g.fill){
+      const al=JSON.parse(q.dataset.fill),stale=g.ans!==q.querySelector("textarea").value.trim();let v=[];try{v=JSON.parse(g.ans||"[]");}catch(e){}
+      box.hidden=false;q.dataset.verdict=stale?"":g.verdict;q.classList.add("kwgraded");
+      box.className="gres "+(stale?"stale":g.verdict);box.innerHTML="";
+      const h=document.createElement("div");h.className="ghead";h.textContent=g.score+" / "+q.dataset.pts+" pts"+(stale?" (answer changed; press Check answer again)":"");box.appendChild(h);
+      if(stale)return;
+      al.forEach((a,i)=>{const ok=!!g.ok[i];if(fbs[i])fbs[i].classList.add(ok?"ok":"no");
+        const d=document.createElement("div");d.className=ok?"ok":"no";d.textContent="("+"ABCDEFGH"[i]+") "+(ok?"✓ Correct":"✗ Answer: "+a[0]);
+        if(!ok&&(v[i]||"").trim()){const b=document.createElement("button");b.type="button";b.className="btn";b.textContent="Mine means the same";
+          b.addEventListener("click",()=>{const o=g.ok.slice();o[i]=1;st.grade[q.id]=fillScore(+q.dataset.pts,o,g.ans);save();render(q);upd();});d.appendChild(b);}
+        box.appendChild(d);});
+      return;
+    }
     box.hidden=false;q.dataset.verdict=stale?"":g.verdict;
     if(g.self){
       const keys=(typeof KEYS_MORE!=="undefined"&&KEYS_MORE[q.id])||[];
@@ -132,6 +147,13 @@ document.querySelectorAll(".exam").forEach(ex=>{
     if(!one)list=list.filter(it=>it.ans);
     if(!list.length){stat.textContent="Nothing answered yet.";return;}
     list.forEach(it=>{
+      const fq=document.getElementById(it.id);
+      if(fq&&fq.dataset.fill){
+        const old=st.grade[it.id],same=old&&old.fill&&old.ans===it.ans,norm=t=>String(t).normalize("NFKC").toLowerCase().replace(/[\s\-_’'.,，。、()]/g,"");
+        let v=[];try{v=JSON.parse(it.ans||"[]");}catch(e){}
+        const ok=JSON.parse(fq.dataset.fill).map((al,i)=>(same&&old.ok[i])?1:al.some(x=>norm(x)===norm(v[i]||""))?1:0);
+        st.grade[it.id]=fillScore(it.pts,ok,it.ans);render(fq);return;
+      }
       const keys=(typeof KEYS_MORE!=="undefined"&&KEYS_MORE[it.id])||[];
       const old=st.grade[it.id];
       const ticks=old&&old.self&&old.ans===it.ans&&Array.isArray(old.ticks)?old.ticks:keys.map(k=>{try{return new RegExp(k.re,"i").test(it.ans);}catch(e){return false;}});
@@ -140,6 +162,10 @@ document.querySelectorAll(".exam").forEach(ex=>{
       render(q);
     });
     save();upd();stat.textContent=list.length>1?"Reference answers opened. Tick the points your answers cover.":"";
+  }
+  function fillScore(pts,ok,ans){
+    const sc=Math.round(pts*ok.filter(Boolean).length/ok.length*100)/100;
+    return {score:sc,verdict:sc>=pts?"correct":sc>0?"partial":"wrong",feedback:"",missing:[],ans,fill:true,ok:ok.slice()};
   }
   function selfScore(id,pts,ticks,ans){
     const keys=(typeof KEYS_MORE!=="undefined"&&KEYS_MORE[id])||[];
@@ -433,4 +459,28 @@ document.querySelectorAll(".exq .grade").forEach(b=>b.textContent="Check answer"
     h.appendChild(bar);});
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".qkbar .btn");if(!b)return;mode=b.dataset.mode;try{localStorage.setItem(KEY,mode);}catch(_){}apply();window.dispatchEvent(new Event("scroll"));});
   apply();
+})();
+
+/* fill-in-the-blank questions in the chapter parts: the boxes write into the question's hidden textarea, so saving,
+   syncing, progress and "Clear answer" work like the other written questions */
+(function(){
+  const s=document.createElement("style");
+  s.textContent=`.fillq .fl-line{line-height:2.4;margin:.4em 0}
+.fillq input.fb{font:inherit;color:var(--ink);text-align:center;border:0;border-bottom:2px solid #9a5a8f;background:rgba(216,165,208,.18);border-radius:6px 6px 0 0}
+.fillq input.il{width:10em;max-width:100%;padding:0 6px;margin:0 3px}
+.fillq .ffwrap{overflow-x:auto}.fillq .ffig{position:relative;min-width:560px;max-width:760px;margin:0 auto;container-type:inline-size}
+.fillq .ffig svg{display:block;width:100%;height:auto}
+.fillq .ffig input.fb{position:absolute;border:2px solid #9a5a8f;border-radius:6px;background:var(--bg);font-size:2.2cqw;line-height:3.8cqw;padding:0 4px}
+.fillq input.fb.ok{border-color:#1f7a4d}.fillq input.fb.no{border-color:#b3341f}
+.fillq .gres .ok{color:#1f7a4d}.fillq .gres .no{color:#b3341f}.fillq .gres .btn{margin-left:8px;padding:0 8px;font-size:.85em}`;
+  document.head.appendChild(s);
+  document.querySelectorAll(".exq.fillq").forEach(q=>{
+    const ta=q.querySelector("textarea"),boxes=[...q.querySelectorAll("input.fb")].sort((a,b)=>a.dataset.b-b.dataset.b);
+    let v=[];try{v=JSON.parse(ta.value||"[]");}catch(e){}
+    boxes.forEach((el,i)=>{el.value=v[i]||"";
+      el.addEventListener("input",()=>{const a=boxes.map(x=>x.value);ta.value=a.some(x=>x.trim())?JSON.stringify(a):"";ta.dispatchEvent(new Event("input",{bubbles:true}));});
+      el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();q.querySelector(".grade").click();}});
+    });
+    const clear=q._ezclear;q._ezclear=()=>{boxes.forEach(el=>{el.value="";el.classList.remove("ok","no");});if(clear)clear();};
+  });
 })();

@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.join(HERE, "os-final"))
 from past1 import PAST, TOPICS
 from mc import MC
 import os_final_quick
+import os_final_fill
 
 REPO = os.path.dirname(os.path.dirname(HERE))
 MID = REPO + "/operating-systems/midterm"
@@ -32,10 +33,10 @@ def chw(ch):
     etot = sum(q[0] for q in essay)
     total = 2 * len(short) + etot
     key = ch + "w"
-    h1 = "I. Short Answer (%d questions, 2 pts each, %d pts total)" % (len(short), 2 * len(short))
+    h1 = "I. Fill in the blanks (%d questions, 2 pts each, %d pts total)" % (len(short), 2 * len(short))
     h2 = "II. Essay (%d questions, %d pts total)" % (len(essay), etot)
     out = ['<div class="exam chw" data-exam="%s">' % key,
-           "<h2>Short Answer &amp; Essay (%d pts)</h2>" % total,
+           "<h2>Fill-in &amp; Essay (%d pts)</h2>" % total,
            '<div class="examtools"><span class="score"></span><span class="timer" hidden></span><button class="btn tbtn" type="button" hidden>Start timer</button><button class="btn primary gradeall" type="button">Grade all</button><button class="btn reset" type="button">Clear answer</button><span class="gmsg"></span></div><p class="box tip nogradenote">This uses keyword matching for automatic grading: you get credit for including the required terms (English or Chinese) or numbers. The score is only a reference; always open the reference answer to compare.</p>']
     bank = []
     n = 0
@@ -46,6 +47,14 @@ def chw(ch):
             qid = "%s-%d" % (key, n)
             lab = "%s%d · %g" % (pre, j, pts)
             rows = 3 if pts == 2 else 5
+            if part == 1:  # short questions: fill in the blanks (os_final_fill.py)
+                qid = "%s-f%d" % (key, j)
+                body, ans = os_final_fill.render(ch, j, os_final_fill.FILL[ch][j - 1])
+                out.append('<div class="exq fillq" id="%s" data-pts="%g" data-fill="%s"><div class="qtext"><p class="q"><span class="pts">%s</span>Fill in the blanks. You may answer in Chinese.</p>%s</div><textarea id="%s-a" hidden></textarea><div class="gradebar"><button class="btn grade" type="button">Check answer</button><span class="gstat"></span></div><div class="gres" hidden></div><details class="qa"><summary>Show reference answer</summary><div class="inner">' % (qid, pts, os_final_fill.attr(ans), lab, body, qid))
+                out.append('<div class="box en"><span class="lbl">ANSWER</span>%s<div class="zhtr"><span>中文</span>%s</div></div>' % (en, zh))
+                out.append("</div></details></div>")
+                bank.append({"l": lab, "q": plain(q), "r": "ANSWER\n" + plain(en) + "\n中文\n" + plain(zh), "p": pts, "c": head})
+                continue
             out.append('<div class="exq" id="%s" data-pts="%g"><div class="qtext"><p class="q"><span class="pts">%s</span>%s</p></div><label class="small" for="%s-a">Your answer</label><textarea id="%s-a" rows="%d" placeholder="Write your answer here (English or Chinese is fine)"></textarea><div class="gradebar"><button class="btn grade" type="button">Grade this question</button><span class="gstat"></span></div><div class="gres" hidden></div><details class="qa"><summary>Show reference answer</summary><div class="inner">' % (qid, pts, lab, q, qid, qid, rows))
             out.append('<div class="box en"><span class="lbl">ANSWER</span>%s<div class="zhtr"><span>中文</span>%s</div></div>' % (en, zh))
             out.append("</div></details></div>")
@@ -253,6 +262,40 @@ rep("""    box.hidden=false;q.dataset.verdict=stale?"":g.verdict;""", """    box
         const sp=document.createElement("span");sp.textContent=k.k+"（"+(Math.round(k.w*100)/100)+" pts）";lb.append(cb,sp);li.appendChild(lb);ul.appendChild(li);});
       box.appendChild(ul);return;
     }""")
+# fill-in items: graded box by box, drawn with the accepted answer for each wrong box
+rep("""    list.forEach(it=>{
+      const keys=(typeof KEYS_MORE!=="undefined"&&KEYS_MORE[it.id])||[];
+      const old=st.grade[it.id];""", r"""    list.forEach(it=>{
+      const fq=document.getElementById(it.id);
+      if(fq&&fq.dataset.fill){
+        const old=st.grade[it.id],same=old&&old.fill&&old.ans===it.ans,norm=t=>String(t).normalize("NFKC").toLowerCase().replace(/[\s\-_’'.,，。、()]/g,"");
+        let v=[];try{v=JSON.parse(it.ans||"[]");}catch(e){}
+        const ok=JSON.parse(fq.dataset.fill).map((al,i)=>(same&&old.ok[i])?1:al.some(x=>norm(x)===norm(v[i]||""))?1:0);
+        st.grade[it.id]=fillScore(it.pts,ok,it.ans);render(fq);return;
+      }
+      const keys=(typeof KEYS_MORE!=="undefined"&&KEYS_MORE[it.id])||[];
+      const old=st.grade[it.id];""")
+rep("""  function selfScore(id,pts,ticks,ans){""", """  function fillScore(pts,ok,ans){
+    const sc=Math.round(pts*ok.filter(Boolean).length/ok.length*100)/100;
+    return {score:sc,verdict:sc>=pts?"correct":sc>0?"partial":"wrong",feedback:"",missing:[],ans,fill:true,ok:ok.slice()};
+  }
+  function selfScore(id,pts,ticks,ans){""")
+rep("""    if(!g){box.hidden=true;q.dataset.verdict="";return;}""", """    const fbs=q.dataset.fill?[...q.querySelectorAll("input.fb")].sort((a,b)=>a.dataset.b-b.dataset.b):[];
+    fbs.forEach(el=>el.classList.remove("ok","no"));
+    if(!g){box.hidden=true;q.dataset.verdict="";return;}
+    if(g.fill){
+      const al=JSON.parse(q.dataset.fill),stale=g.ans!==q.querySelector("textarea").value.trim();let v=[];try{v=JSON.parse(g.ans||"[]");}catch(e){}
+      box.hidden=false;q.dataset.verdict=stale?"":g.verdict;q.classList.add("kwgraded");
+      box.className="gres "+(stale?"stale":g.verdict);box.innerHTML="";
+      const h=document.createElement("div");h.className="ghead";h.textContent=g.score+" / "+q.dataset.pts+" pts"+(stale?" (answer changed; press Check answer again)":"");box.appendChild(h);
+      if(stale)return;
+      al.forEach((a,i)=>{const ok=!!g.ok[i];if(fbs[i])fbs[i].classList.add(ok?"ok":"no");
+        const d=document.createElement("div");d.className=ok?"ok":"no";d.textContent="("+"ABCDEFGH"[i]+") "+(ok?"✓ Correct":"✗ Answer: "+a[0]);
+        if(!ok&&(v[i]||"").trim()){const b=document.createElement("button");b.type="button";b.className="btn";b.textContent="Mine means the same";
+          b.addEventListener("click",()=>{const o=g.ok.slice();o[i]=1;st.grade[q.id]=fillScore(+q.dataset.pts,o,g.ans);save();render(q);upd();});d.appendChild(b);}
+        box.appendChild(d);});
+      return;
+    }""")
 a = re.sub(r"if\(window\.EZgenw\)\{\n  const T=k=>.*?\n\}\n", "", a, count=1, flags=re.S)
 assert "EZgenw.attach" not in a
 a += """
@@ -261,5 +304,6 @@ a += """
 document.querySelectorAll(".exq .grade").forEach(b=>b.textContent="Check answer");document.querySelectorAll(".examtools .gradeall").forEach(b=>b.textContent="Check all");})();
 """
 a += "\n" + open(os.path.join(HERE, "os_final_quick.js"), encoding="utf-8").read()
+a += "\n" + open(os.path.join(HERE, "os_final_fill.js"), encoding="utf-8").read()
 open(OUT + "/app.js", "w", encoding="utf-8").write(a)
 print("ok", len(page), len(a), len(KEYS_MORE))

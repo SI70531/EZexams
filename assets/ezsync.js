@@ -271,12 +271,12 @@
         /* this device is as new or newer, but the cloud may still hold answers it does not have (from another device,
            or the two clocks disagree): merge question by question, never skip the download */
         const local=localStr?JSON.parse(localStr):null;
-        let changed=false;
+        let changed="";
         if(local&&sub.merge){const merged=sub.merge(local,remote.data);
-          if(content(merged)!==content(local)){set(key,JSON.stringify(merged));changed=true;}}
+          if(content(merged)!==content(local)){set(key,JSON.stringify(merged));changed=content(merged);}}
         if(localAt>(remote.updatedAt||0))await push(key);
         set(LS.last,String(Date.now()));emit("ok","Synced");okNow();
-        if(changed&&reloadOnChange&&redraw())return;
+        if(changed&&reloadOnChange&&redraw(changed))return;
         sessionStorage.removeItem("ezsync-reload");
       }
     }catch(e){failed(e,"pull");retryLater(key,e);}
@@ -325,8 +325,10 @@
   /* same content? (the cloud returns object keys in another order, and "last" is only the open tab) */
   const stable=o=>Array.isArray(o)?"["+o.map(stable).join()+"]":o&&typeof o==="object"?"{"+Object.keys(o).sort().filter(k=>o[k]!==undefined).map(k=>JSON.stringify(k)+":"+stable(o[k])).join()+"}":JSON.stringify(o);
   const content=o=>stable(Object.assign({},o,{last:undefined}));
-  /* the page was drawn from the old copy: draw it again (at most twice in a row) */
-  function redraw(){const n=+(sessionStorage.getItem("ezsync-reload")||0);if(n<2){sessionStorage.setItem("ezsync-reload",String(n+1));location.reload();return true;}return false;}
+  /* the page was drawn from the old copy: draw it again, once for each new content (the page may trim what it cannot
+     show, e.g. answers to removed questions, and that difference must not reload it again) */
+  function redraw(str){if(sessionStorage.getItem("ezsync-drawn")===str)return false;
+    try{sessionStorage.setItem("ezsync-drawn",str);}catch(e){return false;}location.reload();return true;}
   window.EZSync={
     autoLogin,
     register(key,opts={}){

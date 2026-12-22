@@ -811,7 +811,7 @@ assert 's:"econf"' in a
 rep('const EXORD=["y110","y112","y113","mock-1"]', "const EXORD=[]")
 rep('else{nb.textContent="Start mock exam 1";nb.dataset.go="mock-1";}', 'else{nb.textContent="Summary & traps";nb.dataset.go="traps";}')
 rep('p.textContent="All done. Before the exam, go over Review and clear the top mistakes first.";', 'p.textContent="All done. Before the exam, read Summary & traps and redo the questions you got wrong.";')
-rep('const CHS=Object.keys(QUIZ).filter(k=>/^ch\\d+$/.test(k));', 'const CHS=VIEWS.map(v=>v[0]).filter(k=>/^ch\\d+$/.test(k)&&QUIZ[k]); /* recommended reading order, same as the tabs */\n/* 2026-12-19: the AI chapter questions were removed (Ch19 and Ch20 now have fixed questions); answers saved for the old AI slots no longer match, so they are cleared once */\nif(!S.noAi1219){CHS.forEach(c=>{if(S.quiz)delete S.quiz[c];if(S.gen)delete S.gen[c];});S.noAi1219=1;try{save();}catch(e){}}')
+rep('const CHS=Object.keys(QUIZ).filter(k=>/^ch\\d+$/.test(k));', 'const CHS=VIEWS.map(v=>v[0]).filter(k=>/^ch\\d+$/.test(k)&&QUIZ[k]); /* recommended reading order, same as the tabs */')
 rep("const c=CHS.filter(c=>quizStat(c).k>=QUIZ[c].length).length;", "const c=CHS.filter(c=>{const p=procState(c);return p.n>0&&p.done>=p.n;}).length;")
 rep("+'<span>MC '+s.r+'/'+s.k+' correct</span>'+", "+(s.n?'<span>MC '+s.r+'/'+s.k+' correct</span>':'')+")
 rep("if(!next&&s.k<s.n)next=", "if(!next&&(s.k<s.n||(h&&h.k<h.n)))next=")

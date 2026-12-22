@@ -18,8 +18,6 @@ const ABCD="ABCDEFGH";
 window.EZsame=(p,a)=>Array.isArray(a)?(Array.isArray(p)&&p.length===a.length&&a.every(x=>p.includes(x))):p===a;
 const letters=a=>(Array.isArray(a)?a:[a]).map(x=>ABCD[x]).join(", ");
 const CHS=VIEWS.map(v=>v[0]).filter(k=>/^ch\d+$/.test(k)&&QUIZ[k]); /* recommended reading order, same as the tabs */
-/* 2026-12-19: the AI chapter questions were removed (Ch19 and Ch20 now have fixed questions); answers saved for the old AI slots no longer match, so they are cleared once */
-if(!S.noAi1219){CHS.forEach(c=>{if(S.quiz)delete S.quiz[c];if(S.gen)delete S.gen[c];});S.noAi1219=1;try{save();}catch(e){}}
 
 /* ---------- Chinese toggle ---------- */
 function applyZh(){document.body.classList.toggle("nozh",!!S.hideZh);document.querySelectorAll(".zhbtn").forEach(b=>{b.textContent=S.hideZh?"Show Chinese translation":"Hide Chinese translation (exam mode)";b.setAttribute("aria-pressed",String(!!S.hideZh));});}

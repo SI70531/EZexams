@@ -267,13 +267,18 @@
           if(n<2){sessionStorage.setItem("ezsync-reload",String(n+1));location.reload();return;}
         }
         sessionStorage.removeItem("ezsync-reload");
-      }else if(localAt>(remote.updatedAt||0)){
-        /* this device is newer, but the cloud may still hold answers from another device that this one never saw
-           (or the two clocks disagree): merge question by question before uploading instead of overwriting */
+      }else{
+        /* this device is as new or newer, but the cloud may still hold answers it does not have (from another device,
+           or the two clocks disagree): merge question by question, never skip the download */
         const local=localStr?JSON.parse(localStr):null;
-        if(local&&sub.merge){const merged=sub.merge(local,remote.data);if(sub.sig(merged)!==sub.sig(local))set(key,JSON.stringify(merged));}
-        await push(key);}
-      else{set(LS.last,String(Date.now()));emit("ok","Synced");okNow();sessionStorage.removeItem("ezsync-reload");}
+        let changed=false;
+        if(local&&sub.merge){const merged=sub.merge(local,remote.data);
+          if(content(merged)!==content(local)){set(key,JSON.stringify(merged));changed=true;}}
+        if(localAt>(remote.updatedAt||0))await push(key);
+        set(LS.last,String(Date.now()));emit("ok","Synced");okNow();
+        if(changed&&reloadOnChange&&redraw())return;
+        sessionStorage.removeItem("ezsync-reload");
+      }
     }catch(e){failed(e,"pull");retryLater(key,e);}
   }
   /* every upload waits for its turn: at most one every 7.2 s from this browser (about 500 an hour) */
@@ -317,6 +322,11 @@
     }catch(e){failed(e,"push");retryLater(key,e);}
   }
 
+  /* same content? (the cloud returns object keys in another order, and "last" is only the open tab) */
+  const stable=o=>Array.isArray(o)?"["+o.map(stable).join()+"]":o&&typeof o==="object"?"{"+Object.keys(o).sort().filter(k=>o[k]!==undefined).map(k=>JSON.stringify(k)+":"+stable(o[k])).join()+"}":JSON.stringify(o);
+  const content=o=>stable(Object.assign({},o,{last:undefined}));
+  /* the page was drawn from the old copy: draw it again (at most twice in a row) */
+  function redraw(){const n=+(sessionStorage.getItem("ezsync-reload")||0);if(n<2){sessionStorage.setItem("ezsync-reload",String(n+1));location.reload();return true;}return false;}
   window.EZSync={
     autoLogin,
     register(key,opts={}){
@@ -463,6 +473,8 @@
       });
     });
     if("last" in local)out.last=local.last;
+    /* anything only this device has (flags and other fields not merged above) is kept, not dropped */
+    Object.keys(local).forEach(k=>{if(!(k in out))out[k]=local[k];});
     return out;
   }
   const defaultSig=o=>JSON.stringify(Object.assign({},o,{last:undefined,quizReset:o&&o.quizReset&&Object.keys(o.quizReset).length?o.quizReset:undefined}));

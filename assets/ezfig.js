@@ -336,7 +336,8 @@
   function gather(){
     const found=[...document.querySelectorAll("figure.fg,figure.fig,div.fig,.qfig,.two,.ilab,.lab,.widget,pre,table")]
       .filter(b=>!(b.matches(".two")&&(!b.querySelector("svg")||b.querySelector(".fig,figure,.qfig"))))
-      .filter(b=>!(b.matches("pre,table")&&b.closest(".ilab,.lab,.widget,figure,.fig,.qfig")));
+      .filter(b=>!(b.matches("pre,table")&&b.closest(".ilab,.lab,.widget,figure,.fig,.qfig")))
+      .filter(b=>!b.hasAttribute("data-own"));   /* figures that animate themselves (ezclock.js) */
     /* catch-all: any other diagram (an svg whose wrapper is none of the above, whatever tag it sits in) is animated by its parent block */
     const pool=boxes.concat(found);
     document.querySelectorAll("svg").forEach(sv=>{

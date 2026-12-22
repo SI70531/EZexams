@@ -156,7 +156,7 @@ tail = tail.replace('data-key="os-midterm-v1"', 'data-key="os-final-v1"')
 
 page = head + "\n\n" + home + "\n" + "\n".join(chapters) + "\n" + traps + "\n" + past_section() + "\n\n" + tail
 import re as _re  # answer boxes of the AI written questions (assets/ezfill.js); the mock exams are side-panel pages now
-page, _n = _re.subn(r'(<script src="app\.js[^"]*"></script>)', r'<script src="../../assets/ezfill.js"></script>\n\1', page, count=1)
+page, _n = _re.subn(r'(<script src="app\.js[^"]*"></script>)', r'<script src="../../assets/ezfill.js"></script>\n<script defer src="../../assets/ezclock.js"></script>\n\1', page, count=1)
 assert _n == 1, "app.js script tag not found"
 page = os_final_quick.apply(page)  # Quick read (default) / Full notes, like the economics final
 open(OUT + "/index.html", "w", encoding="utf-8").write(page)

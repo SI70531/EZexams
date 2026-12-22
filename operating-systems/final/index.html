@@ -27,7 +27,7 @@
 <script src="../../assets/ezcore.js?v=930afb0f"></script>
 <script src="../../assets/ezfx.js?v=66077760" defer></script>
 <script src="../../assets/ezmotion.js?v=cfb21311" defer></script>
-<script src="../../assets/ezfig.js?v=8f096058" defer></script>
+<script src="../../assets/ezfig.js?v=c3419ac0" defer></script>
 <script src="../../assets/ezsidefig.js?v=7db22f3c" defer></script>
 <script src="../../assets/ezfit.js?v=ac00bac4" defer></script>
 <script src="../../assets/ezinteract.js?v=6340b487" defer></script>
@@ -694,18 +694,7 @@ p = 1/1,000：EAT = 200 + 7,999.8 = 8,199.8 ns ≈ 8.2 µs
 <li><b>Second-chance algorithm</b>: basically FIFO plus the reference bit, arranged as a circular queue with a clock hand. If the page to be replaced has reference bit 0 → replace it. If 1 → set it to 0, leave the page in memory (a second chance) and move on to the next page under the same rules.<span class="zhn"><b>第二次機會演算法</b>：FIFO 加上參考位元，排成環狀佇列，用時鐘指針掃。指到的頁 bit 是 0 → 換掉；是 1 → 清成 0、留在記憶體（給第二次機會），再看下一頁，規則一樣。</span></li>
 <li>If every bit is 1, the hand goes all the way round and it degenerates into FIFO.<span class="zhn">如果全部都是 1，指針會繞一整圈，退化成 FIFO。</span></li>
 </ul>
-<div class="fig" data-sfig="1"><svg aria-hidden="true" viewBox="0 0 620 200" width="560" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC, Liberation Sans, sans-serif" font-size="13"><defs><marker id="f7c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b3261e"/></marker></defs>
-<circle data-step="0" cx="160" cy="100" r="80" fill="none" stroke="#1d2433" stroke-dasharray="5 4"/>
-<g data-step="1"><rect x="135" y="8" width="50" height="26" rx="4" fill="#fff6e0" stroke="#8a5a00"/><text x="160" y="26" text-anchor="middle" font-size="12">A:1</text></g>
-<g data-step="1"><rect x="222" y="58" width="50" height="26" rx="4" fill="#fff6e0" stroke="#8a5a00"/><text x="247" y="76" text-anchor="middle" font-size="12">B:1</text></g>
-<g data-step="1"><rect x="222" y="118" width="50" height="26" rx="4" fill="#dbe8fb" stroke="#1f5fbf"/><text x="247" y="136" text-anchor="middle" font-size="12">C:0</text></g>
-<g data-step="1"><rect x="135" y="166" width="50" height="26" rx="4" fill="#fff6e0" stroke="#8a5a00"/><text x="160" y="184" text-anchor="middle" font-size="12">D:1</text></g>
-<g data-step="1"><rect x="48" y="88" width="50" height="26" rx="4" fill="#fff6e0" stroke="#8a5a00"/><text x="73" y="106" text-anchor="middle" font-size="12">E:0</text></g>
-<line data-step="2" x1="160" y1="100" x2="160" y2="40" stroke="#b3261e" stroke-width="2.4" marker-end="url(#f7c)"/>
-<text data-step="3" x="300" y="40" font-size="12">A has bit 1 → clear to 0, move on</text>
-<text data-step="4" x="300" y="80" font-size="12">B has bit 1 → clear to 0, move on</text>
-<text data-step="5" x="300" y="130" font-size="12" fill="#1f5fbf" font-weight="bold">C has bit 0 → C is the victim</text>
-</svg><div class="cap">Clock algorithm: the hand clears 1-bits as it passes and stops at the first page whose bit is 0.<span class="zhn">時鐘演算法：指針經過時把 1 清成 0，停在第一個 bit 為 0 的頁。</span></div></div>
+<div class="fig ck" data-own data-clock><svg aria-hidden="true" viewBox="0 0 620 205" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC, Liberation Sans, sans-serif"></svg><div class="cap">Clock algorithm: the hand clears 1-bits as it passes and stops at the first page whose bit is 0.<span class="zhn">時鐘演算法：指針經過時把 1 清成 0，停在第一個 bit 為 0 的頁。</span></div></div>
 <div class="algback"><button class="btn" type="button" data-alg-back>↑ Back to menu</button></div>
 </div>
 
@@ -1176,6 +1165,7 @@ mean time to data loss = MTTF² / (2 × MTTR)
 <script src="../../assets/ezgenw.js?v=5097c1bd"></script>
 <script src="../../assets/ezsubject.js?v=9c224274"></script>
 <script src="../../assets/ezfill.js?v=956d6bee"></script>
+<script defer src="../../assets/ezclock.js?v=f298ba78"></script>
 <script src="app.js?v=c383ff1f"></script>
 <script src="../../assets/eztraps.js?v=d779a370" defer></script>
 

@@ -60,21 +60,6 @@ QK = {
 '7.10': ["<b>prepaging</b>：比較省下的 s × α 次 fault 和白載的 s × (1 − α) 頁。",
          "<b>TLB reach = TLB size × page size</b>；加大 page size 或支援多種 page size 可以提高。",
          "程式的存取順序會影響 fault 次數；做 I/O 的頁要 <b>lock</b> 在記憶體（I/O interlock）。"],
-'8.1': ["<b>positioning time = seek time + rotational latency</b>；平均 latency = 轉半圈。",
-        "<b>一次 I/O = seek + latency + 大小 ÷ 傳輸率 + controller overhead</b>。",
-        "<b>SSD</b> 沒有 seek 和 latency，快但貴；<b>tape</b> 容量大、隨機存取很慢，用來備份。"],
-'8.2': ["磁碟 = 一維的 <b>logical block</b> 陣列（最小傳輸單位）。",
-        "<b>sector 0</b> = 最外圈 cylinder 第一個 track 的第一個 sector；先走完 track → 同 cylinder 其他 track → 由外往內。"],
-'8.3': ["<b>host-attached</b>：經 I/O bus（SCSI、FC）；<b>NAS</b>：經網路掛遠端檔案系統（NFS、CIFS，RPC over TCP/UDP）；<b>iSCSI</b>：用 IP 網路傳 SCSI。",
-        "<b>SAN</b>：多台 host、多個 storage array 都接在 FC switch 上，加減儲存很彈性。"],
-'8.4': ["目標：降低 <b>seek time</b>（≈ seek distance）、提高 <b>disk bandwidth</b>。",
-        "<b>FCFS</b> 照順序；<b>SSTF</b> 選最近的（可能 starvation）；<b>SCAN</b> 走到底再回頭；<b>C-SCAN</b> 走到底直接跳回開頭、回程不服務；<b>LOOK / C-LOOK</b> 只走到最後一個請求。",
-        "預設選 <b>SSTF 或 LOOK</b>；磁碟負載重時用 SCAN / C-SCAN（較少 starvation）。"],
-'8.5': ["<b>striping</b> 提高效能、<b>mirroring / parity</b> 提高可靠性。",
-        "RAID 0 只 striping；1 鏡像；5 parity 分散在各碟；6 兩組冗餘（P + Q）；<b>1+0</b>（先鏡像再 striping）比 0+1 可靠。",
-        "鏡像的 <b>MTTDL = MTTF² ÷ (2 × MTTR)</b>；hot spare 縮短 MTTR。"],
-'8.6': ["<b>stable storage</b>：資料永遠不會遺失；一次寫入有 successful、partial failure、total failure 三種結果。",
-        "每個 logical block 存 <b>2 份</b>：先寫第一份，成功才寫第二份，兩份都成功才算完成。"],
 }
 
 QX = {
@@ -95,9 +80,6 @@ QX = {
 ('7.9', 1): "256 KB 的區塊要 21 KB → 256 → 128 → 64 → 32，給 32 KB（浪費 11 KB）。",
 ('7.10', 1): "64 個 entry × 4 KB = 256 KB。",
 ('7.10', 2): "int data[128][128]、一列一頁：逐欄跑 16,384 次 fault，逐列跑 128 次。",
-('8.1', 1): "seek 5 ms + latency 4.17 ms + 4 KB ÷ 1 Gb/s ≈ 0.03 ms + 0.1 ms ≈ 9.30 ms（投影片寫 9.39 ms）。",
-('8.4', 1): "head 53、queue 98, 183, 37, 122, 14, 124, 65, 67：FCFS 640、SSTF 236、SCAN（往 0）236、LOOK 208、C-SCAN（往 199）382（不算回程 183）、C-LOOK 322（不算回程 153）。",
-('8.5', 2): "MTTF 100,000 h、MTTR 10 h → 100,000² ÷ 20 = 5 × 10⁸ h ≈ 57,000 年。",
 }
 
 _TAG = re.compile(r'<(/?)([a-zA-Z0-9]+)([^>]*?)(/?)>')
@@ -154,12 +136,13 @@ CSS = """<style>/* Quick read (default) vs. full notes, operating-systems final 
 .view:not(.quick) .qk{display:none}
 .view .qk .qx{display:block;margin:.15em 0 .35em;color:var(--muted);font-size:.92em}
 .view.quick .fullonly{display:none!important}
+.ord8 li{margin:.5em 0}.ord8 .btn{margin-right:6px}
 .qkbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
 .qkbar .btn[aria-pressed="true"]{outline:2px solid currentColor}
 </style>"""
 
 
-def apply(s, chapters=('ch6', 'ch7', 'ch8')):
+def apply(s, chapters=('ch6', 'ch7')):   # ch8 is written short; its extra details carry class "fullonly" by hand
     for (sec, i) in QX:
         assert sec in QK and i < len(QK[sec]), (sec, i)
     seen = set()

@@ -134,21 +134,23 @@ home = """<section role="tabpanel" class="view" id="home">
   <li>Always show your work on calculation questions (page replacement, EAT, disk scheduling): formula → numbers → answer. Even a wrong answer can earn partial credit for the work.</li>
   <li>For disk scheduling, always write the head direction and whether you count the return trip.</li></ul></div>
   <h3>Past exams</h3>
-  <p><button class="btn" data-go="past">Past exam 1</button> 13 questions; it also tests Ch4 threads and Ch5 deadlock.</p>
+  <p><button class="btn" data-go="past">Past exam 1</button> 8 questions, Ch6 and Ch7 only.</p>
 </section>
 """
 
 def past_section():
-    total = sum(x[0] for x in PAST)
-    rows = "".join('<tr><td>%d</td><td>%s</td><td class="l">%s</td><td>%s</td></tr>' % (i, ("%d%%" % pts) if given else "—", TOPICS[i - 1], ch)
-                   for i, (pts, given, ch, q, en, zh, k) in enumerate(PAST, 1))
+    # only the questions inside the final's scope (Ch6 to Ch8); ids keep the paper's own numbers so saved answers still match
+    keep = [(n, TOPICS[n - 1], item) for n, item in enumerate(PAST, 1) if item[2] in ("Ch6", "Ch7", "Ch8")]
+    total = sum(x[2][0] for x in keep)
+    rows = "".join('<tr><td>%d</td><td>%s</td><td class="l">%s</td><td>%s</td></tr>' % (i, ("%d%%" % pts) if given else "—", topic, ch)
+                   for i, (n, topic, (pts, given, ch, q, en, zh, k)) in enumerate(keep, 1))
     out = ['<section role="tabpanel" class="view exam" id="past" data-exam="past" data-mins="110" hidden><div class="vhead"><div class="pcb" data-pcb="past" role="img"></div><h1>Past exam 1</h1><p>A past OS final. Answer in the boxes (English or Chinese is fine), then press "Grade this question" or "Grade all". The reference answers follow the answer sheet that came with the paper, with its gaps filled in and its mistakes corrected; each correction is noted in the Chinese line.<span class="zhn">一份歷屆期末考。參考答案以原卷附的答案為準，缺的補齊、錯的更正，更正處都寫在中文說明裡。</span></p></div><div class="examtools"><span class="score"></span><span class="timer"></span><button class="btn tbtn" type="button">Start timer</button><button class="btn primary gradeall" type="button">Grade all</button><button class="btn reset" type="button">Clear answer</button><span class="gmsg"></span></div><p class="box tip nogradenote">This uses keyword matching for automatic grading: you get credit for including the required terms (English or Chinese) or numbers. The score is only a reference; always open the reference answer to compare.</p>',
            '<h3>What this paper covers</h3>',
            '<table class="ezfull" data-fit="1"><tr><th>Q</th><th>Points</th><th class="l">Topic</th><th>Chapter</th></tr>' + rows + '</table>',
-           '<p class="small">"—" = the paper gives no points for that question; 5 points are assumed here, so the total is %d. Note that the paper also tests Ch4 (threads, Amdahl) and Ch5 (deadlock), not only Ch6 to Ch8.<span class="zhn">「—」表示原卷沒標配分，這裡先算 5 分，所以總分是 %d。注意這份考卷也考了 Ch4（thread、Amdahl）和 Ch5（死結），不只 Ch6 到 Ch8。</span></p>' % (total, total),
+           '<p class="small">"—" = the paper gives no points for that question; 5 points are assumed here, so the total is %d. Only the questions on Ch6 to Ch8 are kept.<span class="zhn">「—」表示原卷沒標配分，這裡先算 5 分，所以總分是 %d。只保留 Ch6 到 Ch8 的題目。</span></p>' % (total, total),
            '<h3>Questions</h3>']
-    for i, (pts, given, ch, q, en, zh, keys) in enumerate(PAST, 1):
-        qid = "past-%d" % i
+    for i, (n, topic, (pts, given, ch, q, en, zh, keys)) in enumerate(keep, 1):
+        qid = "past-%d" % n
         out.append('<div class="exq" id="%s" data-pts="%g"><div class="qtext"><p class="q"><span class="pts">Q%d · %s</span>%s</p></div><label class="small" for="%s-a">Your answer</label><textarea id="%s-a" rows="%d" placeholder="Write your answer here (English or Chinese is fine)"></textarea><div class="gradebar"><button class="btn grade" type="button">Grade this question</button><span class="gstat"></span></div><div class="gres" hidden></div><details class="qa"><summary>Show reference answer</summary><div class="inner">' % (qid, pts, i, ("%d%%" % pts) if given else "5 (not given)", q, qid, qid, 4 if pts <= 5 else 7))
         out.append('<div class="box en"><span class="lbl">ANSWER</span>%s<div class="zhtr"><span>中文</span>%s</div></div>' % (en, zh))
         out.append("</div></details></div>")
